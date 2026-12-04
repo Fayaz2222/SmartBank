@@ -1,19 +1,40 @@
-import { useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import OfficerDashboard from "./pages/OfficerDashboard";
-import Transfer from "./pages/Transfer";
-import Beneficiaries from "./pages/Beneficiaries";
-import Transactions from "./pages/Transactions";
-import Profile from "./pages/Profile";
-import Security from "./pages/Security";
+import { Privacy, Terms } from "./pages/Legal";
+import NotFound from "./pages/NotFound";
+import CookieBanner from "./components/CookieBanner";
+import { usePath, KNOWN_PATHS } from "./lib/router";
+import { useDocumentMeta } from "./lib/seo";
+import { loadAnalytics } from "./lib/analytics";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const OfficerDashboard = lazy(() => import("./pages/OfficerDashboard"));
+const Transfer = lazy(() => import("./pages/Transfer"));
+const Beneficiaries = lazy(() => import("./pages/Beneficiaries"));
+const Transactions = lazy(() => import("./pages/Transactions"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Security = lazy(() => import("./pages/Security"));
 
+// Keep the original stylesheet order (pages are lazy-loaded, so import their CSS here):
 import "./styles/dashboard.css";
+import "./styles/transactions.css";
+import "./styles/transfer.css";
 import "./styles/theme.css";
 import "./styles/neumorphism.css";
+import "./styles/responsive.css";
+
+function Loading() {
+  return (
+    <div role="status" aria-live="polite" style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "#3f5359", fontWeight: 600 }}>
+      Loading SmartBank...
+    </div>
+  );
+}
 
 function App() {
+  const [path, navigate] = usePath();
+  useEffect(() => { loadAnalytics(); }, []);
+
   const [token, setToken] = useState(
     localStorage.getItem("smartbank_token")
   );
@@ -23,6 +44,10 @@ function App() {
   );
 
   const [activePage, setActivePage] = useState("dashboard");
+  useDocumentMeta(
+    path !== "/" ? null : token ? "Dashboard" : "Sign in",
+    token ? "Your SmartBank dashboard." : "Sign in or open a SmartBank account: secure digital banking with risk-aware transfers."
+  );
 
   const handleLogin = (loginToken, loginRole) => {
     localStorage.setItem("smartbank_token", loginToken);
@@ -50,8 +75,20 @@ function App() {
   // LOGIN
   // =========================================
 
+  const withChrome = (view) => (
+    <>
+      {view}
+      <CookieBanner onNavigate={navigate} signedIn={Boolean(token)} />
+    </>
+  );
+
+  // Public pages (available signed in or out)
+  if (path === "/privacy") return withChrome(<Privacy onNavigate={navigate} />);
+  if (path === "/terms") return withChrome(<Terms onNavigate={navigate} />);
+  if (!KNOWN_PATHS.includes(path)) return withChrome(<NotFound onNavigate={navigate} />);
+
   if (!token) {
-    return <Login onLogin={handleLogin} />;
+    return withChrome(<Login onLogin={handleLogin} onNavigate={navigate} />);
   }
 
   // =========================================
@@ -59,12 +96,14 @@ function App() {
   // =========================================
 
   if (role === "BANK_OFFICER") {
-    return (
+    return withChrome(
+      <Suspense fallback={<Loading />}>
       <OfficerDashboard
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
       />
+      </Suspense>
     );
   }
 
@@ -73,62 +112,74 @@ function App() {
   // =========================================
 
   if (activePage === "dashboard") {
-    return (
+    return withChrome(
+      <Suspense fallback={<Loading />}>
       <Dashboard
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
       />
+      </Suspense>
     );
   }
 
   if (activePage === "transfer") {
-    return (
+    return withChrome(
+      <Suspense fallback={<Loading />}>
       <Transfer
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
       />
+      </Suspense>
     );
   }
 
   if (activePage === "beneficiaries") {
-    return (
+    return withChrome(
+      <Suspense fallback={<Loading />}>
       <Beneficiaries
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
       />
+      </Suspense>
     );
   }
 
   if (activePage === "transactions") {
-    return (
+    return withChrome(
+      <Suspense fallback={<Loading />}>
       <Transactions
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
       />
+      </Suspense>
     );
   }
 
   if (activePage === "profile") {
-    return (
+    return withChrome(
+      <Suspense fallback={<Loading />}>
       <Profile
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
       />
+      </Suspense>
     );
   }
 
   if (activePage === "security") {
-    return (
+    return withChrome(
+      <Suspense fallback={<Loading />}>
       <Security
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}
       />
+      </Suspense>
     );
   }
 

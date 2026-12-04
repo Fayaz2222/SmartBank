@@ -367,6 +367,10 @@ function Transactions({ token, onNavigate, onLogout }) {
 
           <div className="topbar-actions">
 
+            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
+              <span aria-hidden="true">↪</span> Sign out
+            </button>
+
             <button className="notification-button">
               ♧
               <span />
