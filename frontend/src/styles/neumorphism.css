@@ -1,0 +1,389 @@
+/* =========================================================
+   SmartBank Neumorphism layer. Loaded last, so it restyles
+   every page: soft raised cards, pressed-in fields, one
+   surface colour. Dark mode swaps the variables below.
+   ========================================================= */
+
+:root {
+  --nm-bg: #e3eae8;
+  --nm-light: #ffffff;
+  --nm-dark: #b6c4c1;
+  --nm-text: #10222a;
+  --nm-muted: #546870;
+  --nm-primary: #0f766e;
+  --nm-primary-strong: #0b5f58;
+  --nm-accent: #d9a441;
+  --nm-in: #0f766e;
+  --nm-out: #b45309;
+
+  --nm-raised: 9px 9px 20px var(--nm-dark), -9px -9px 20px var(--nm-light);
+  --nm-raised-sm: 5px 5px 11px var(--nm-dark), -5px -5px 11px var(--nm-light);
+  --nm-raised-xs: 3px 3px 7px var(--nm-dark), -3px -3px 7px var(--nm-light);
+  --nm-inset: inset 6px 6px 12px var(--nm-dark), inset -6px -6px 12px var(--nm-light);
+  --nm-inset-sm: inset 3px 3px 7px var(--nm-dark), inset -3px -3px 7px var(--nm-light);
+}
+
+:root[data-theme="dark"] {
+  --nm-bg: #1a2a2d;
+  --nm-light: #243a3e;
+  --nm-dark: #0e171a;
+  --nm-text: #e4f0ee;
+  --nm-muted: #94adab;
+  --nm-primary: #2dd4bf;
+  --nm-primary-strong: #14b8a6;
+  --nm-accent: #e8b955;
+  --nm-in: #2dd4bf;
+  --nm-out: #f0a35c;
+  color-scheme: dark;
+}
+
+/* ---------- Surfaces ---------- */
+html, body, #root,
+.banking-layout, .main-area,
+.login-page, .transfer-page, .transactions-page,
+.loading-screen, .placeholder-page {
+  background: var(--nm-bg);
+  color: var(--nm-text);
+}
+
+.login-background-shape { display: none; }
+
+h1, h2, h3, h4, strong { color: var(--nm-text); }
+.page-heading p, .section-header p, .transfer-heading p,
+.card-heading p, .beneficiary-toolbar p, .empty-state p,
+.login-heading p, .stat-card > small { color: var(--nm-muted); }
+
+.eyebrow { color: var(--nm-primary); letter-spacing: 0.04em; }
+
+/* ---------- Raised cards ---------- */
+.stat-card, .information-card, .quick-actions-card, .transactions-card,
+.transfer-card, .transfer-info-card, .full-transactions-card,
+.transaction-stat-card, .transaction-account-card,
+.beneficiary-card, .add-beneficiary-card, .empty-beneficiary-card,
+.empty-state, .spending-card, .dashboard-error,
+.beneficiary-toolbar, .transfer-success {
+  background: var(--nm-bg);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--nm-raised);
+  color: var(--nm-text);
+}
+
+.stat-card.balance-card {
+  background: linear-gradient(145deg, #12877e, #0b5f58);
+  box-shadow: var(--nm-raised);
+}
+.stat-card.balance-card span,
+.stat-card.balance-card strong,
+.stat-card.balance-card small { color: #ffffff; }
+
+/* ---------- Pressed-in icon wells ---------- */
+.stat-icon, .transaction-icon, .card-icon, .transfer-card-icon,
+.beneficiary-avatar, .transaction-stat-icon, .transaction-account-icon,
+.support-icon, .empty-icon, .security-info-icon, .placeholder-icon,
+.transfer-success-icon, .avatar {
+  background: var(--nm-bg);
+  color: var(--nm-primary);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--nm-inset-sm);
+}
+.stat-card.balance-card .stat-icon {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.25), inset -2px -2px 6px rgba(255, 255, 255, 0.12);
+}
+.avatar { border-radius: 50%; font-weight: 800; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  background: var(--nm-bg);
+  color: var(--nm-text);
+  border: 0;
+  box-shadow: 10px 0 24px -12px var(--nm-dark);
+}
+.sidebar-brand strong { color: var(--nm-text); }
+.sidebar-brand span, .sidebar-section-title { color: var(--nm-muted); }
+
+.sidebar-logo, .loading-logo {
+  background: linear-gradient(145deg, #139488, #0b5f58);
+  color: #ffffff;
+  box-shadow: var(--nm-raised-sm);
+}
+
+.nav-link, .logout-button {
+  color: var(--nm-muted);
+  background: transparent;
+  border-radius: 14px;
+  transition: box-shadow 0.18s ease, color 0.18s ease;
+}
+.nav-link span { color: inherit; }
+.nav-link:hover, .logout-button:hover {
+  color: var(--nm-text);
+  background: transparent;
+  box-shadow: var(--nm-raised-xs);
+}
+.nav-link.active {
+  background: var(--nm-bg);
+  color: var(--nm-primary);
+  box-shadow: var(--nm-inset-sm);
+}
+.nav-link.active span { color: var(--nm-primary); }
+.nav-link.active::before { background: var(--nm-accent); }
+
+.support-card {
+  background: var(--nm-bg);
+  border: 0;
+  box-shadow: var(--nm-inset-sm);
+}
+.support-card strong { color: var(--nm-text); }
+.support-card span { color: var(--nm-muted); }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: var(--nm-bg);
+  border: 0;
+  box-shadow: 0 10px 18px -14px var(--nm-dark);
+}
+.user-info span, .mobile-brand { color: var(--nm-muted); }
+.topbar-divider { background: var(--nm-dark); opacity: 0.5; }
+
+/* ---------- Buttons: raised, pressed on click ---------- */
+.refresh-button, .view-all-button, .back-dashboard-button,
+.notification-button, .secondary-button, .transfer-button,
+.activate-button, .block-button, .quick-actions button,
+.password-toggle {
+  background: var(--nm-bg);
+  color: var(--nm-text);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--nm-raised-sm);
+  transition: box-shadow 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+.refresh-button:hover, .view-all-button:hover, .back-dashboard-button:hover,
+.notification-button:hover, .secondary-button:hover, .transfer-button:hover,
+.quick-actions button:hover {
+  background: var(--nm-bg);
+  color: var(--nm-primary);
+  box-shadow: var(--nm-raised-xs);
+  transform: none;
+}
+.refresh-button:active, .view-all-button:active, .back-dashboard-button:active,
+.notification-button:active, .secondary-button:active, .transfer-button:active,
+.activate-button:active, .block-button:active, .quick-actions button:active {
+  box-shadow: var(--nm-inset-sm);
+}
+.block-button { color: #b91c1c; }
+.activate-button { color: var(--nm-primary); }
+.quick-actions button > span {
+  background: var(--nm-bg);
+  color: var(--nm-primary);
+  box-shadow: var(--nm-inset-sm);
+}
+.quick-actions small { color: var(--nm-muted); }
+
+/* Primary actions keep a strong teal so the main step is obvious */
+.login-button, .transfer-submit-button, .primary-action-button {
+  background: linear-gradient(145deg, #139488, #0b5f58);
+  color: #ffffff;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--nm-raised-sm);
+  transition: box-shadow 0.18s ease, filter 0.18s ease;
+}
+.login-button:hover:not(:disabled),
+.transfer-submit-button:hover:not(:disabled),
+.primary-action-button:hover:not(:disabled) {
+  background: linear-gradient(145deg, #139488, #0b5f58);
+  filter: brightness(1.06);
+  transform: none;
+  box-shadow: var(--nm-raised-xs);
+}
+.login-button:active:not(:disabled),
+.transfer-submit-button:active:not(:disabled),
+.primary-action-button:active:not(:disabled) {
+  box-shadow: inset 4px 4px 9px rgba(0, 0, 0, 0.3), inset -3px -3px 7px rgba(255, 255, 255, 0.12);
+}
+.login-button:disabled, .transfer-submit-button:disabled,
+.primary-action-button:disabled { box-shadow: none; opacity: 0.6; }
+
+/* ---------- Form fields: pressed in ---------- */
+.input-wrapper input, .transfer-form-group input,
+.transfer-form-group select, .transfer-form-group textarea,
+.form-field input, .transaction-filters select,
+.amount-input-wrapper input {
+  background: var(--nm-bg);
+  color: var(--nm-text);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--nm-inset-sm);
+}
+.transaction-search {
+  background: var(--nm-bg);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--nm-inset-sm);
+}
+.transaction-search input { background: transparent; color: var(--nm-text); box-shadow: none; }
+.input-wrapper input::placeholder, .transfer-form-group input::placeholder,
+.transfer-form-group textarea::placeholder, .form-field input::placeholder,
+.transaction-search input::placeholder { color: var(--nm-muted); opacity: 0.75; }
+
+.input-wrapper input:focus, .transfer-form-group input:focus,
+.transfer-form-group select:focus, .transfer-form-group textarea:focus,
+.form-field input:focus, .transaction-filters select:focus,
+.amount-input-wrapper input:focus {
+  background: var(--nm-bg);
+  border: 0;
+  box-shadow: var(--nm-inset-sm), 0 0 0 2px var(--nm-primary);
+}
+.form-group label, .transfer-form-group label, .form-field label { color: var(--nm-muted); }
+.input-icon, .currency-symbol { color: var(--nm-muted); }
+
+/* ---------- Status chips: small pressed pills (text colour stays semantic) ---------- */
+.status-pill[class], .status-badge[class], .risk-score[class], .verified-badge {
+  background: var(--nm-bg);
+  border: 0;
+  box-shadow: var(--nm-inset-sm);
+  font-weight: 700;
+}
+.status-pill.completed, .status-badge.active { color: #047857; }
+.status-pill.pending, .status-pill.processing { color: #b45309; }
+.status-pill.blocked, .status-pill.failed, .status-pill.cancelled,
+.status-badge.blocked { color: #c53030; }
+:root[data-theme="dark"] .status-pill.completed,
+:root[data-theme="dark"] .status-badge.active { color: #34d399; }
+:root[data-theme="dark"] .status-pill.pending,
+:root[data-theme="dark"] .status-pill.processing { color: #fbbf24; }
+:root[data-theme="dark"] .status-pill.blocked,
+:root[data-theme="dark"] .status-pill.failed,
+:root[data-theme="dark"] .status-pill.cancelled,
+:root[data-theme="dark"] .status-badge.blocked { color: #f87171; }
+
+/* ---------- Lists and tables ---------- */
+.transaction-row {
+  border-color: rgba(120, 140, 138, 0.22);
+}
+.transaction-main span, .transaction-reference span,
+.transaction-date, .transaction-count, .information-grid span,
+.transaction-account-info small, .transaction-stat-card span { color: var(--nm-muted); }
+.information-grid { border-color: rgba(120, 140, 138, 0.25); }
+
+.transaction-table-wrapper {
+  background: var(--nm-bg);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--nm-inset-sm);
+}
+.transaction-table th { background: transparent; color: var(--nm-muted); border-color: rgba(120, 140, 138, 0.25); }
+.transaction-table td { border-color: rgba(120, 140, 138, 0.2); color: var(--nm-text); }
+.transaction-table tbody tr:hover { background: rgba(120, 140, 138, 0.09); }
+
+.beneficiary-alert { border: 0; border-radius: 16px; box-shadow: var(--nm-inset-sm); background: var(--nm-bg); }
+.login-error, .transfer-error { border: 0; box-shadow: var(--nm-inset-sm); background: var(--nm-bg); color: #c53030; }
+:root[data-theme="dark"] .login-error,
+:root[data-theme="dark"] .transfer-error { color: #f87171; }
+
+/* ---------- Bank card: the one dark, glossy object ---------- */
+.bank-card {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.16), transparent 30%),
+    linear-gradient(145deg, #0a2326 0%, #0d4a4a 55%, #0f766e 100%);
+  border-radius: 26px;
+  box-shadow: var(--nm-raised);
+}
+.bank-card-chip {
+  background: linear-gradient(135deg, #f0c869, #c28f2c);
+  box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.5), inset -1px -1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Login ---------- */
+.login-container {
+  background: var(--nm-bg);
+  border: 0;
+  border-radius: 34px;
+  box-shadow: 16px 16px 36px var(--nm-dark), -16px -16px 36px var(--nm-light);
+}
+.login-form-panel { background: var(--nm-bg); }
+.login-heading h2 { color: var(--nm-text); }
+.login-footer { color: var(--nm-muted); }
+.brand-mark {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.3), inset -3px -3px 8px rgba(255, 255, 255, 0.12);
+}
+.login-brand-panel h1, .login-brand-panel strong { color: #ffffff; }
+
+/* ---------- Transfer page extras ---------- */
+.transfer-account-info, .transfer-rule, .security-info, .transfer-success-details {
+  background: var(--nm-bg);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--nm-inset-sm);
+}
+.transfer-rule span, .security-info span, .transfer-account-info-left span,
+.transfer-success-details span { color: var(--nm-muted); }
+
+/* ---------- Loading ---------- */
+.loading-spinner { border-color: var(--nm-dark); border-top-color: var(--nm-primary); }
+.loading-screen h2 { color: var(--nm-text); }
+
+/* ---------- Spending overview (new) ---------- */
+.spending-card { margin-top: 18px; padding: 26px; }
+.spending-card .section-header { align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.spending-legend { display: flex; gap: 18px; font-size: 12px; font-weight: 700; color: var(--nm-muted); }
+.spending-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.spending-legend span::before {
+  content: ""; width: 12px; height: 12px; border-radius: 50%;
+  box-shadow: var(--nm-raised-xs);
+}
+.spending-legend .in::before { background: var(--nm-in); }
+.spending-legend .out::before { background: var(--nm-out); }
+
+.spending-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0 22px; }
+.spending-totals > div { padding: 14px 16px; border-radius: 16px; box-shadow: var(--nm-inset-sm); }
+.spending-totals span { display: block; font-size: 12px; color: var(--nm-muted); }
+.spending-totals strong { display: block; margin-top: 4px; font-size: 20px; letter-spacing: -0.02em; }
+.spending-totals strong.in { color: var(--nm-in); }
+.spending-totals strong.out { color: var(--nm-out); }
+
+.spending-chart {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+  height: 210px; padding: 18px 16px 12px; border-radius: 20px;
+  box-shadow: var(--nm-inset);
+}
+.spending-month { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.spending-bars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+.spending-bar { width: 38%; max-width: 22px; border-radius: 8px 8px 4px 4px; box-shadow: var(--nm-raised-xs); }
+.spending-bar.in { background: linear-gradient(180deg, #2fb5a8, var(--nm-in)); }
+.spending-bar.out { background: linear-gradient(180deg, #e8a35a, var(--nm-out)); }
+.spending-month > span { font-size: 11px; font-weight: 700; color: var(--nm-muted); }
+.spending-empty { margin: 18px 0 4px; padding: 22px; border-radius: 16px; box-shadow: var(--nm-inset-sm); color: var(--nm-muted); font-size: 14px; line-height: 1.6; }
+
+/* ---------- Theme toggle (new) ---------- */
+.theme-toggle {
+  position: fixed; right: 22px; bottom: 22px; z-index: 60;
+  width: 48px; height: 48px; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--nm-bg); color: var(--nm-primary);
+  font-size: 20px; line-height: 1; cursor: pointer;
+  box-shadow: var(--nm-raised-sm);
+  transition: box-shadow 0.18s ease;
+}
+.theme-toggle:active { box-shadow: var(--nm-inset-sm); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 800px) {
+  .sidebar { box-shadow: 0 -10px 22px -12px var(--nm-dark); border-top: 0; }
+  .nav-link.active { box-shadow: var(--nm-inset-sm); }
+  .spending-totals { grid-template-columns: 1fr; }
+  .spending-chart { gap: 8px; padding: 14px 10px 10px; }
+  .theme-toggle { bottom: 88px; right: 14px; width: 44px; height: 44px; }
+  .stat-card, .information-card, .quick-actions-card, .transactions-card,
+  .transfer-card, .full-transactions-card, .spending-card { border-radius: 20px; }
+}
+
+/* ---------- Keep text on dark objects readable ---------- */
+.bank-card h1, .bank-card h2, .bank-card h3,
+.bank-card strong, .bank-card .bank-card-number,
+.login-brand-panel h1, .login-brand-panel h2, .login-brand-panel strong,
+.sidebar-logo, .loading-logo { color: #ffffff; }

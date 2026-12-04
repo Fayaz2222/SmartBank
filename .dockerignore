@@ -1,0 +1,7 @@
+target/
+frontend/
+.git/
+.vscode/
+.idea/
+.env
+docs/

@@ -1,0 +1,2175 @@
+import { useEffect, useState } from "react";
+import "../styles/dashboard.css";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
+
+function OfficerDashboard({ token, onLogout }) {
+
+  const [activePage, setActivePage] = useState("dashboard");
+
+  const [dashboard, setDashboard] = useState(null);
+  const [customers, setCustomers] = useState([]);
+  const [accounts, setAccounts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [riskAlerts, setRiskAlerts] = useState([]);
+  const [pendingKyc, setPendingKyc] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [actionLoading, setActionLoading] = useState(null);
+
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [transactionFilter, setTransactionFilter] = useState("");
+
+  const authHeaders = {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+  };
+
+  // =========================================================
+  // API HELPER
+  // =========================================================
+
+  const apiRequest = async (
+    endpoint,
+    options = {}
+  ) => {
+
+    const response = await fetch(
+      `${API_URL}${endpoint}`,
+      {
+        ...options,
+        headers: {
+          ...authHeaders,
+          ...(options.headers || {}),
+        },
+      }
+    );
+
+    if (
+      response.status === 401 ||
+      response.status === 403
+    ) {
+      onLogout();
+      throw new Error("SESSION_EXPIRED");
+    }
+
+    const text = await response.text();
+
+    let data = null;
+
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = text;
+      }
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data?.message ||
+        data?.error ||
+        "Request failed."
+      );
+    }
+
+    return data;
+  };
+
+  // =========================================================
+  // INITIAL LOAD
+  // =========================================================
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  const loadDashboard = async () => {
+
+    try {
+
+      setLoading(true);
+      setError("");
+
+      const data =
+        await apiRequest(
+          "/api/admin/dashboard"
+        );
+
+      setDashboard(data);
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(
+          err.message ||
+          "Unable to load dashboard."
+        );
+      }
+
+    } finally {
+
+      setLoading(false);
+    }
+  };
+  // =========================================================
+  // DEPOSIT FUNDS
+  // =========================================================
+
+  const depositFunds = async (accountId) => {
+
+    const amountInput = window.prompt(
+      "Enter deposit amount (INR):"
+    );
+
+    if (!amountInput) {
+      return;
+    }
+
+    const amount = Number(amountInput);
+
+    if (!amount || amount <= 0) {
+      setError("Enter a valid deposit amount.");
+      return;
+    }
+
+    try {
+
+      setActionLoading(
+        `deposit-${accountId}`
+      );
+
+      await apiRequest(
+        `/api/admin/accounts/${accountId}/deposit`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            amount,
+            description: "Officer deposit (testing)",
+          }),
+        }
+      );
+
+      const refreshedAccounts =
+        await apiRequest("/api/admin/accounts");
+
+      setAccounts(
+        Array.isArray(refreshedAccounts)
+          ? refreshedAccounts
+          : []
+      );
+
+      await loadDashboard();
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setActionLoading(null);
+    }
+  };
+
+  // =========================================================
+  // CUSTOMERS
+  // =========================================================
+
+  const loadCustomers = async () => {
+
+    try {
+
+      setLoading(true);
+      setError("");
+
+      const data =
+        await apiRequest(
+          "/api/admin/customers"
+        );
+
+      setCustomers(
+        Array.isArray(data) ? data : []
+      );
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setLoading(false);
+    }
+  };
+
+  // =========================================================
+  // ACCOUNTS
+  // =========================================================
+
+  const loadAccounts = async () => {
+
+    try {
+
+      setLoading(true);
+      setError("");
+
+      const data =
+        await apiRequest(
+          "/api/admin/accounts"
+        );
+
+      setAccounts(
+        Array.isArray(data) ? data : []
+      );
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setLoading(false);
+    }
+  };
+
+  // =========================================================
+  // TRANSACTIONS
+  // =========================================================
+
+  const loadTransactions = async (
+    status = ""
+  ) => {
+
+    try {
+
+      setLoading(true);
+      setError("");
+
+      const endpoint =
+        status
+          ? `/api/admin/transactions?status=${status}`
+          : "/api/admin/transactions";
+
+      const data =
+        await apiRequest(endpoint);
+
+      setTransactions(
+        Array.isArray(data) ? data : []
+      );
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setLoading(false);
+    }
+  };
+
+  // =========================================================
+  // RISK ALERTS
+  // =========================================================
+
+  const loadRiskAlerts = async () => {
+
+    try {
+
+      setLoading(true);
+      setError("");
+
+      const data =
+        await apiRequest(
+          "/api/admin/risk-alerts"
+        );
+
+      setRiskAlerts(
+        Array.isArray(data) ? data : []
+      );
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setLoading(false);
+    }
+  };
+
+  // =========================================================
+  // KYC
+  // =========================================================
+
+  const loadKyc = async () => {
+
+    try {
+
+      setLoading(true);
+      setError("");
+
+      const data =
+        await apiRequest(
+          "/api/admin/kyc/pending"
+        );
+
+      setPendingKyc(
+        Array.isArray(data) ? data : []
+      );
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setLoading(false);
+    }
+  };
+
+  // =========================================================
+  // NAVIGATION
+  // =========================================================
+
+  const navigate = (page) => {
+
+    setActivePage(page);
+    setError("");
+
+    if (page === "dashboard") {
+      loadDashboard();
+    }
+
+    if (page === "customers") {
+      loadCustomers();
+    }
+
+    if (page === "accounts") {
+      loadAccounts();
+    }
+
+    if (page === "transactions") {
+      loadTransactions(
+        transactionFilter
+      );
+    }
+
+    if (page === "risk") {
+      loadRiskAlerts();
+    }
+
+    if (page === "kyc") {
+      loadKyc();
+    }
+  };
+
+  // =========================================================
+  // CUSTOMER ACTION
+  // =========================================================
+
+  const customerAction = async (
+    customerId,
+    action
+  ) => {
+
+    try {
+
+      setActionLoading(
+        `customer-${customerId}`
+      );
+
+      const updated =
+        await apiRequest(
+          `/api/admin/customers/${customerId}/${action}`,
+          {
+            method: "PUT",
+          }
+        );
+
+      setCustomers(previous =>
+        previous.map(customer =>
+          customer.id === customerId
+            ? updated
+            : customer
+        )
+      );
+
+      await loadDashboard();
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setActionLoading(null);
+    }
+  };
+
+  // =========================================================
+  // ACCOUNT ACTION
+  // =========================================================
+
+  const accountAction = async (
+    accountId,
+    action
+  ) => {
+
+    try {
+
+      setActionLoading(
+        `account-${accountId}`
+      );
+
+      const updated =
+        await apiRequest(
+          `/api/admin/accounts/${accountId}/${action}`,
+          {
+            method: "PUT",
+          }
+        );
+
+      setAccounts(previous =>
+        previous.map(account =>
+          account.id === accountId
+            ? updated
+            : account
+        )
+      );
+
+      await loadDashboard();
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setActionLoading(null);
+    }
+  };
+
+  // =========================================================
+  // TRANSACTION ACTION
+  // =========================================================
+
+  const transactionAction = async (
+    transactionId,
+    action
+  ) => {
+
+    try {
+
+      setActionLoading(
+        `transaction-${transactionId}`
+      );
+
+      const updated =
+        await apiRequest(
+          `/api/admin/transactions/${transactionId}/${action}`,
+          {
+            method: "PUT",
+            body:
+              action === "reject"
+                ? JSON.stringify({
+                    reason:
+                      "Rejected by bank officer",
+                  })
+                : undefined,
+          }
+        );
+
+      setTransactions(previous =>
+        previous.map(transaction =>
+          transaction.id === transactionId
+            ? updated
+            : transaction
+        )
+      );
+
+      await loadDashboard();
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setActionLoading(null);
+    }
+  };
+
+  // =========================================================
+  // KYC ACTION
+  // =========================================================
+
+  const kycAction = async (
+    customerId,
+    action
+  ) => {
+
+    try {
+
+      setActionLoading(
+        `kyc-${customerId}`
+      );
+
+      const updated =
+        await apiRequest(
+          `/api/admin/kyc/${customerId}/${action}`,
+          {
+            method: "PUT",
+          }
+        );
+
+      setPendingKyc(previous =>
+        previous.filter(
+          customer =>
+            customer.id !== customerId
+        )
+      );
+
+      setCustomers(previous =>
+        previous.map(customer =>
+          customer.id === customerId
+            ? updated
+            : customer
+        )
+      );
+
+      await loadDashboard();
+
+    } catch (err) {
+
+      if (
+        err.message !== "SESSION_EXPIRED"
+      ) {
+        setError(err.message);
+      }
+
+    } finally {
+
+      setActionLoading(null);
+    }
+  };
+
+  // =========================================================
+  // FILTER CUSTOMERS
+  // =========================================================
+
+  const filteredCustomers =
+    customers.filter(customer => {
+
+      const search =
+        customerSearch
+          .trim()
+          .toLowerCase();
+
+      if (!search) {
+        return true;
+      }
+
+      return (
+        String(customer.id)
+          .toLowerCase()
+          .includes(search) ||
+
+        String(
+          customer.customerNumber || ""
+        )
+          .toLowerCase()
+          .includes(search) ||
+
+        String(
+          customer.fullName || ""
+        )
+          .toLowerCase()
+          .includes(search) ||
+
+        String(
+          customer.email || ""
+        )
+          .toLowerCase()
+          .includes(search) ||
+
+        String(
+          customer.phone || ""
+        )
+          .toLowerCase()
+          .includes(search)
+      );
+    });
+
+  // =========================================================
+  // FORMAT
+  // =========================================================
+
+  const money = value =>
+    `₹${Number(value || 0).toLocaleString(
+      "en-IN",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }
+    )}`;
+
+  const statusClass = status => {
+
+    if (status === "COMPLETED" ||
+        status === "ACTIVE" ||
+        status === "VERIFIED") {
+      return "completed";
+    }
+
+    if (status === "PENDING" ||
+        status === "PROCESSING") {
+      return "pending";
+    }
+
+    return "blocked";
+  };
+
+  // =========================================================
+  // LOADING
+  // =========================================================
+
+  if (loading && !dashboard) {
+
+    return (
+      <main className="loading-screen">
+
+        <div className="loading-logo">
+          ₹
+        </div>
+
+        <div className="loading-spinner" />
+
+        <h2>
+          Loading SmartBank
+        </h2>
+
+        <p>
+          Preparing officer dashboard...
+        </p>
+
+      </main>
+    );
+  }
+
+  // =========================================================
+  // DASHBOARD PAGE
+  // =========================================================
+
+  const DashboardHome = () => (
+
+    <>
+      <div className="page-heading">
+
+        <div>
+
+          <span className="eyebrow">
+            SMARTBANK OPERATIONS
+          </span>
+
+          <h1>
+            Bank Officer Dashboard
+          </h1>
+
+          <p>
+            Monitor customers, accounts,
+            transactions, KYC and risk.
+          </p>
+
+        </div>
+
+      </div>
+
+      {dashboard && (
+
+        <section className="stats-grid">
+
+          <article className="stat-card balance-card">
+            <div className="stat-top">
+              <span>Customers</span>
+              <div className="stat-icon">♙</div>
+            </div>
+
+            <strong>
+              {dashboard.totalCustomers}
+            </strong>
+
+            <span>
+              {dashboard.activeCustomers} active
+            </span>
+          </article>
+
+          <article className="stat-card">
+            <div className="stat-top">
+              <span>Accounts</span>
+              <div className="stat-icon">▣</div>
+            </div>
+
+            <strong>
+              {dashboard.totalAccounts}
+            </strong>
+
+            <span>
+              {dashboard.activeAccounts} active
+            </span>
+          </article>
+
+          <article className="stat-card">
+            <div className="stat-top">
+              <span>Transactions</span>
+              <div className="stat-icon">₹</div>
+            </div>
+
+            <strong>
+              {dashboard.totalTransactions}
+            </strong>
+
+            <span>
+              {dashboard.completedTransactions} completed
+            </span>
+          </article>
+
+          <article className="stat-card">
+            <div className="stat-top">
+              <span>Risk Alerts</span>
+              <div className="stat-icon">!</div>
+            </div>
+
+            <strong>
+              {dashboard.highRiskTransactions}
+            </strong>
+
+            <span>
+              High-risk transactions
+            </span>
+          </article>
+
+          <article className="stat-card">
+            <div className="stat-top">
+              <span>Pending</span>
+              <div className="stat-icon">◷</div>
+            </div>
+
+            <strong>
+              {dashboard.pendingTransactions}
+            </strong>
+
+            <span>
+              Transactions awaiting review
+            </span>
+          </article>
+
+          <article className="stat-card">
+            <div className="stat-top">
+              <span>KYC</span>
+              <div className="stat-icon">✓</div>
+            </div>
+
+            <strong>
+              {dashboard.pendingKyc}
+            </strong>
+
+            <span>
+              Pending verification
+            </span>
+          </article>
+
+        </section>
+      )}
+
+      <section
+        className="dashboard-grid"
+        style={{ marginTop: "25px" }}
+      >
+
+        <article className="quick-actions-card">
+
+          <div className="section-header">
+
+            <div>
+              <h2>
+                Pending Operations
+              </h2>
+
+              <p>
+                Items requiring officer attention.
+              </p>
+            </div>
+
+          </div>
+
+          <div className="information-grid">
+
+            <div>
+              <span>Pending Transactions</span>
+              <strong>
+                {dashboard?.pendingTransactions || 0}
+              </strong>
+            </div>
+
+            <div>
+              <span>High Risk</span>
+              <strong>
+                {dashboard?.highRiskTransactions || 0}
+              </strong>
+            </div>
+
+            <div>
+              <span>Pending KYC</span>
+              <strong>
+                {dashboard?.pendingKyc || 0}
+              </strong>
+            </div>
+
+            <div>
+              <span>Blocked Customers</span>
+              <strong>
+                {dashboard?.blockedCustomers || 0}
+              </strong>
+            </div>
+
+          </div>
+
+        </article>
+
+        <article className="bank-card">
+
+          <div className="bank-card-header">
+
+            <div>
+              <span>OPERATIONS</span>
+              <h2>
+                SmartBank Control
+              </h2>
+            </div>
+
+            <div className="bank-card-chip">
+              SB
+            </div>
+
+          </div>
+
+          <div className="bank-card-footer">
+
+            <div>
+              <span>FROZEN ACCOUNTS</span>
+              <strong>
+                {dashboard?.frozenAccounts || 0}
+              </strong>
+            </div>
+
+            <div>
+              <span>FAILED</span>
+              <strong>
+                {dashboard?.failedTransactions || 0}
+              </strong>
+            </div>
+
+          </div>
+
+        </article>
+
+      </section>
+    </>
+  );
+
+  // =========================================================
+  // CUSTOMERS PAGE
+  // =========================================================
+
+  const CustomersPage = () => (
+
+    <>
+      <div className="page-heading">
+
+        <div>
+          <span className="eyebrow">
+            CUSTOMER MANAGEMENT
+          </span>
+
+          <h1>
+            Customers
+          </h1>
+
+          <p>
+            View and manage SmartBank customers.
+          </p>
+        </div>
+
+        <button
+          className="back-dashboard-button"
+          onClick={loadCustomers}
+        >
+          ↻ Refresh
+        </button>
+
+      </div>
+
+      <section className="transactions-card">
+
+        <div className="section-header">
+
+          <div>
+            <h2>
+              Customer Directory
+            </h2>
+
+            <p>
+              {filteredCustomers.length} customers
+            </p>
+          </div>
+
+          <input
+            value={customerSearch}
+            onChange={e =>
+              setCustomerSearch(e.target.value)
+            }
+            placeholder="Search customer..."
+            style={{
+              padding: "12px",
+              border: "1px solid #d8dee9",
+              borderRadius: "8px",
+              minWidth: "250px",
+            }}
+          />
+
+        </div>
+
+        {filteredCustomers.length === 0 ? (
+
+          <div className="empty-state">
+            <h3>
+              No customers found
+            </h3>
+
+            <p>
+              Try another search.
+            </p>
+          </div>
+
+        ) : (
+
+          <div className="transaction-list">
+
+            {filteredCustomers.map(customer => (
+
+              <div
+                className="transaction-row"
+                key={customer.id}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns:
+                    "1.5fr 1fr 1fr auto",
+                  gap: "20px",
+                  alignItems: "center",
+                }}
+              >
+
+                <div className="transaction-main">
+
+                  <div className="transaction-icon">
+                    ♙
+                  </div>
+
+                  <div>
+                    <strong>
+                      {customer.fullName}
+                    </strong>
+
+                    <span>
+                      {customer.customerNumber}
+                    </span>
+
+                    <span>
+                      {customer.email}
+                    </span>
+                  </div>
+
+                </div>
+
+                <div className="transaction-reference">
+
+                  <span>
+                    PHONE
+                  </span>
+
+                  <strong>
+                    {customer.phone}
+                  </strong>
+
+                </div>
+
+                <div>
+
+                  <span
+                    className={`status-pill ${
+                      statusClass(
+                        customer.status
+                      )
+                    }`}
+                  >
+                    {customer.status}
+                  </span>
+
+                  <span
+                    className={`status-pill ${
+                      statusClass(
+                        customer.kycStatus
+                      )
+                    }`}
+                    style={{
+                      marginLeft: "8px",
+                    }}
+                  >
+                    KYC {customer.kycStatus}
+                  </span>
+
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                  }}
+                >
+
+                  {customer.status === "ACTIVE" ? (
+
+                    <button
+                      className="back-dashboard-button"
+                      disabled={
+                        actionLoading ===
+                        `customer-${customer.id}`
+                      }
+                      onClick={() =>
+                        customerAction(
+                          customer.id,
+                          "block"
+                        )
+                      }
+                    >
+                      Block
+                    </button>
+
+                  ) : customer.status === "BLOCKED" ? (
+
+                    <button
+                      className="back-dashboard-button"
+                      disabled={
+                        actionLoading ===
+                        `customer-${customer.id}`
+                      }
+                      onClick={() =>
+                        customerAction(
+                          customer.id,
+                          "activate"
+                        )
+                      }
+                    >
+                      Activate
+                    </button>
+
+                  ) : null}
+
+                </div>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        )}
+
+      </section>
+    </>
+  );
+
+  // =========================================================
+  // ACCOUNTS PAGE
+  // =========================================================
+
+  const AccountsPage = () => (
+
+    <>
+      <div className="page-heading">
+
+        <div>
+          <span className="eyebrow">
+            ACCOUNT MANAGEMENT
+          </span>
+
+          <h1>
+            Accounts
+          </h1>
+
+          <p>
+            Monitor and manage customer accounts.
+          </p>
+        </div>
+
+        <button
+          className="back-dashboard-button"
+          onClick={loadAccounts}
+        >
+          ↻ Refresh
+        </button>
+
+      </div>
+
+      <section className="transactions-card">
+
+        <div className="transaction-list">
+
+          {accounts.map(account => (
+
+            <div
+              className="transaction-row"
+              key={account.id}
+              style={{
+                display: "grid",
+                gridTemplateColumns:
+                  "1.5fr 1fr 1fr auto",
+                gap: "20px",
+                alignItems: "center",
+              }}
+            >
+
+              <div className="transaction-main">
+
+                <div className="transaction-icon">
+                  ₹
+                </div>
+
+                <div>
+
+                  <strong>
+                    {account.accountNumber}
+                  </strong>
+
+                  <span>
+                    {account.customerName}
+                  </span>
+
+                  <span>
+                    {account.customerNumber}
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div className="transaction-reference">
+
+                <span>
+                  BALANCE
+                </span>
+
+                <strong>
+                  {money(account.balance)}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span
+                  className={`status-pill ${
+                    statusClass(
+                      account.status
+                    )
+                  }`}
+                >
+                  {account.status}
+                </span>
+
+              </div>
+
+              <div>
+
+                {account.status === "ACTIVE" && (
+
+                  <button
+                    className="back-dashboard-button"
+                    disabled={
+                      actionLoading ===
+                      `account-${account.id}`
+                    }
+                    onClick={() =>
+                      accountAction(
+                        account.id,
+                        "freeze"
+                      )
+                    }
+                  >
+                    Freeze
+                  </button>
+
+                )}
+
+                {account.status === "FROZEN" && (
+
+                  <button
+                    className="back-dashboard-button"
+                    disabled={
+                      actionLoading ===
+                      `account-${account.id}`
+                    }
+                    onClick={() =>
+                      accountAction(
+                        account.id,
+                        "activate"
+                      )
+                    }
+                  >
+                    Activate
+                  </button>
+
+                )}
+                {account.status === "ACTIVE" && (
+
+                  <button
+                    className="back-dashboard-button"
+                    disabled={
+                      actionLoading ===
+                      `deposit-${account.id}`
+                    }
+                    onClick={() =>
+                      depositFunds(account.id)
+                    }
+                  >
+                    Deposit
+                  </button>
+
+                )}
+
+              </div>
+
+            </div>
+
+          ))}
+
+        </div>
+
+      </section>
+    </>
+  );
+
+  // =========================================================
+  // TRANSACTIONS PAGE
+  // =========================================================
+
+  const TransactionsPage = () => (
+
+    <>
+      <div className="page-heading">
+
+        <div>
+          <span className="eyebrow">
+            TRANSACTION MONITORING
+          </span>
+
+          <h1>
+            Transactions
+          </h1>
+
+          <p>
+            Review and resolve banking transactions.
+          </p>
+        </div>
+
+        <select
+          value={transactionFilter}
+          onChange={e => {
+            setTransactionFilter(
+              e.target.value
+            );
+
+            loadTransactions(
+              e.target.value
+            );
+          }}
+          style={{
+            padding: "12px",
+            borderRadius: "8px",
+            border: "1px solid #d8dee9",
+          }}
+        >
+
+          <option value="">
+            All Transactions
+          </option>
+
+          <option value="PENDING">
+            Pending
+          </option>
+
+          <option value="COMPLETED">
+            Completed
+          </option>
+
+          <option value="BLOCKED">
+            Blocked
+          </option>
+
+          <option value="FAILED">
+            Failed
+          </option>
+
+        </select>
+
+      </div>
+
+      <section className="transactions-card">
+
+        <div className="transaction-list">
+
+          {transactions.length === 0 ? (
+
+            <div className="empty-state">
+              <h3>
+                No transactions
+              </h3>
+            </div>
+
+          ) : (
+
+            transactions.map(transaction => (
+
+              <div
+                className="transaction-row"
+                key={transaction.id}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns:
+                    "1.5fr 1fr 1fr auto",
+                  gap: "20px",
+                  alignItems: "center",
+                }}
+              >
+
+                <div className="transaction-main">
+
+                  <div className="transaction-icon">
+                    ₹
+                  </div>
+
+                  <div>
+
+                    <strong>
+                      {transaction.transactionReference}
+                    </strong>
+
+                    <span>
+                      {transaction.customerName ||
+                        "Customer"}
+                    </span>
+
+                    <span>
+                      {transaction.sourceAccountNumber}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div className="transaction-reference">
+
+                  <span>
+                    AMOUNT
+                  </span>
+
+                  <strong>
+                    {money(
+                      transaction.amount
+                    )}
+                  </strong>
+
+                </div>
+
+                <div>
+
+                  <span
+                    className={`status-pill ${
+                      statusClass(
+                        transaction.status
+                      )
+                    }`}
+                  >
+                    {transaction.status}
+                  </span>
+
+                  {transaction.riskScore >= 70 && (
+
+                    <span
+                      className="status-pill blocked"
+                      style={{
+                        marginLeft: "8px",
+                      }}
+                    >
+                      RISK {transaction.riskScore}
+                    </span>
+
+                  )}
+
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                  }}
+                >
+
+                  {(transaction.status === "PENDING" ||
+                    transaction.status === "BLOCKED") && (
+
+                    <>
+                      <button
+                        className="back-dashboard-button"
+                        disabled={
+                          actionLoading ===
+                          `transaction-${transaction.id}`
+                        }
+                        onClick={() =>
+                          transactionAction(
+                            transaction.id,
+                            "approve"
+                          )
+                        }
+                      >
+                        Approve
+                      </button>
+
+                      <button
+                        className="back-dashboard-button"
+                        disabled={
+                          actionLoading ===
+                          `transaction-${transaction.id}`
+                        }
+                        onClick={() =>
+                          transactionAction(
+                            transaction.id,
+                            "reject"
+                          )
+                        }
+                      >
+                        Reject
+                      </button>
+                    </>
+
+                  )}
+
+                </div>
+
+              </div>
+
+            ))
+
+          )}
+
+        </div>
+
+      </section>
+    </>
+  );
+
+  // =========================================================
+  // RISK PAGE
+  // =========================================================
+
+  const RiskPage = () => (
+
+    <>
+      <div className="page-heading">
+
+        <div>
+          <span className="eyebrow">
+            SECURITY OPERATIONS
+          </span>
+
+          <h1>
+            Risk Alerts
+          </h1>
+
+          <p>
+            Monitor high-risk banking activity.
+          </p>
+        </div>
+
+        <button
+          className="back-dashboard-button"
+          onClick={loadRiskAlerts}
+        >
+          ↻ Refresh
+        </button>
+
+      </div>
+
+      <section className="transactions-card">
+
+        <div className="transaction-list">
+
+          {riskAlerts.length === 0 ? (
+
+            <div className="empty-state">
+              <h3>
+                No high-risk transactions
+              </h3>
+
+              <p>
+                SmartBank has no current high-risk alerts.
+              </p>
+            </div>
+
+          ) : (
+
+            riskAlerts.map(transaction => (
+
+              <div
+                className="transaction-row"
+                key={transaction.id}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns:
+                    "1.5fr 1fr 1fr",
+                  gap: "20px",
+                  alignItems: "center",
+                }}
+              >
+
+                <div className="transaction-main">
+
+                  <div className="transaction-icon">
+                    !
+                  </div>
+
+                  <div>
+
+                    <strong>
+                      {transaction.transactionReference}
+                    </strong>
+
+                    <span>
+                      {transaction.customerName}
+                    </span>
+
+                    <span>
+                      {transaction.riskReason ||
+                        "High-risk transaction"}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div className="transaction-reference">
+
+                  <span>
+                    AMOUNT
+                  </span>
+
+                  <strong>
+                    {money(transaction.amount)}
+                  </strong>
+
+                </div>
+
+                <div>
+
+                  <span className="status-pill blocked">
+                    RISK {transaction.riskScore}
+                  </span>
+
+                  <span
+                    className="status-pill blocked"
+                    style={{
+                      marginLeft: "8px",
+                    }}
+                  >
+                    {transaction.status}
+                  </span>
+
+                </div>
+
+              </div>
+
+            ))
+
+          )}
+
+        </div>
+
+      </section>
+    </>
+  );
+
+  // =========================================================
+  // KYC PAGE
+  // =========================================================
+
+  const KycPage = () => (
+
+    <>
+      <div className="page-heading">
+
+        <div>
+          <span className="eyebrow">
+            COMPLIANCE
+          </span>
+
+          <h1>
+            KYC Verification
+          </h1>
+
+          <p>
+            Review pending customer KYC requests.
+          </p>
+        </div>
+
+        <button
+          className="back-dashboard-button"
+          onClick={loadKyc}
+        >
+          ↻ Refresh
+        </button>
+
+      </div>
+
+      <section className="transactions-card">
+
+        <div className="transaction-list">
+
+          {pendingKyc.length === 0 ? (
+
+            <div className="empty-state">
+
+              <h3>
+                No pending KYC
+              </h3>
+
+              <p>
+                All current KYC requests have been reviewed.
+              </p>
+
+            </div>
+
+          ) : (
+
+            pendingKyc.map(customer => (
+
+              <div
+                className="transaction-row"
+                key={customer.id}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns:
+                    "1.5fr 1fr auto",
+                  gap: "20px",
+                  alignItems: "center",
+                }}
+              >
+
+                <div className="transaction-main">
+
+                  <div className="transaction-icon">
+                    ✓
+                  </div>
+
+                  <div>
+
+                    <strong>
+                      {customer.fullName}
+                    </strong>
+
+                    <span>
+                      {customer.customerNumber}
+                    </span>
+
+                    <span>
+                      {customer.email}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div className="transaction-reference">
+
+                  <span>
+                    PHONE
+                  </span>
+
+                  <strong>
+                    {customer.phone}
+                  </strong>
+
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                  }}
+                >
+
+                  <button
+                    className="back-dashboard-button"
+                    disabled={
+                      actionLoading ===
+                      `kyc-${customer.id}`
+                    }
+                    onClick={() =>
+                      kycAction(
+                        customer.id,
+                        "verify"
+                      )
+                    }
+                  >
+                    Verify
+                  </button>
+
+                  <button
+                    className="back-dashboard-button"
+                    disabled={
+                      actionLoading ===
+                      `kyc-${customer.id}`
+                    }
+                    onClick={() =>
+                      kycAction(
+                        customer.id,
+                        "reject"
+                      )
+                    }
+                  >
+                    Reject
+                  </button>
+
+                </div>
+
+              </div>
+
+            ))
+
+          )}
+
+        </div>
+
+      </section>
+    </>
+  );
+
+  // =========================================================
+  // SETTINGS
+  // =========================================================
+
+  const SettingsPage = () => (
+
+    <>
+      <div className="page-heading">
+
+        <div>
+          <span className="eyebrow">
+            OFFICER ACCOUNT
+          </span>
+
+          <h1>
+            Settings
+          </h1>
+
+          <p>
+            SmartBank officer security and session controls.
+          </p>
+        </div>
+
+      </div>
+
+      <section className="information-card">
+
+        <div className="section-header">
+
+          <div>
+            <h2>
+              Officer Session
+            </h2>
+
+            <p>
+              Your account is authenticated using JWT.
+            </p>
+          </div>
+
+          <span className="verified-badge">
+            ✓ SECURE
+          </span>
+
+        </div>
+
+        <div className="information-grid">
+
+          <div>
+            <span>ROLE</span>
+            <strong>BANK OFFICER</strong>
+          </div>
+
+          <div>
+            <span>AUTHENTICATION</span>
+            <strong>JWT</strong>
+          </div>
+
+          <div>
+            <span>ACCESS</span>
+            <strong>Officer Operations</strong>
+          </div>
+
+          <div>
+            <span>SESSION</span>
+            <strong>Active</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <section
+        className="information-card"
+        style={{ marginTop: "24px" }}
+      >
+
+        <div className="section-header">
+
+          <div>
+            <h2>
+              Logout
+            </h2>
+
+            <p>
+              End your current officer session.
+            </p>
+          </div>
+
+        </div>
+
+        <button
+          className="logout-button"
+          onClick={onLogout}
+          style={{
+            maxWidth: "200px",
+          }}
+        >
+          ↪ Logout
+        </button>
+
+      </section>
+    </>
+  );
+
+  // =========================================================
+  // RENDER
+  // =========================================================
+
+  return (
+
+    <div className="banking-layout">
+
+      {/* SIDEBAR */}
+
+      <aside className="sidebar">
+
+        <div className="sidebar-brand">
+
+          <div className="sidebar-logo">
+            ₹
+          </div>
+
+          <div>
+            <strong>SmartBank</strong>
+            <span>Banking Operations</span>
+          </div>
+
+        </div>
+
+        <div className="sidebar-section-title">
+          OFFICER MENU
+        </div>
+
+        <nav className="sidebar-nav">
+
+          <button
+            className={`nav-link ${
+              activePage === "dashboard"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("dashboard")
+            }
+          >
+            <span>⌂</span>
+            Dashboard
+          </button>
+
+          <button
+            className={`nav-link ${
+              activePage === "customers"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("customers")
+            }
+          >
+            <span>♙</span>
+            Customers
+          </button>
+
+          <button
+            className={`nav-link ${
+              activePage === "accounts"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("accounts")
+            }
+          >
+            <span>▣</span>
+            Accounts
+          </button>
+
+          <button
+            className={`nav-link ${
+              activePage === "transactions"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("transactions")
+            }
+          >
+            <span>▤</span>
+            Transactions
+          </button>
+
+          <button
+            className={`nav-link ${
+              activePage === "risk"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("risk")
+            }
+          >
+            <span>!</span>
+            Risk Alerts
+          </button>
+
+          <button
+            className={`nav-link ${
+              activePage === "kyc"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("kyc")
+            }
+          >
+            <span>✓</span>
+            KYC Verification
+          </button>
+
+        </nav>
+
+        <div className="sidebar-section-title">
+          ACCOUNT
+        </div>
+
+        <nav className="sidebar-nav">
+
+          <button
+            className={`nav-link ${
+              activePage === "settings"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("settings")
+            }
+          >
+            <span>⚙</span>
+            Settings
+          </button>
+
+        </nav>
+
+        <div className="sidebar-bottom">
+
+          <div className="support-card">
+
+            <div className="support-icon">
+              ?
+            </div>
+
+            <div>
+              <strong>
+                Need help?
+              </strong>
+
+              <span>
+                Contact SmartBank support
+              </span>
+            </div>
+
+          </div>
+
+          <button
+            className="logout-button"
+            onClick={onLogout}
+          >
+            <span>↪</span>
+            Logout
+          </button>
+
+        </div>
+
+      </aside>
+
+      {/* MAIN */}
+
+      <main className="main-area">
+
+        <header className="topbar">
+
+          <div className="mobile-brand">
+
+            <div className="sidebar-logo">
+              ₹
+            </div>
+
+            <strong>
+              SmartBank
+            </strong>
+
+          </div>
+
+          <div className="topbar-actions">
+
+            <button className="notification-button">
+              ♧
+              <span />
+            </button>
+
+            <div className="topbar-divider" />
+
+            <div className="user-profile">
+
+              <div className="avatar">
+                O
+              </div>
+
+              <div className="user-info">
+
+                <strong>
+                  Bank Officer
+                </strong>
+
+                <span>
+                  BANK OFFICER
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </header>
+
+        <div className="page-content">
+
+          {error && (
+
+            <div
+              className="dashboard-error"
+              style={{
+                marginBottom: "20px",
+              }}
+            >
+              <span>!</span>
+              {error}
+            </div>
+
+          )}
+
+          {activePage === "dashboard" &&
+            <DashboardHome />}
+
+          {activePage === "customers" &&
+            <CustomersPage />}
+
+          {activePage === "accounts" &&
+            <AccountsPage />}
+
+          {activePage === "transactions" &&
+            <TransactionsPage />}
+
+          {activePage === "risk" &&
+            <RiskPage />}
+
+          {activePage === "kyc" &&
+            <KycPage />}
+
+          {activePage === "settings" &&
+            <SettingsPage />}
+
+        </div>
+
+      </main>
+
+    </div>
+  );
+}
+
+export default OfficerDashboard;
