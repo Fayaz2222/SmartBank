@@ -27,8 +27,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.time.LocalDateTime;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 
 @Service
 @RequiredArgsConstructor
@@ -40,14 +38,12 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
-    private final JavaMailSender mailSender;
+    private final MailService mailService;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
 
     @Value("${smartbank.frontend-url:http://localhost:5173}")
     private String frontendUrl;
 
-    @Value("${spring.mail.username:}")
-    private String mailFrom;
 
     // =========================================================
     // REGISTER NEW CUSTOMER - EMAIL VERIFICATION
@@ -133,17 +129,10 @@ public class AuthService {
     }
 
     private void sendVerificationEmail(String username, String email, String otp) {
-        if (mailFrom == null || mailFrom.isBlank()) {
-            throw new IllegalStateException("Registration email is not configured. Set SMARTBANK_MAIL_USERNAME and SMARTBANK_MAIL_PASSWORD.");
-        }
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(mailFrom);
-        message.setTo(email);
-        message.setSubject("SmartBank Email Verification");
-        message.setText("Dear " + username + ",\n\nYour SmartBank verification code is: " + otp + "\n\n" +
+        mailService.send(email, "SmartBank Email Verification",
+                "Dear " + username + ",\n\nYour SmartBank verification code is: " + otp + "\n\n" +
                 "This code expires in 5 minutes and can be used up to 5 times.\n\n" +
                 "If you did not request a SmartBank account, ignore this email.\n\nSmartBank Security Team");
-        mailSender.send(message);
     }
 
     // =========================================================
@@ -245,22 +234,14 @@ public class AuthService {
 
         String resetLink = frontendUrl.replaceAll("/$", "") + "/?resetToken=" + token;
 
-        if (mailFrom == null || mailFrom.isBlank()) {
-            throw new IllegalStateException("Password reset email is not configured. Set spring.mail.username and SMTP settings.");
-        }
-
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(mailFrom);
-        message.setTo(user.getEmail());
-        message.setSubject("SmartBank Password Reset");
-        message.setText("Dear " + user.getUsername() + ",\n\n"
+        mailService.send(user.getEmail(), "SmartBank Password Reset",
+                "Dear " + user.getUsername() + ",\n\n"
                 + "We received a request to reset your SmartBank password.\n\n"
                 + "Use the secure link below to choose a new password:\n"
                 + resetLink + "\n\n"
                 + "This link expires in 10 minutes and can only be used once.\n\n"
                 + "If you did not request this change, you can safely ignore this email.\n\n"
                 + "SmartBank Security Team");
-        mailSender.send(message);
 
         return token;
     }
