@@ -9,7 +9,7 @@ export default defineConfig(({ command }) => ({
   define: command === 'build'
     ? {
         'import.meta.env.VITE_API_URL': JSON.stringify(
-          process.env.VITE_API_URL || 'https://backend-production-ab384dfb.up.railway.app'
+          process.env.VITE_API_URL || 'https://smartbank-backend.up.railway.app'
         ),
       }
     : {},
