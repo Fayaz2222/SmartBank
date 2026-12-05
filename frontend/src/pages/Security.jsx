@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
+import { apiFetch, displayName, displayInitial } from "../lib/api";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -44,7 +45,7 @@ function Security({ token, onLogout, onNavigate }) {
       setLoadingDevices(true);
       setError("");
 
-      const meResponse = await fetch(
+      const meResponse = await apiFetch(
         `${API_URL}/api/customers/me`,
         {
           method: "GET",
@@ -68,7 +69,7 @@ function Security({ token, onLogout, onNavigate }) {
 
       const me = await meResponse.json();
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/devices/customer/${me.id}`,
         {
           method: "GET",
@@ -168,7 +169,7 @@ function Security({ token, onLogout, onNavigate }) {
 
       setChangingPassword(true);
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/auth/change-password`,
         {
           method: "PUT",
@@ -258,7 +259,7 @@ function Security({ token, onLogout, onNavigate }) {
 
     try {
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/devices/${deviceId}/trust`,
         {
           method: "PUT",
@@ -325,7 +326,7 @@ function Security({ token, onLogout, onNavigate }) {
 
     try {
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/devices/${deviceId}/untrust`,
         {
           method: "PUT",
@@ -618,13 +619,13 @@ function Security({ token, onLogout, onNavigate }) {
             <div className="user-profile">
 
               <div className="avatar">
-                F
+                {displayInitial()}
               </div>
 
               <div className="user-info">
 
                 <strong>
-                  Fayaz
+                  {displayName()}
                 </strong>
 
                 <span>

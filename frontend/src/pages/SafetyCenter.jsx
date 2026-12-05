@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import "../styles/dashboard.css";
+import { apiFetch, displayName, displayInitial } from "../lib/api";
 import "../styles/safety.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -29,7 +30,7 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
   const [chat, setChat] = useState([]);
 
   const call = useCallback(async (path, options = {}) => {
-    const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+    const res = await apiFetch(`${API_URL}${path}`, { ...options, headers });
     if (res.status === 401) { onLogout(); throw new Error("Session expired."); }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.message || "Request failed.");
@@ -86,73 +87,122 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
     }
   };
 
+  const navBtn = (page, icon, label, active) => (
+    <button className={`nav-link${active ? " active" : ""}`} onClick={() => onNavigate(page)}>
+      <span>{icon}</span>
+      {label}
+    </button>
+  );
+
   return (
-    <div className="safety-page">
-      <header className="safety-top">
-        <button type="button" className="safety-back" onClick={() => onNavigate("dashboard")}>
-          ← Back to Dashboard
-        </button>
-        <button type="button" className="safety-back" onClick={onLogout}>Sign out</button>
-      </header>
+    <div className="banking-layout">
+      <aside className="sidebar">
+        <div className="sidebar-brand">
+          <div className="sidebar-logo">₹</div>
+          <div><strong>SmartBank</strong><span>Digital Banking</span></div>
+        </div>
+        <div className="sidebar-section-title">MAIN MENU</div>
+        <nav className="sidebar-nav">
+          {navBtn("dashboard", "⌂", "Dashboard")}
+          {navBtn("transfer", "↗", "Transfer Money")}
+          {navBtn("beneficiaries", "♙", "Beneficiaries")}
+          {navBtn("transactions", "▤", "Transactions")}
+        </nav>
+        <div className="sidebar-section-title">SECURITY</div>
+        <nav className="sidebar-nav">
+          {navBtn("safety", "🛡", "Safety Center", true)}
+          {navBtn("security", "◇", "Security")}
+          {navBtn("profile", "◯", "My Profile")}
+        </nav>
+        <div className="sidebar-bottom">
+          <button className="logout-button" onClick={onLogout}><span>↪</span>Logout</button>
+        </div>
+      </aside>
 
-      <main className="safety-main">
-        <p className="safety-eyebrow">SAFETY CENTER</p>
-        <h1>Report fraud & get safety help</h1>
-
-        <section className="safety-card">
-          <h2>Report suspected fraud</h2>
-          <form onSubmit={submit} noValidate>
-            <label htmlFor="sf-cat">What happened?</label>
-            <select id="sf-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
-              {CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
-            <label htmlFor="sf-ref">Transaction reference (optional)</label>
-            <input id="sf-ref" value={reference} maxLength={60} onChange={(e) => setReference(e.target.value)} />
-            <label htmlFor="sf-desc">Describe it</label>
-            <textarea id="sf-desc" rows={5} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
-            <p className="safety-hint">Never include passwords, PINs or OTPs.</p>
-            {notice && <p className={`safety-notice ${notice.type}`} role="status">{notice.text}</p>}
-            <button type="submit" className="safety-primary" disabled={submitting}>
-              {submitting ? "Sending…" : "Submit report"}
+      <main className="main-area">
+        <header className="topbar">
+          <div className="mobile-brand"><div className="sidebar-logo">₹</div><strong>SmartBank</strong></div>
+          <div className="topbar-actions">
+            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
+              <span aria-hidden="true">↪</span> Sign out
             </button>
-          </form>
-        </section>
+            <div className="topbar-divider" />
+            <div className="user-profile">
+              <div className="avatar">{displayInitial()}</div>
+              <div className="user-info"><strong>{displayName()}</strong><span>Customer</span></div>
+            </div>
+          </div>
+        </header>
 
-        <section className="safety-card">
-          <h2>Your reports</h2>
-          {reports.length === 0 ? <p className="safety-hint">No reports yet.</p> : (
-            <ul className="safety-list">
-              {reports.map((r) => (
-                <li key={r.id}>
-                  <strong>{CATEGORIES.find(([v]) => v === r.category)?.[1] || r.category}</strong>
-                  <span className="safety-chip">{r.status}</span>
-                  <small>{new Date(r.createdAt).toLocaleString()}</small>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <div className="page-content">
+          <div className="page-heading">
+            <div>
+              <span className="eyebrow">SAFETY CENTER</span>
+              <h1>Report fraud &amp; get safety help</h1>
+              <p>Tell us about suspicious activity or ask for general safety guidance.</p>
+            </div>
+            <button className="back-dashboard-button" onClick={() => onNavigate("dashboard")}>← Back to Dashboard</button>
+          </div>
 
+          <div className="safety-grid">
         <section className="safety-card">
-          <h2>Ask the safety assistant</h2>
-          {aiAvailable === false && (
-            <p className="safety-notice info">The AI assistant is not available right now. You can still submit a fraud report above.</p>
-          )}
-          {aiAvailable && (
-            <>
-              <p className="safety-hint">General guidance only. It cannot see your account.</p>
-              <div className="safety-chat" aria-live="polite">
-                {chat.map((m, i) => <p key={i} className={`bubble ${m.who}`}>{m.text}</p>)}
-                {asking && <p className="bubble ai">Thinking…</p>}
-              </div>
-              <form onSubmit={ask} className="safety-ask">
-                <label htmlFor="sf-q" className="sr-only">Your question</label>
-                <input id="sf-q" value={question} maxLength={800} placeholder="e.g. How do I spot a phishing SMS?" onChange={(e) => setQuestion(e.target.value)} />
-                <button type="submit" className="safety-primary" disabled={asking}>Ask</button>
+              <h2>Report suspected fraud</h2>
+              <form onSubmit={submit} noValidate>
+                <label htmlFor="sf-cat">What happened?</label>
+                <select id="sf-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
+                  {CATEGORIES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+                <label htmlFor="sf-ref">Transaction reference (optional)</label>
+                <input id="sf-ref" value={reference} maxLength={60} onChange={(e) => setReference(e.target.value)} />
+                <label htmlFor="sf-desc">Describe it</label>
+                <textarea id="sf-desc" rows={5} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
+                <p className="safety-hint">Never include passwords, PINs or OTPs.</p>
+                {notice && <p className={`safety-notice ${notice.type}`} role="status">{notice.text}</p>}
+                <button type="submit" className="safety-primary" disabled={submitting}>
+                  {submitting ? "Sending…" : "Submit report"}
+                </button>
               </form>
-            </>
-          )}
-        </section>
+            </section>
+
+            <div className="safety-col">
+            <section className="safety-card">
+              <h2>Your reports</h2>
+              {reports.length === 0 ? <p className="safety-hint">No reports yet.</p> : (
+                <ul className="safety-list">
+                  {reports.map((r) => (
+                    <li key={r.id}>
+                      <strong>{CATEGORIES.find(([v]) => v === r.category)?.[1] || r.category}</strong>
+                      <span className="safety-chip">{r.status}</span>
+                      <small>{new Date(r.createdAt).toLocaleString()}</small>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="safety-card">
+              <h2>Ask the safety assistant</h2>
+              {aiAvailable === false && (
+                <p className="safety-notice info">The AI assistant is not available right now. You can still submit a fraud report above.</p>
+              )}
+              {aiAvailable && (
+                <>
+                  <p className="safety-hint">General guidance only. It cannot see your account.</p>
+                  <div className="safety-chat" aria-live="polite">
+                    {chat.map((m, i) => <p key={i} className={`bubble ${m.who}`}>{m.text}</p>)}
+                    {asking && <p className="bubble ai">Thinking…</p>}
+                  </div>
+                  <form onSubmit={ask} className="safety-ask">
+                    <label htmlFor="sf-q" className="sr-only">Your question</label>
+                    <input id="sf-q" value={question} maxLength={800} placeholder="e.g. How do I spot a phishing SMS?" onChange={(e) => setQuestion(e.target.value)} />
+                    <button type="submit" className="safety-primary" disabled={asking}>Ask</button>
+                  </form>
+                </>
+              )}
+            </section>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   );

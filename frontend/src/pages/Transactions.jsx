@@ -1,3 +1,4 @@
+import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { getAccountTransactions } from "../services/transactionService";
 import "../styles/transactions.css";
@@ -33,7 +34,7 @@ function Transactions({ token, onNavigate, onLogout }) {
       };
 
       // Load logged-in customer
-      const meResponse = await fetch(
+      const meResponse = await apiFetch(
         `${API_URL}/api/customers/me`,
         {
           headers,
@@ -59,7 +60,7 @@ function Transactions({ token, onNavigate, onLogout }) {
       const customerId = me.id;
 
       // Load account
-      const accountResponse = await fetch(
+      const accountResponse = await apiFetch(
         `${API_URL}/api/accounts/customer/${customerId}`,
         {
           headers,

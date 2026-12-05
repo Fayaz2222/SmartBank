@@ -8,6 +8,9 @@ import MobileChrome from "./components/MobileChrome";
 import { usePath, KNOWN_PATHS } from "./lib/router";
 import { useDocumentMeta } from "./lib/seo";
 import { loadAnalytics } from "./lib/analytics";
+import { prefetch, clearApiCache } from "./lib/api";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const OfficerDashboard = lazy(() => import("./pages/OfficerDashboard"));
 const Transfer = lazy(() => import("./pages/Transfer"));
@@ -24,6 +27,7 @@ import "./styles/transfer.css";
 import "./styles/theme.css";
 import "./styles/ui.css";
 import "./styles/responsive.css";
+import "./styles/layout.css";
 
 function Loading() {
   return (
@@ -46,12 +50,26 @@ function App() {
   );
 
   const [activePage, setActivePage] = useState("dashboard");
+
+  // Warm data + page chunks as soon as a customer session exists.
+  useEffect(() => {
+    if (!token || role === "BANK_OFFICER") return;
+    prefetch(API_URL, token);
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 800));
+    idle(() => {
+      import("./pages/Transfer");
+      import("./pages/Beneficiaries");
+      import("./pages/Transactions");
+      import("./pages/SafetyCenter");
+    });
+  }, [token, role]);
   useDocumentMeta(
     path !== "/" ? null : token ? "Dashboard" : "Sign in",
     token ? "Your SmartBank dashboard." : "Sign in or open a SmartBank account: secure digital banking with risk-aware transfers."
   );
 
   const handleLogin = (loginToken, loginRole) => {
+    if (loginRole !== "BANK_OFFICER") prefetch(API_URL, loginToken);
     localStorage.setItem("smartbank_token", loginToken);
     localStorage.setItem("smartbank_role", loginRole);
 
@@ -61,6 +79,7 @@ function App() {
   };
 
   const handleLogout = () => {
+    clearApiCache();
     localStorage.removeItem("smartbank_token");
     localStorage.removeItem("smartbank_role");
 

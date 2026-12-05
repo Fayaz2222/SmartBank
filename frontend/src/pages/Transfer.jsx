@@ -1,3 +1,4 @@
+import { apiFetch, displayName, displayInitial } from "../lib/api";
 import { useEffect, useState } from "react";
 import { transferMoney, confirmTransfer } from "../services/transferService";
 import "../styles/transfer.css";
@@ -41,7 +42,7 @@ function Transfer({ token, onNavigate, onLogout }) {
       // 1. GET LOGGED-IN CUSTOMER
       // -------------------------------------------------------
 
-      const customerResponse = await fetch(
+      const customerResponse = await apiFetch(
         `${API_URL}/api/customers/me`,
         {
           headers: authHeaders,
@@ -79,7 +80,7 @@ function Transfer({ token, onNavigate, onLogout }) {
       // 2. GET CUSTOMER ACCOUNT
       // -------------------------------------------------------
 
-      const accountResponse = await fetch(
+      const accountResponse = await apiFetch(
         `${API_URL}/api/accounts/customer/${loggedInCustomerId}`,
         {
           headers: authHeaders,
@@ -115,7 +116,7 @@ function Transfer({ token, onNavigate, onLogout }) {
       // -------------------------------------------------------
 
       const beneficiaryResponse =
-        await fetch(
+        await apiFetch(
           `${API_URL}/api/beneficiaries/customer/${loggedInCustomerId}/active`,
           {
             headers: authHeaders,
@@ -556,13 +557,13 @@ function Transfer({ token, onNavigate, onLogout }) {
             <div className="user-profile">
 
               <div className="avatar">
-                F
+                {displayInitial()}
               </div>
 
               <div className="user-info">
 
                 <strong>
-                  Fayaz
+                  {displayName()}
                 </strong>
 
                 <span>

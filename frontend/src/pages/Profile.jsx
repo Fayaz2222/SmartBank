@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
+import { apiFetch } from "../lib/api";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -22,7 +23,7 @@ function Profile({ token, onLogout, onNavigate }) {
       setLoading(true);
       setError("");
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/customers/me`,
         {
           method: "GET",

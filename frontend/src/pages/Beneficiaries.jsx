@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
+import { apiFetch, displayName, displayInitial } from "../lib/api";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -65,7 +66,7 @@ function Beneficiaries({
       // 1. GET LOGGED-IN CUSTOMER
       // -------------------------------------------------------
 
-      const customerResponse = await fetch(
+      const customerResponse = await apiFetch(
         `${API_URL}/api/customers/me`,
         {
           headers: authHeaders,
@@ -104,7 +105,7 @@ function Beneficiaries({
       // 2. GET BENEFICIARIES
       // -------------------------------------------------------
 
-      const response = await fetch(
+      const response = await apiFetch(
         `${API_URL}/api/beneficiaries/customer/${loggedInCustomerId}`,
         {
           method: "GET",
@@ -264,7 +265,7 @@ function Beneficiaries({
         );
 
         const response =
-          await fetch(
+          await apiFetch(
             `${API_URL}/api/beneficiaries/customer/${customerId}`,
             {
               method: "POST",
@@ -370,7 +371,7 @@ function Beneficiaries({
 
       try {
         const response =
-          await fetch(
+          await apiFetch(
             `${API_URL}/api/beneficiaries/${beneficiaryId}/block`,
             {
               method: "PUT",
@@ -438,7 +439,7 @@ function Beneficiaries({
 
       try {
         const response =
-          await fetch(
+          await apiFetch(
             `${API_URL}/api/beneficiaries/${beneficiaryId}/activate`,
             {
               method: "PUT",
@@ -718,13 +719,13 @@ function Beneficiaries({
             <div className="user-profile">
 
               <div className="avatar">
-                F
+                {displayInitial()}
               </div>
 
               <div className="user-info">
 
                 <strong>
-                  Fayaz
+                  {displayName()}
                 </strong>
 
                 <span>

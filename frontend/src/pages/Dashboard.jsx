@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
+import { apiFetch } from "../lib/api";
 import SpendingOverview from "../components/SpendingOverview";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -37,7 +38,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
       // LOAD LOGGED-IN CUSTOMER
       // =====================================================
 
-      const customerResponse = await fetch(
+      const customerResponse = await apiFetch(
         `${API_URL}/api/customers/me`,
         {
           headers: authHeaders,
@@ -70,7 +71,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
       // LOAD ACCOUNT USING LOGGED-IN CUSTOMER ID
       // =====================================================
 
-      const accountResponse = await fetch(
+      const accountResponse = await apiFetch(
         `${API_URL}/api/accounts/customer/${customerId}`,
         {
           headers: authHeaders,
@@ -102,7 +103,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
       // =====================================================
 
       if (selectedAccount?.id) {
-        const transactionResponse = await fetch(
+        const transactionResponse = await apiFetch(
           `${API_URL}/api/transactions/account/${selectedAccount.id}`,
           {
             headers: authHeaders,
