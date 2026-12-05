@@ -1,5 +1,7 @@
 package com.fayaz.smartbank.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -25,13 +27,62 @@ public class AssistantService {
     @Value("${smartbank.gemini.api-key:}")
     private String apiKey;
 
-    @Value("${smartbank.gemini.model:gemini-2.0-flash}")
+    @Value("${smartbank.gemini.model:auto}")
     private String model;
+
+    private static final Logger log = LoggerFactory.getLogger(AssistantService.class);
+
+    /** Preferred models, newest cheap-and-fast first; the first one the key can use wins. */
+    private static final List<String> PREFERRED = List.of(
+            "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3-flash", "gemini-3.5-flash");
+
+    private volatile String resolvedModel;
 
     private final RestClient client = RestClient.create("https://generativelanguage.googleapis.com");
 
     public boolean isConfigured() {
         return apiKey != null && !apiKey.isBlank();
+    }
+
+    /** Google retires models regularly, so unless one is pinned we pick a live one from ListModels. */
+    @SuppressWarnings("unchecked")
+    private String resolveModel() {
+        if (model != null && !model.isBlank() && !"auto".equalsIgnoreCase(model)) {
+            return model;
+        }
+        String cached = resolvedModel;
+        if (cached != null) {
+            return cached;
+        }
+        Map<String, Object> res = client.get()
+                .uri("/v1beta/models?pageSize=200")
+                .header("x-goog-api-key", apiKey)
+                .retrieve()
+                .body(Map.class);
+        List<Map<String, Object>> models = (List<Map<String, Object>>) res.get("models");
+        java.util.List<String> usable = new java.util.ArrayList<>();
+        for (Map<String, Object> m : models) {
+            Object methods = m.get("supportedGenerationMethods");
+            if (methods instanceof List<?> l && l.contains("generateContent")) {
+                usable.add(String.valueOf(m.get("name")).replace("models/", ""));
+            }
+        }
+        for (String want : PREFERRED) {
+            if (usable.contains(want)) {
+                resolvedModel = want;
+                log.info("Gemini model selected: {}", want);
+                return want;
+            }
+        }
+        for (String name : usable) {
+            if (name.startsWith("gemini-") && name.contains("flash") && !name.contains("preview")
+                    && !name.contains("live") && !name.contains("tts") && !name.contains("image")) {
+                resolvedModel = name;
+                log.info("Gemini model selected (fallback): {}", name);
+                return name;
+            }
+        }
+        throw new IllegalStateException("No usable Gemini model for this key.");
     }
 
     @SuppressWarnings("unchecked")
@@ -42,10 +93,10 @@ public class AssistantService {
         Map<String, Object> body = Map.of(
                 "systemInstruction", Map.of("parts", List.of(Map.of("text", SYSTEM_PROMPT))),
                 "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", question)))),
-                "generationConfig", Map.of("maxOutputTokens", 400, "temperature", 0.3));
+                "generationConfig", Map.of("maxOutputTokens", 1024, "temperature", 0.3));
         try {
             Map<String, Object> res = client.post()
-                    .uri("/v1beta/models/" + model + ":generateContent")
+                    .uri("/v1beta/models/" + resolveModel() + ":generateContent")
                     .header("x-goog-api-key", apiKey)
                     .body(body)
                     .retrieve()
@@ -53,8 +104,19 @@ public class AssistantService {
             List<Map<String, Object>> candidates = (List<Map<String, Object>>) res.get("candidates");
             Map<String, Object> content = (Map<String, Object>) candidates.get(0).get("content");
             List<Map<String, Object>> parts = (List<Map<String, Object>>) content.get("parts");
-            return String.valueOf(parts.get(0).get("text")).trim();
+            StringBuilder out = new StringBuilder();
+            for (Map<String, Object> part : parts) {
+                if (part.get("text") != null && !Boolean.TRUE.equals(part.get("thought"))) {
+                    out.append(part.get("text"));
+                }
+            }
+            if (out.toString().isBlank()) {
+                throw new IllegalStateException("Empty response from model");
+            }
+            return out.toString().trim();
         } catch (Exception e) {
+            log.warn("Gemini request failed: {}", e.getMessage());
+            resolvedModel = null;
             throw new IllegalStateException("The AI assistant could not answer right now. Please try again later.");
         }
     }
