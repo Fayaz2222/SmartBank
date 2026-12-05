@@ -54,3 +54,70 @@ img, svg, video { max-width: 100%; height: auto; }
   .sidebar { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
   .cookie-banner { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }
+
+/* ---------- Rows built with inline grid columns collapse on small screens ---------- */
+@media (max-width: 800px) {
+  .transaction-row[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    align-items: start !important;
+  }
+  .transaction-row[style*="grid-template-columns"] > * { min-width: 0; }
+  .transaction-row { padding-left: 4px; padding-right: 4px; }
+  .beneficiary-card { flex-wrap: wrap; gap: 14px; }
+  .beneficiary-actions { flex-wrap: wrap; width: 100%; }
+  .beneficiary-actions > * { flex: 1 1 120px; }
+
+  /* Transaction table becomes a list of cards */
+  .transaction-table-wrapper { border: 0; background: transparent; overflow: visible; }
+  .transaction-table, .transaction-table tbody, .transaction-table tr, .transaction-table td { display: block; width: 100%; }
+  .transaction-table thead { position: absolute; left: -9999px; }
+  .transaction-table tr {
+    margin-bottom: 12px; padding: 12px 14px;
+    background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 14px;
+  }
+  .transaction-table td {
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    padding: 8px 0; border: 0; border-bottom: 1px dashed var(--ui-border); text-align: right;
+  }
+  .transaction-table td:last-child { border-bottom: 0; }
+  .transaction-table td::before {
+    content: attr(data-label); flex: 0 0 auto; text-align: left;
+    font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ui-muted);
+  }
+  .transaction-table td:first-child { display: block; text-align: left; border-bottom: 1px solid var(--ui-border); padding-bottom: 12px; }
+  .transaction-table td:first-child::before { display: none; }
+
+  .transaction-search { min-width: 0; }
+  .transaction-search input { min-width: 0; width: 100%; }
+  .page-heading > div, .section-header > div { min-width: 0; }
+  .information-card, .transactions-card, .transfer-card { padding: 18px 16px; }
+  .topbar-actions .user-profile { min-width: 0; }
+}
+@media (max-width: 380px) {
+  .page-content { padding-left: 12px; padding-right: 12px; }
+  .quick-actions { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 1100px) {
+  .transaction-row[style*="grid-template-columns"] {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+@media (max-width: 800px) {
+  .transaction-table { min-width: 0 !important; table-layout: auto; }
+  .transaction-table-wrapper { overflow-x: visible !important; }
+  .transaction-table th, .transaction-table td { white-space: normal; }
+  .transaction-row[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+}
+
+body { margin: 0; }
+@media (max-width: 800px) {
+  .stat-card { min-height: 0 !important; height: auto; }
+  .stats-grid { gap: 12px; }
+}
+
+@media (max-width: 800px) {
+  .transaction-search, .transaction-table tr { box-sizing: border-box; max-width: 100%; }
+}

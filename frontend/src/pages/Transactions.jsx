@@ -754,7 +754,7 @@ function Transactions({ token, onNavigate, onLogout }) {
                             }
                           >
 
-                            <td>
+                            <td data-label="Transaction">
 
                               <div className="transaction-main">
 
@@ -787,7 +787,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
                             </td>
 
-                            <td>
+                            <td data-label="Reference">
 
                               <div className="reference-cell">
 
@@ -801,7 +801,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
                             </td>
 
-                            <td>
+                            <td data-label="Amount">
 
                               <strong className="transaction-amount">
                                 {formatCurrency(
@@ -811,7 +811,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
                             </td>
 
-                            <td>
+                            <td data-label="Status">
 
                               <span
                                 className={`status-pill ${status.toLowerCase()}`}
@@ -821,7 +821,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
                             </td>
 
-                            <td>
+                            <td data-label="Risk">
 
                               <span
                                 className={`risk-score ${
@@ -844,7 +844,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
                             </td>
 
-                            <td>
+                            <td data-label="Date">
 
                               <span className="transaction-date">
                                 {formatDate(

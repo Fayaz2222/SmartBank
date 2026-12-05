@@ -4,6 +4,7 @@ import Login from "./pages/Login";
 import { Privacy, Terms } from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 import CookieBanner from "./components/CookieBanner";
+import MobileChrome from "./components/MobileChrome";
 import { usePath, KNOWN_PATHS } from "./lib/router";
 import { useDocumentMeta } from "./lib/seo";
 import { loadAnalytics } from "./lib/analytics";
@@ -20,7 +21,7 @@ import "./styles/dashboard.css";
 import "./styles/transactions.css";
 import "./styles/transfer.css";
 import "./styles/theme.css";
-import "./styles/neumorphism.css";
+import "./styles/ui.css";
 import "./styles/responsive.css";
 
 function Loading() {
@@ -78,6 +79,9 @@ function App() {
   const withChrome = (view) => (
     <>
       {view}
+      {token && path === "/" && (
+        <MobileChrome role={role} activePage={activePage} onNavigate={handleNavigate} />
+      )}
       <CookieBanner onNavigate={navigate} signedIn={Boolean(token)} />
     </>
   );

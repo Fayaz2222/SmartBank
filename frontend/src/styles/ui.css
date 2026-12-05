@@ -1,0 +1,349 @@
+/* =========================================================
+   SmartBank UI layer (loaded after the page stylesheets).
+   Clean, light-first banking design: white cards, clear
+   borders, strong text contrast, one teal brand colour.
+   Dark mode swaps the variables below.
+   ========================================================= */
+:root {
+  --ui-bg: #f4f7f9;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f6f9fb;
+  --ui-border: #dbe4ea;
+  --ui-text: #0f2230;
+  --ui-muted: #4d6270;
+  --ui-primary: #0f766e;
+  --ui-primary-strong: #0b5f58;
+  --ui-primary-soft: #e0f2ef;
+  --ui-accent: #d9a441;
+  --ui-in: #0f766e;
+  --ui-out: #b45309;
+  --ui-ok: #067647;   --ui-ok-soft: #e3f6ec;
+  --ui-warn: #8a4b00; --ui-warn-soft: #fff1d6;
+  --ui-danger: #b42318; --ui-danger-soft: #fde8e6;
+  --ui-shadow: 0 1px 2px rgba(15, 34, 48, 0.05), 0 6px 18px rgba(15, 34, 48, 0.06);
+  --ui-radius: 16px;
+}
+:root[data-theme="dark"] {
+  --ui-bg: #0f1b1e;
+  --ui-surface: #16272b;
+  --ui-surface-2: #1b3034;
+  --ui-border: #2b454b;
+  --ui-text: #e8f2f0;
+  --ui-muted: #a3bbb9;
+  --ui-primary: #2dd4bf;
+  --ui-primary-strong: #5eead4;
+  --ui-primary-soft: #14383a;
+  --ui-in: #2dd4bf;
+  --ui-out: #f0a35c;
+  --ui-ok: #34d399;   --ui-ok-soft: #123a2c;
+  --ui-warn: #fbbf24; --ui-warn-soft: #3b2f12;
+  --ui-danger: #f87171; --ui-danger-soft: #3d1f20;
+  --ui-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+/* ---------- Surfaces ---------- */
+html, body, #root, .banking-layout, .main-area,
+.login-page, .transfer-page, .transactions-page, .loading-screen, .placeholder-page {
+  background: var(--ui-bg);
+  color: var(--ui-text);
+}
+.login-background-shape { display: none; }
+h1, h2, h3, h4, strong { color: var(--ui-text); }
+.page-heading p, .section-header p, .transfer-heading p, .card-heading p,
+.beneficiary-toolbar p, .empty-state p, .login-heading p, .stat-card > small,
+.transaction-main span, .transaction-reference span, .transaction-date,
+.transaction-count, .information-grid span, .transaction-account-info small,
+.transaction-stat-card span, .quick-actions small, .user-info span,
+.transfer-rule span, .security-info span, .transfer-account-info-left span,
+.transfer-success-details span, .support-card span, .login-footer { color: var(--ui-muted); }
+.eyebrow { color: var(--ui-primary); letter-spacing: 0.06em; font-weight: 800; }
+
+.page-heading h1, .transfer-heading h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.2; }
+
+/* ---------- Cards ---------- */
+.stat-card, .information-card, .quick-actions-card, .transactions-card,
+.transfer-card, .transfer-info-card, .full-transactions-card,
+.transaction-stat-card, .transaction-account-card,
+.beneficiary-card, .add-beneficiary-card, .empty-beneficiary-card,
+.empty-state, .spending-card, .dashboard-error, .beneficiary-toolbar, .transfer-success {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text);
+}
+.stat-card.balance-card {
+  background: linear-gradient(135deg, #0f766e, #0a4f4a);
+  border-color: transparent;
+}
+.stat-card.balance-card span, .stat-card.balance-card strong, .stat-card.balance-card small { color: #ffffff; }
+
+.stat-icon, .transaction-icon, .card-icon, .transfer-card-icon, .beneficiary-avatar,
+.transaction-stat-icon, .transaction-account-icon, .support-icon, .empty-icon,
+.security-info-icon, .placeholder-icon, .transfer-success-icon, .avatar {
+  background: var(--ui-primary-soft);
+  color: var(--ui-primary-strong);
+  border: 0;
+  box-shadow: none;
+  border-radius: 12px;
+}
+.stat-card.balance-card .stat-icon { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+.avatar { border-radius: 50%; font-weight: 800; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 0;
+  border-right: 1px solid var(--ui-border);
+  box-shadow: none;
+}
+.sidebar-brand strong { color: var(--ui-text); }
+.sidebar-brand span, .sidebar-section-title { color: var(--ui-muted); }
+.sidebar-logo, .loading-logo { background: linear-gradient(135deg, #12877e, #0a4f4a); color: #ffffff; box-shadow: none; }
+.nav-link, .logout-button {
+  color: var(--ui-muted);
+  background: transparent;
+  border-radius: 12px;
+  box-shadow: none;
+  font-weight: 600;
+}
+.nav-link span { color: inherit; }
+.nav-link:hover, .logout-button:hover { color: var(--ui-text); background: var(--ui-surface-2); box-shadow: none; }
+.nav-link.active { background: var(--ui-primary-soft); color: var(--ui-primary-strong); box-shadow: none; font-weight: 800; }
+.nav-link.active span { color: var(--ui-primary-strong); }
+.nav-link.active::before { background: var(--ui-accent); }
+.support-card { background: var(--ui-surface-2); border: 1px solid var(--ui-border); box-shadow: none; }
+.support-card strong { color: var(--ui-text); }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  background: var(--ui-surface);
+  border: 0;
+  border-bottom: 1px solid var(--ui-border);
+  box-shadow: none;
+}
+.mobile-brand { color: var(--ui-text); font-weight: 800; }
+.topbar-divider { background: var(--ui-border); }
+
+/* ---------- Buttons ---------- */
+.refresh-button, .view-all-button, .back-dashboard-button, .notification-button,
+.secondary-button, .transfer-button, .activate-button, .block-button,
+.quick-actions button, .password-toggle {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  box-shadow: none;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.refresh-button:hover, .view-all-button:hover, .back-dashboard-button:hover,
+.notification-button:hover, .secondary-button:hover, .transfer-button:hover,
+.quick-actions button:hover, .password-toggle:hover {
+  background: var(--ui-primary-soft);
+  border-color: var(--ui-primary);
+  color: var(--ui-primary-strong);
+  transform: none;
+}
+.block-button { color: var(--ui-danger); border-color: var(--ui-danger); }
+.block-button:hover { background: var(--ui-danger-soft); color: var(--ui-danger); border-color: var(--ui-danger); }
+.activate-button { color: var(--ui-ok); border-color: var(--ui-ok); }
+.activate-button:hover { background: var(--ui-ok-soft); color: var(--ui-ok); border-color: var(--ui-ok); }
+.quick-actions button > span { background: var(--ui-primary-soft); color: var(--ui-primary-strong); box-shadow: none; border-radius: 10px; }
+
+.login-button, .transfer-submit-button, .primary-action-button {
+  background: var(--ui-primary-strong);
+  color: #ffffff;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(11, 95, 88, 0.3);
+  font-weight: 800;
+}
+:root[data-theme="dark"] .login-button, :root[data-theme="dark"] .transfer-submit-button,
+:root[data-theme="dark"] .primary-action-button { background: #14b8a6; color: #04201d; }
+.login-button:hover:not(:disabled), .transfer-submit-button:hover:not(:disabled),
+.primary-action-button:hover:not(:disabled) { background: #094b46; transform: none; filter: none; }
+:root[data-theme="dark"] .login-button:hover:not(:disabled) { background: #2dd4bf; }
+.login-button:disabled, .transfer-submit-button:disabled, .primary-action-button:disabled { opacity: 0.55; box-shadow: none; }
+
+.topbar-signout { background: var(--ui-surface); color: var(--ui-primary-strong); border: 1px solid var(--ui-primary); }
+.topbar-signout:hover { background: var(--ui-primary-strong); color: #ffffff; }
+
+/* ---------- Form fields ---------- */
+.input-wrapper input, .transfer-form-group input, .transfer-form-group select,
+.transfer-form-group textarea, .form-field input, .transaction-filters select,
+.amount-input-wrapper input {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.transaction-search { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 12px; box-shadow: none; }
+.transaction-search input { background: transparent; color: var(--ui-text); box-shadow: none; border: 0; }
+.input-wrapper input::placeholder, .transfer-form-group input::placeholder,
+.transfer-form-group textarea::placeholder, .form-field input::placeholder,
+.transaction-search input::placeholder { color: var(--ui-muted); opacity: 0.8; }
+.input-wrapper input:focus, .transfer-form-group input:focus, .transfer-form-group select:focus,
+.transfer-form-group textarea:focus, .form-field input:focus, .transaction-filters select:focus,
+.amount-input-wrapper input:focus {
+  background: var(--ui-surface);
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.18);
+}
+.form-group label, .transfer-form-group label, .form-field label { color: var(--ui-text); font-weight: 700; }
+.input-icon, .currency-symbol { color: var(--ui-muted); }
+
+/* ---------- Status chips: colour AND text, never colour alone ---------- */
+.status-pill[class], .status-badge[class], .risk-score[class], .verified-badge {
+  border: 1px solid transparent;
+  box-shadow: none;
+  font-weight: 800;
+  border-radius: 999px;
+  background: var(--ui-surface-2);
+  color: var(--ui-text);
+}
+.status-pill.completed, .status-badge.active, .verified-badge { background: var(--ui-ok-soft); color: var(--ui-ok); border-color: var(--ui-ok); }
+.status-pill.pending, .status-pill.processing { background: var(--ui-warn-soft); color: var(--ui-warn); border-color: var(--ui-warn); }
+.status-pill.blocked, .status-pill.failed, .status-pill.cancelled, .status-pill.rejected,
+.status-badge.blocked { background: var(--ui-danger-soft); color: var(--ui-danger); border-color: var(--ui-danger); }
+
+/* ---------- Lists and tables ---------- */
+.transaction-row { border-color: var(--ui-border); }
+.information-grid { border-color: var(--ui-border); }
+.transaction-table-wrapper { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 14px; box-shadow: none; }
+.transaction-table th { background: var(--ui-surface-2); color: var(--ui-muted); border-color: var(--ui-border); text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; }
+.transaction-table td { border-color: var(--ui-border); color: var(--ui-text); }
+.transaction-table tbody tr:hover { background: var(--ui-surface-2); }
+.beneficiary-alert { border: 1px solid var(--ui-border); border-radius: 14px; box-shadow: none; background: var(--ui-surface); }
+.login-error, .transfer-error { border: 1px solid var(--ui-danger); background: var(--ui-danger-soft); color: var(--ui-danger); box-shadow: none; }
+.login-success { border: 1px solid var(--ui-ok); background: var(--ui-ok-soft); color: var(--ui-ok); }
+
+/* ---------- Bank card ---------- */
+.bank-card {
+  background: radial-gradient(circle at 88% 8%, rgba(255, 255, 255, 0.16), transparent 30%),
+    linear-gradient(135deg, #0a2326 0%, #0d4a4a 55%, #0f766e 100%);
+  border-radius: 20px;
+  box-shadow: 0 14px 30px rgba(10, 35, 38, 0.25);
+}
+.bank-card-chip { background: linear-gradient(135deg, #f0c869, #c28f2c); box-shadow: none; }
+.bank-card h1, .bank-card h2, .bank-card h3, .bank-card strong, .bank-card .bank-card-number,
+.login-brand-panel h1, .login-brand-panel h2, .login-brand-panel strong,
+.sidebar-logo, .loading-logo { color: #ffffff; }
+
+/* ---------- Login ---------- */
+.login-container { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 24px; box-shadow: 0 20px 50px rgba(15, 34, 48, 0.12); }
+.login-form-panel { background: var(--ui-surface); }
+.login-heading h2 { color: var(--ui-text); }
+.brand-mark { background: rgba(255, 255, 255, 0.16); box-shadow: none; }
+
+/* ---------- Transfer extras ---------- */
+.transfer-account-info, .transfer-rule, .security-info, .transfer-success-details {
+  background: var(--ui-surface-2); border: 1px solid var(--ui-border); border-radius: 14px; box-shadow: none;
+}
+
+.loading-spinner { border-color: var(--ui-border); border-top-color: var(--ui-primary); }
+.loading-screen h2 { color: var(--ui-text); }
+
+/* ---------- Spending overview ---------- */
+.spending-card { margin-top: 18px; padding: 24px; }
+.spending-card .section-header { align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.spending-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--ui-muted); }
+.spending-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.spending-legend span::before { content: ""; width: 12px; height: 12px; border-radius: 3px; }
+.spending-legend .in::before { background: var(--ui-in); }
+.spending-legend .out::before { background: var(--ui-out); }
+.spending-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 20px; }
+.spending-totals > div { padding: 14px 16px; border-radius: 14px; background: var(--ui-surface-2); border: 1px solid var(--ui-border); }
+.spending-totals span { display: block; font-size: 13px; color: var(--ui-muted); }
+.spending-totals strong { display: block; margin-top: 4px; font-size: 20px; letter-spacing: -0.02em; }
+.spending-totals strong.in { color: var(--ui-in); }
+.spending-totals strong.out { color: var(--ui-out); }
+.spending-chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; height: 200px; padding: 16px 14px 10px; border-radius: 14px; background: var(--ui-surface-2); border: 1px solid var(--ui-border); box-shadow: none; }
+.spending-month { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.spending-bars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 5px; }
+.spending-bar { width: 38%; max-width: 22px; border-radius: 6px 6px 2px 2px; box-shadow: none; }
+.spending-bar.in { background: var(--ui-in); }
+.spending-bar.out { background: var(--ui-out); }
+.spending-month > span { font-size: 12px; font-weight: 700; color: var(--ui-muted); }
+.spending-empty { margin: 18px 0 4px; padding: 20px; border-radius: 14px; background: var(--ui-surface-2); border: 1px dashed var(--ui-border); color: var(--ui-muted); font-size: 14px; line-height: 1.6; }
+
+/* ---------- Theme toggle ---------- */
+.theme-toggle {
+  position: fixed; right: 18px; bottom: 18px; z-index: 60;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ui-surface); color: var(--ui-primary-strong);
+  border: 1px solid var(--ui-border); box-shadow: var(--ui-shadow);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--ui-primary); }
+
+/* ---------- Mobile chrome: drawer, bottom navigation ---------- */
+.mobile-menu-btn, .bottom-nav, .drawer-overlay { display: none; }
+
+@media (max-width: 800px) {
+  /* sidebar becomes an off-canvas drawer */
+  .sidebar {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed; top: 0; bottom: 0; left: 0; right: auto;
+    width: min(300px, 86vw); height: auto; min-height: 0;
+    padding: 20px 16px; gap: 6px;
+    overflow-y: auto; overflow-x: hidden;
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.22s ease, visibility 0.22s;
+    z-index: 120;
+    border-right: 1px solid var(--ui-border);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
+  }
+  body.nav-open .sidebar { transform: none; visibility: visible; }
+  .sidebar-brand, .sidebar-section-title { display: block; }
+  .sidebar-brand { display: flex; }
+  .sidebar-bottom { display: block; margin-top: auto; }
+  .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-link { width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 14px; font-size: 15px; white-space: normal; }
+  .nav-link.active::before { display: block; left: -16px; }
+  .drawer-overlay { display: block; position: fixed; inset: 0; z-index: 110; background: rgba(8, 20, 24, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  body.nav-open .drawer-overlay { opacity: 1; pointer-events: auto; }
+  body.nav-open { overflow: hidden; }
+
+  .mobile-menu-btn {
+    display: grid; place-items: center;
+    position: fixed; top: 10px; left: 10px; z-index: 70;
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--ui-surface); color: var(--ui-text);
+    border: 1px solid var(--ui-border); font-size: 22px; cursor: pointer;
+  }
+  .topbar { padding-left: 66px; padding-right: 12px; height: 66px; }
+  .topbar .mobile-brand { margin-left: 0; }
+  .main-area { padding-bottom: 84px; }
+
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+    background: var(--ui-surface); border-top: 1px solid var(--ui-border);
+    padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+  }
+  .bottom-nav button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 54px; padding: 4px 2px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--ui-muted);
+    font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .bottom-nav button span.ico { font-size: 19px; line-height: 1; }
+  .bottom-nav button[aria-current="page"] { background: var(--ui-primary-soft); color: var(--ui-primary-strong); }
+
+  .theme-toggle { bottom: 92px; right: 12px; width: 42px; height: 42px; }
+  .spending-totals { grid-template-columns: 1fr; }
+  .spending-chart { gap: 6px; padding: 12px 8px 8px; height: 180px; }
+  .stat-card, .information-card, .quick-actions-card, .transactions-card,
+  .transfer-card, .full-transactions-card, .spending-card { border-radius: 14px; }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .topbar { padding-left: 24px; padding-right: 24px; }
+}
