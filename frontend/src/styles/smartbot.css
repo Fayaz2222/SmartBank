@@ -1,0 +1,40 @@
+.smartbot-fab { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: #0b5f58; color: #fff; font: inherit; font-weight: 700; box-shadow: 0 10px 28px rgba(11, 95, 88, .4); cursor: pointer; }
+.smartbot-fab:hover { background: #094b46; }
+.smartbot-fab-icon { font-size: 18px; color: #f3d58c; }
+.smartbot-panel { position: fixed; right: 18px; bottom: 18px; z-index: 95; width: min(390px, calc(100vw - 24px)); height: min(600px, calc(100dvh - 36px)); display: flex; flex-direction: column; background: var(--ui-surface, #fff); color: var(--ui-text, #12303a); border: 1px solid var(--ui-border, #dde5e8); border-radius: 20px; box-shadow: 0 24px 60px rgba(13, 43, 48, .28); overflow: hidden; }
+.smartbot-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #0b5f58; color: #fff; }
+.smartbot-head strong { display: block; color: #fff; font-size: 16px; }
+.smartbot-head span { font-size: 12px; opacity: .85; }
+.smartbot-avatar { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #f3d58c; font-size: 18px; }
+.smartbot-close { margin-left: auto; width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: #fff; font-size: 18px; cursor: pointer; }
+.smartbot-close:hover { background: rgba(255,255,255,.14); }
+.smartbot-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--ui-bg, #f4f7f8); overscroll-behavior: contain; }
+.smartbot-welcome p { margin: 0 0 10px; line-height: 1.5; }
+.smartbot-note { font-size: 13px; opacity: .75; }
+.smartbot-chips { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.smartbot-chips button { text-align: left; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ui-border, #c7d3d8); background: var(--ui-surface, #fff); color: #0b5f58; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; }
+.smartbot-msg { max-width: 88%; padding: 10px 14px; border-radius: 16px; line-height: 1.5; overflow-wrap: anywhere; font-size: 15px; }
+.smartbot-msg p { margin: 0 0 8px; } .smartbot-msg p:last-child, .smartbot-msg ul:last-child, .smartbot-msg ol:last-child { margin-bottom: 0; }
+.smartbot-msg ul, .smartbot-msg ol { margin: 0 0 8px; padding-left: 20px; } .smartbot-msg li { margin-bottom: 4px; }
+.smartbot-msg.you { align-self: flex-end; background: #0b5f58; color: #fff; border-bottom-right-radius: 4px; }
+.smartbot-msg.bot { align-self: flex-start; background: var(--ui-surface, #fff); border: 1px solid var(--ui-border, #dde5e8); border-bottom-left-radius: 4px; }
+.smartbot-msg.error { align-self: flex-start; background: #fdecec; color: #9b1c1c; }
+.smartbot-msg.typing { display: flex; gap: 5px; padding: 14px 16px; }
+.smartbot-msg.typing span { width: 7px; height: 7px; border-radius: 50%; background: #0b5f58; opacity: .35; animation: sb-dot 1s infinite; }
+.smartbot-msg.typing span:nth-child(2) { animation-delay: .15s; } .smartbot-msg.typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes sb-dot { 50% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .smartbot-msg.typing span { animation: none; } }
+.smartbot-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--ui-border, #dde5e8); background: var(--ui-surface, #fff); }
+.smartbot-form input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--ui-border, #c7d3d8); font: inherit; font-size: 16px; background: var(--ui-surface, #fff); color: inherit; }
+.smartbot-form button { width: 46px; min-height: 46px; border: 0; border-radius: 12px; background: #0b5f58; color: #fff; font-size: 16px; cursor: pointer; }
+.smartbot-form button:disabled { opacity: .5; cursor: default; }
+
+/* theme toggle sits above the bot button when the bot is present */
+body.has-bot .theme-toggle { bottom: 84px; }
+@media (max-width: 800px) {
+  .smartbot-fab { right: 12px; bottom: 84px; min-height: 48px; }
+  .smartbot-fab-label { display: none; }
+  .smartbot-fab { width: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
+  body.has-bot .theme-toggle { bottom: 146px; right: 12px; }
+  .smartbot-panel { inset: 0; width: 100%; height: 100dvh; border-radius: 0; border: 0; }
+}

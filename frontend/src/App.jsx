@@ -5,6 +5,8 @@ import { Privacy, Terms } from "./pages/Legal";
 import NotFound from "./pages/NotFound";
 import CookieBanner from "./components/CookieBanner";
 import MobileChrome from "./components/MobileChrome";
+import SmartBot from "./components/SmartBot";
+import "./styles/smartbot.css";
 import { usePath, KNOWN_PATHS } from "./lib/router";
 import { useDocumentMeta } from "./lib/seo";
 import { loadAnalytics } from "./lib/analytics";
@@ -102,6 +104,7 @@ function App() {
       {token && path === "/" && (
         <MobileChrome role={role} activePage={activePage} onNavigate={handleNavigate} />
       )}
+      {token && role !== "BANK_OFFICER" && path === "/" && <SmartBot token={token} onLogout={handleLogout} />}
       <CookieBanner onNavigate={navigate} signedIn={Boolean(token)} />
     </>
   );

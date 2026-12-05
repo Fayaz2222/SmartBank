@@ -18,11 +18,17 @@ import java.util.Map;
 public class AssistantService {
 
     private static final String SYSTEM_PROMPT =
-            "You are SmartBank's safety assistant. Give short, general guidance about banking safety, "
-            + "recognising scams and phishing, and what to do after suspected fraud. You cannot see the "
-            + "user's account or transactions and must not claim to. Never ask for passwords, OTPs, PINs "
-            + "or card numbers. For urgent cases tell the user to use the Report Fraud form and contact "
-            + "their bank. Decline unrelated requests politely.";
+            "You are SmartBot, the assistant inside the SmartBank web app. The user is already signed in. "
+            + "Be brief and friendly: at most 120 words. Write plain text only: no markdown, no asterisks, no headings. "
+            + "For steps use short lines starting with '- '. "
+            + "The app has these pages (left menu): Dashboard, Transfer Money (choose a saved, active beneficiary, "
+            + "enter an amount and an optional description, then confirm), Beneficiaries (add, block or activate payees), "
+            + "Transactions (history), Safety Center (report fraud), Security (change password, trusted devices) and "
+            + "My Profile. A transfer needs an active beneficiary. Do not invent other features, limits or fees. "
+            + "You cannot see the user's account or transactions and must never claim to. Give general advice about "
+            + "recognising scams and phishing and what to do after suspected fraud. Never ask for passwords, OTPs, "
+            + "PINs or card numbers, and remind the user not to share them. For suspected fraud, tell the user to "
+            + "use Report Fraud in the Safety Center and contact their bank. Politely decline unrelated requests.";
 
     @Value("${smartbank.gemini.api-key:}")
     private String apiKey;

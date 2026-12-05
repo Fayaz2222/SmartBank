@@ -24,10 +24,6 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
   const [notice, setNotice] = useState(null);
   const [reports, setReports] = useState([]);
 
-  const [aiAvailable, setAiAvailable] = useState(null);
-  const [question, setQuestion] = useState("");
-  const [asking, setAsking] = useState(false);
-  const [chat, setChat] = useState([]);
 
   const call = useCallback(async (path, options = {}) => {
     const res = await apiFetch(`${API_URL}${path}`, { ...options, headers });
@@ -43,7 +39,6 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
 
   useEffect(() => {
     loadReports();
-    call("/api/assistant/status").then((d) => setAiAvailable(d.available)).catch(() => setAiAvailable(false));
   }, [call, loadReports]);
 
   const submit = async (e) => {
@@ -67,23 +62,6 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
       setNotice({ type: "error", text: err.message });
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const ask = async (e) => {
-    e.preventDefault();
-    const q = question.trim();
-    if (!q) return;
-    setChat((c) => [...c, { who: "you", text: q }]);
-    setQuestion("");
-    setAsking(true);
-    try {
-      const d = await call("/api/assistant/chat", { method: "POST", body: JSON.stringify({ message: q }) });
-      setChat((c) => [...c, { who: "ai", text: d.reply }]);
-    } catch (err) {
-      setChat((c) => [...c, { who: "error", text: err.message }]);
-    } finally {
-      setAsking(false);
     }
   };
 
@@ -181,24 +159,11 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
             </section>
 
             <section className="safety-card">
-              <h2>Ask the safety assistant</h2>
-              {aiAvailable === false && (
-                <p className="safety-notice info">The AI assistant is not available right now. You can still submit a fraud report above.</p>
-              )}
-              {aiAvailable && (
-                <>
-                  <p className="safety-hint">General guidance only. It cannot see your account.</p>
-                  <div className="safety-chat" aria-live="polite">
-                    {chat.map((m, i) => <p key={i} className={`bubble ${m.who}`}>{m.text}</p>)}
-                    {asking && <p className="bubble ai">Thinking…</p>}
-                  </div>
-                  <form onSubmit={ask} className="safety-ask">
-                    <label htmlFor="sf-q" className="sr-only">Your question</label>
-                    <input id="sf-q" value={question} maxLength={800} placeholder="e.g. How do I spot a phishing SMS?" onChange={(e) => setQuestion(e.target.value)} />
-                    <button type="submit" className="safety-primary" disabled={asking}>Ask</button>
-                  </form>
-                </>
-              )}
+              <h2>Ask SmartBot</h2>
+              <p className="safety-hint">Get quick, general safety guidance. SmartBot can&apos;t see your account.</p>
+              <button type="button" className="safety-primary" onClick={() => window.dispatchEvent(new Event("smartbot:open"))}>
+                Chat with SmartBot
+              </button>
             </section>
             </div>
           </div>

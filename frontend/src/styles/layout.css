@@ -56,3 +56,9 @@ form:has(> .transfer-form-group) { display: flex; flex-direction: column; gap: 1
 }
 
 .transfer-heading, .card-heading { margin-bottom: 16px; }
+
+/* Footer: copyright on its own row, links centred on one baseline */
+.site-footer { align-items: center; justify-content: center; text-align: center; gap: 4px 18px; }
+.site-footer > span { flex-basis: 100%; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 2px; line-height: 1; }
+.login-form-panel .input-group label, .login-form-panel label { display: block; margin-bottom: 8px; }
