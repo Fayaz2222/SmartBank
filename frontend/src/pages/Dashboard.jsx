@@ -190,7 +190,8 @@ function Dashboard({ token, onLogout, onNavigate }) {
       page === "transfer" ||
       page === "beneficiaries" ||
       page === "profile" ||
-      page === "security"
+      page === "security" ||
+      page === "safety"
     ) {
       onNavigate(page);
       return;
@@ -320,6 +321,16 @@ function Dashboard({ token, onLogout, onNavigate }) {
           >
             <span>◇</span>
             Security
+          </button>
+
+          <button
+            className="nav-link"
+            onClick={() =>
+              handleNavigation("safety")
+            }
+          >
+            <span>🛡</span>
+            Safety Center
           </button>
 
           <button

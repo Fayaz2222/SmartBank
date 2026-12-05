@@ -15,6 +15,7 @@ const Beneficiaries = lazy(() => import("./pages/Beneficiaries"));
 const Transactions = lazy(() => import("./pages/Transactions"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Security = lazy(() => import("./pages/Security"));
+const SafetyCenter = lazy(() => import("./pages/SafetyCenter"));
 
 // Keep the original stylesheet order (pages are lazy-loaded, so import their CSS here):
 import "./styles/dashboard.css";
@@ -179,6 +180,18 @@ function App() {
     return withChrome(
       <Suspense fallback={<Loading />}>
       <Security
+        token={token}
+        onLogout={handleLogout}
+        onNavigate={handleNavigate}
+      />
+      </Suspense>
+    );
+  }
+
+  if (activePage === "safety") {
+    return withChrome(
+      <Suspense fallback={<Loading />}>
+      <SafetyCenter
         token={token}
         onLogout={handleLogout}
         onNavigate={handleNavigate}

@@ -527,6 +527,16 @@ function Security({ token, onLogout, onNavigate }) {
           <button
             className="nav-link"
             onClick={() =>
+              onNavigate("safety")
+            }
+          >
+            <span>🛡</span>
+            Safety Center
+          </button>
+
+          <button
+            className="nav-link"
+            onClick={() =>
               onNavigate("profile")
             }
           >

@@ -309,6 +309,16 @@ function Transactions({ token, onNavigate, onLogout }) {
           <button
             className="nav-link"
             onClick={() =>
+              onNavigate("safety")
+            }
+          >
+            <span>🛡</span>
+            Safety Center
+          </button>
+
+          <button
+            className="nav-link"
+            onClick={() =>
               onNavigate("profile")
             }
           >
