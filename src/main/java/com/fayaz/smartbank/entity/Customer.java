@@ -54,6 +54,31 @@ public class Customer {
     @Column(name = "date_of_birth", nullable = false)
     private LocalDate dateOfBirth;
 
+    @Column(name = "address_line", length = 200)
+    private String addressLine;
+
+    @Column(length = 60)
+    private String city;
+
+    @Column(length = 60)
+    private String state;
+
+    @Column(length = 6)
+    private String pincode;
+
+    @Column(length = 100)
+    private String occupation;
+
+    @Column(name = "emergency_contact_name", length = 100)
+    private String emergencyContactName;
+
+    @Column(name = "emergency_contact_phone", length = 15)
+    private String emergencyContactPhone;
+
+    /** True once the customer has entered or confirmed their own phone number. */
+    @Column(name = "phone_confirmed")
+    private Boolean phoneConfirmed;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "kyc_status", nullable = false, length = 20)
     private KycStatus kycStatus;

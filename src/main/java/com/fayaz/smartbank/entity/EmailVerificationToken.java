@@ -33,6 +33,14 @@ public class EmailVerificationToken {
     @Column(nullable = false)
     private boolean used;
 
+    @Column(length = 100)
+    private String fullName;
+
+    @Column(length = 15)
+    private String phone;
+
+    private java.time.LocalDate dateOfBirth;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 }

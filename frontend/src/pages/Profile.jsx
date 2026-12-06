@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
 import { apiFetch } from "../lib/api";
+import ProfileEditor from "../components/ProfileEditor";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -430,6 +431,8 @@ function Profile({ token, onLogout, onNavigate }) {
             </div>
 
           </section>
+
+          <ProfileEditor token={token} onLogout={onLogout} onSaved={loadProfile} />
 
           {/* ACCOUNT / KYC INFORMATION */}
 

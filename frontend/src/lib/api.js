@@ -18,6 +18,10 @@ function remember(url, body) {
   }
 }
 
+export function setDisplayName(name) {
+  try { if (name) sessionStorage.setItem("sb_name", name); } catch { /* ignore */ }
+}
+
 export function displayName() {
   try { return sessionStorage.getItem("sb_name") || "Customer"; } catch { return "Customer"; }
 }

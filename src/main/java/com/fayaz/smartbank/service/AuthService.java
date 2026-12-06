@@ -50,12 +50,19 @@ public class AuthService {
     // =========================================================
 
     @Transactional
-    public RegistrationResponse register(String username, String email, String password) {
+    public RegistrationResponse register(String username, String email, String password,
+                                         String fullName, String phone, java.time.LocalDate dateOfBirth) {
         String cleanUsername = username == null ? "" : username.trim();
         String cleanEmail = email == null ? "" : email.trim().toLowerCase();
 
         if (!cleanEmail.matches("^[a-zA-Z0-9._%+-]+@gmail\\.com$")) {
             throw new RuntimeException("Only valid Gmail addresses are accepted.");
+        }
+        String cleanName = ProfileValidator.fullName(fullName);
+        String cleanPhone = ProfileValidator.phone(phone, "Phone number");
+        java.time.LocalDate cleanDob = ProfileValidator.dateOfBirth(dateOfBirth);
+        if (customerRepository.existsByPhone(cleanPhone)) {
+            throw new RuntimeException("This phone number is already registered.");
         }
         if (userRepository.existsByUsername(cleanUsername)) {
             throw new RuntimeException("Username already exists");
@@ -68,6 +75,9 @@ public class AuthService {
         String otp = String.format("%06d", java.util.concurrent.ThreadLocalRandom.current().nextInt(1_000_000));
         EmailVerificationToken verification = EmailVerificationToken.builder()
                 .username(cleanUsername)
+                .fullName(cleanName)
+                .phone(cleanPhone)
+                .dateOfBirth(cleanDob)
                 .email(cleanEmail)
                 .passwordHash(passwordEncoder.encode(password))
                 .otpHash(passwordEncoder.encode(otp))
@@ -111,8 +121,11 @@ public class AuthService {
         userRepository.save(user);
 
         Customer customer = Customer.builder().user(user).customerNumber(generateCustomerNumber())
-                .fullName(user.getUsername()).phone(generateTemporaryPhone())
-                .dateOfBirth(LocalDate.of(2000, 1, 1)).kycStatus(KycStatus.PENDING)
+                .fullName(verification.getFullName() != null ? verification.getFullName() : user.getUsername())
+                .phone(verification.getPhone() != null ? verification.getPhone() : generateTemporaryPhone())
+                .phoneConfirmed(verification.getPhone() != null)
+                .dateOfBirth(verification.getDateOfBirth() != null ? verification.getDateOfBirth() : LocalDate.of(2000, 1, 1))
+                .kycStatus(KycStatus.PENDING)
                 .status(CustomerStatus.ACTIVE).build();
         customerRepository.save(customer);
 

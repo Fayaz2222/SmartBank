@@ -32,7 +32,10 @@ public class AuthController {
                 authService.register(
                         request.username(),
                         request.email(),
-                        request.password()
+                        request.password(),
+                        request.fullName(),
+                        request.phone(),
+                        request.dateOfBirth()
                 );
 
         return ResponseEntity
@@ -118,7 +121,18 @@ public class AuthController {
 
             @NotBlank
             @Size(min = 6, max = 100)
-            String password
+            String password,
+
+            @NotBlank
+            @Size(max = 100)
+            String fullName,
+
+            @NotBlank
+            @Size(max = 20)
+            String phone,
+
+            @jakarta.validation.constraints.NotNull
+            java.time.LocalDate dateOfBirth
     ) {
     }
 

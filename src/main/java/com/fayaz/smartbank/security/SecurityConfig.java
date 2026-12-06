@@ -69,7 +69,8 @@ public class SecurityConfig {
                         // =====================================
 
                         .requestMatchers(
-                                "/api/customers/me"
+                                "/api/customers/me",
+                                "/api/customers/me/**"
                         ).hasRole("CUSTOMER")
 
                         // =====================================
