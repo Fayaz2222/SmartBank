@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../lib/api";
+import Formatted from "./Formatted";
 import "../styles/smartbot.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -8,35 +9,6 @@ const SUGGESTIONS = [
   "How do I send money safely?",
   "What should I do if I lose my phone?",
 ];
-
-// Tiny, safe formatter: **bold**, "- " / "* " bullets and "1." lists. No HTML injection.
-function inline(text) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : part
-  );
-}
-function Formatted({ text }) {
-  const blocks = [];
-  let list = null;
-  text.split("\n").forEach((raw, i) => {
-    const line = raw.trim();
-    const bullet = line.match(/^[-*•]\s+(.*)/);
-    const numbered = line.match(/^\d+[.)]\s+(.*)/);
-    if (bullet || numbered) {
-      const kind = bullet ? "ul" : "ol";
-      if (!list || list.kind !== kind) { list = { kind, items: [] }; blocks.push(list); }
-      list.items.push((bullet || numbered)[1]);
-    } else if (line) {
-      list = null;
-      blocks.push({ kind: "p", text: line.replace(/^#+\s*/, ""), key: i });
-    }
-  });
-  return blocks.map((b, i) => {
-    if (b.kind === "p") return <p key={i}>{inline(b.text)}</p>;
-    const Tag = b.kind;
-    return <Tag key={i}>{b.items.map((t, j) => <li key={j}>{inline(t)}</li>)}</Tag>;
-  });
-}
 
 export default function SmartBot({ token, onLogout }) {
   const [open, setOpen] = useState(false);

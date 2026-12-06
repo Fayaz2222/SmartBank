@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import Formatted from "../components/Formatted";
 import "../styles/cases.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -107,7 +108,7 @@ export default function OfficerCases({ token, onLogout }) {
                     <button type="button" className="case-btn" disabled={busy === `ai-${c.id}`} onClick={() => summarize(c)}>
                       {busy === `ai-${c.id}` ? "Summarising…" : "✦ AI summary"}
                     </button>
-                    {ai?.text && <div className="case-summary"><small>AI suggestion. Review before acting.</small><p>{ai.text}</p></div>}
+                    {ai?.text && <div className="case-summary"><small>AI suggestion. Review before acting.</small><div className="case-summary-text"><Formatted text={ai.text} /></div></div>}
                     {ai?.error && <p className="case-err">{ai.error}</p>}
                   </div>
 
