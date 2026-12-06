@@ -290,3 +290,10 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 800px) {
   .login-container { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 }
+
+
+/* Allow the last content row to scroll completely above the floating assistant. */
+.signed-in-shell:has(.smartbot-fab) .main-area { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 1000px) {
+  .signed-in-shell:has(.smartbot-fab) .main-area { padding-bottom: calc(var(--tabbar-height) + 76px); }
+}

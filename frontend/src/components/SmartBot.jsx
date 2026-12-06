@@ -21,11 +21,6 @@ export default function SmartBot({ token, onLogout }) {
   const inputRef = useRef(null);
 
   useEffect(() => {
-    document.body.classList.add("has-bot");
-    return () => document.body.classList.remove("has-bot");
-  }, []);
-
-  useEffect(() => {
     const openBot = () => setOpen(true);
     window.addEventListener("smartbot:open", openBot);
     return () => window.removeEventListener("smartbot:open", openBot);
@@ -87,6 +82,13 @@ export default function SmartBot({ token, onLogout }) {
 
   return (
     <>
+      <button type="button" className="smartbot-fab" aria-label="Open SmartBot chat" title="Ask SmartBot" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3v3M10 3h4M4 11H2v5h2m16-5h2v5h-2"/>
+          <rect x="4" y="6" width="16" height="14" rx="4"/>
+          <path d="M8.5 12h.01m7-.01h.01M9 16c1.5 1 4.5 1 6 0"/>
+        </svg>
+      </button>
       {open && (
         <ResponsiveDialog className="smartbot-panel" label="SmartBot chat" onClose={() => setOpen(false)}>
           <header className="smartbot-head">

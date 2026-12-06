@@ -19,7 +19,6 @@ export default function CustomerTopbar({ token, onLogout, name = "Customer", off
           <div className="user-info"><strong title={name}>{name}</strong><span>{officer ? "Bank officer" : "Customer"}</span></div>
         </div>
         {!officer && <Notifications token={token}/>}
-        {!officer && <button type="button" className="topbar-tool" aria-label="Open SmartBot chat" onClick={() => window.dispatchEvent(new Event("smartbot:open"))}><span aria-hidden="true">✦</span><span className="tool-label">SmartBot</span></button>}
         <ThemeToggle/>
         <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out"><span aria-hidden="true">↪</span><span className="signout-label">Sign out</span></button>
       </div>

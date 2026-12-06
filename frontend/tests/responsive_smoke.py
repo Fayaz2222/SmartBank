@@ -53,12 +53,21 @@ JS="""() => {
  const buttons=[...document.querySelectorAll('.shared-topbar button')].filter(e=>e.getBoundingClientRect().width&&getComputedStyle(e).visibility!=='hidden'&& !e.closest('dialog'));
  const overlaps=[];
  for(let i=0;i<buttons.length;i++)for(let j=i+1;j<buttons.length;j++){const a=buttons[i].getBoundingClientRect(),b=buttons[j].getBoundingClientRect();if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)overlaps.push([buttons[i].ariaLabel,buttons[j].ariaLabel]);}
- return {viewport:w,scroll:document.documentElement.scrollWidth,out:out.slice(0,12),overlaps};
+ const fab=document.querySelector('.smartbot-fab');
+ const nav=document.querySelector('.bottom-nav');
+ const fabIssues=[];
+ if(fab){
+  const r=fab.getBoundingClientRect(),st=getComputedStyle(fab);
+  if(Math.abs(r.width-r.height)>1||st.borderRadius!=='50%')fabIssues.push('not circular');
+  if(r.right>w||r.left<0||r.bottom>innerHeight||r.top<0)fabIssues.push('outside viewport');
+  if(nav&&nav.getBoundingClientRect().height&&r.bottom>nav.getBoundingClientRect().top)fabIssues.push('overlaps navigation');
+ }
+ return {viewport:w,scroll:document.documentElement.scrollWidth,out:out.slice(0,12),overlaps,fabIssues};
 }"""
 def check(p,label,w,h):
  p.wait_for_timeout(75)
  d=p.evaluate(JS)
- fails=d["scroll"]>w+2 or d["out"] or d["overlaps"]
+ fails=d["scroll"]>w+2 or d["out"] or d["overlaps"] or d["fabIssues"]
  print(("FAIL " if fails else "PASS ")+f"{w}x{h} {label} "+(json.dumps(d,ensure_ascii=False) if fails else ""),flush=True)
  return bool(fails)
 def navigate(p,label,w):
