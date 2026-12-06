@@ -104,7 +104,7 @@ Financial operations are transactional. Completed transfers create ledger record
 
 The UI uses a Neumorphism style: one soft surface color, raised cards and buttons, pressed-in form fields, a petrol-and-teal palette and a gold accent. A light/dark toggle (bottom-right) remembers your choice. The dashboard also shows a six-month money in/out chart built from completed transactions.
 
-The theme is split across `frontend/src/styles/theme.css` (font, focus, mobile nav) and `frontend/src/styles/neumorphism.css` (shadows, surfaces and the dark-mode variables). Manrope is the typeface.
+The theme is split across `frontend/src/styles/theme.css` (font, focus, mobile nav) and `frontend/src/styles/global.css` (shadows, surfaces and the dark-mode variables). Manrope is the typeface.
 
 | Role | Color |
 | --- | --- |
@@ -130,8 +130,8 @@ Extra notes and API samples are in `docs/`.
 - Every SmartBank account now exposes the SmartBank IFSC code: `SBNK0000001`.
 - Internal SmartBank transfers credit the recipient account and create an incoming ledger entry.
 - Customer transaction history includes incoming transfers and marks them as `RECEIVED`.
-- High-risk transfers initially blocked by the risk engine can be confirmed by the customer with their current SmartBank password.
-- Customers can use **Forgot password** on the login screen. Because this project runs locally without an email provider, the reset token is displayed in the UI for demonstration/testing and expires after 10 minutes.
+- HIGH-risk transfers (score >= 70) are officer-review only. Customer password and OTP cannot release them. Other held transfers request a one-time email code (5-minute expiry, five failed attempts, five sends, 60-second resend delay). The code is hashed, tied to one transfer and invalidated on completion or rejection.
+- Customers can use **Forgot password** on the login screen; reset links are delivered to registered email, not displayed in the UI.
 
 
 ## Password reset email
@@ -179,3 +179,13 @@ Vercel hosts the **frontend** (`frontend/`). The Spring Boot API needs a long-ru
 
 1. **Backend**: deploy this folder's `Dockerfile`. Set `SMARTBANK_DB_URL` (e.g. `jdbc:mysql://host:3306/db`), `SMARTBANK_DB_USERNAME`, `SMARTBANK_DB_PASSWORD`, `SMARTBANK_JWT_SECRET`, `SMARTBANK_OFFICER_PASSWORD`, `SMARTBANK_MAIL_USERNAME`, `SMARTBANK_MAIL_PASSWORD`, `SMARTBANK_FRONTEND_URL` (your Vercel URL) and `SMARTBANK_ALLOWED_ORIGINS` (your Vercel URL).
 2. **Frontend**: import the repo in Vercel, set **Root Directory = `frontend`**, and add `VITE_API_URL` = the backend's public HTTPS URL. Redeploy after changing it (Vite bakes it in at build time).
+
+## Transfer safeguards
+
+- Risk thresholds: LOW below 40, MEDIUM 40–69, HIGH 70 and above. HIGH always blocks; other transfers are held whenever the assessment requires verification. Possible scam wording (urgent, KYC update, refund, lottery, job fee) triggers a warning and verification even at a LOW score; combined with a new beneficiary it increases the score further.
+- A first qualifying transfer to a beneficiary added within 24 hours is held for two hours by default (INR 10,000 or more). Neither officer approval nor OTP can complete it before the deadline. The customer can return to Transactions when cooling-off ends. No automatic debit occurs.
+- Daily limit: INR 100,000 per source account per Indian calendar day by default. Only actual transfer debits count; the limit is checked again under an account write lock at completion, including officer releases.
+- Configure `SMARTBANK_DAILY_TRANSFER_LIMIT`, `SMARTBANK_COOLING_THRESHOLD`, and `SMARTBANK_COOLING_HOURS` on the backend. Notification emails and OTP use the existing configured mail relay/SMTP; email failures prevent OTP issuance but never reverse a completed debit. Notifications are saved with the transfer, then email delivery retries up to five times.
+- Transactions includes CSV/PDF exports of the current filtered view. SmartBot explains held transfers using allowlisted stored reason codes locally; no balances or account data are passed to Gemini. Legacy holds without reason codes get a generic explanation.
+- Transfer audit records are separate from risk reasons; officer-only GET /api/transactions/reference/{reference}/audit shows actor, action, timestamp and request IP (as seen by the server). Existing holds retain their original risk text.
+- This demo records external transfers internally; it does not integrate an actual banking settlement network. Email OTP is step-up verification, not phishing-resistant authentication.

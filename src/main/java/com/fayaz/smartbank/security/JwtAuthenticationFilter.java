@@ -110,7 +110,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             .findByUsername(username)
                             .orElse(null);
 
-            if (user == null) {
+            if (user == null || user.getStatus() != com.fayaz.smartbank.entity.UserStatus.ACTIVE) {
 
                 System.out.println(
                         "JWT FILTER -> User not found: " +

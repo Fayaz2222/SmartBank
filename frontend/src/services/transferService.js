@@ -30,7 +30,7 @@ export async function transferMoney(transferData, token) {
   return data;
 }
 
-export async function confirmTransfer(reference, password, token) {
+export async function confirmTransfer(reference, otp, token) {
   const response = await fetch(
     `${API_URL}/api/transactions/reference/${encodeURIComponent(reference)}/confirm`,
     {
@@ -39,7 +39,7 @@ export async function confirmTransfer(reference, password, token) {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ otp }),
     }
   );
   if (response.status === 401 || response.status === 403) throw new Error("SESSION_EXPIRED");
@@ -48,4 +48,10 @@ export async function confirmTransfer(reference, password, token) {
   return data;
 }
 
-export const confirmHighRiskTransfer = confirmTransfer;
+export async function requestTransferOtp(reference, token) {
+  const response = await fetch(`${API_URL}/api/transactions/reference/${encodeURIComponent(reference)}/otp`, {method:"POST", headers:{Authorization:`Bearer ${token}`}});
+  if (response.status === 401 || response.status === 403) throw new Error("SESSION_EXPIRED");
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "Unable to send verification code.");
+  return data;
+}

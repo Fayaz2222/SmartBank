@@ -91,6 +91,21 @@ public class AssistantService {
         throw new IllegalStateException("No usable Gemini model for this key.");
     }
 
+    public String explainHeld(String reasonCodes, com.fayaz.smartbank.entity.TransactionStatus status) {
+        if (status != com.fayaz.smartbank.entity.TransactionStatus.PENDING && status != com.fayaz.smartbank.entity.TransactionStatus.BLOCKED)
+            return "This transfer is no longer held.";
+        Map<String, String> labels = Map.of("NEW_DEVICE", "a new or untrusted device", "NEW_BENEFICIARY", "a recently added beneficiary",
+                "HIGH_AMOUNT", "a high-value transfer", "FREQUENT_TRANSFERS", "many recent transfers",
+                "UNUSUAL_AMOUNT", "an unusual amount", "LATE_NIGHT", "late-night activity",
+                "SCAM_LANGUAGE", "potential scam wording", "COOLING_OFF", "a new-beneficiary cooling-off period");
+        var reasons = reasonCodes == null ? List.<String>of() : java.util.Arrays.stream(reasonCodes.split(","))
+                .filter(labels::containsKey).map(labels::get).toList();
+        return "Your transfer is held" + (reasons.isEmpty() ? "." : " because of " + String.join(", ", reasons) + ".")
+                + (status == com.fayaz.smartbank.entity.TransactionStatus.BLOCKED
+                ? " A bank officer must review it." : " Use Transactions to request an email OTP once any cooling-off period ends.")
+                + " If you suspect a scam, use Safety Center to report it. Never share an OTP.";
+    }
+
     @SuppressWarnings("unchecked")
     public String ask(String question) {
         return generate(SYSTEM_PROMPT, question, 1024);

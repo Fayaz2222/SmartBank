@@ -13,6 +13,7 @@ function OfficerDashboard({ token, onLogout }) {
   const [accounts, setAccounts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [riskAlerts, setRiskAlerts] = useState([]);
+  const [audit, setAudit] = useState(null);
   const [pendingKyc, setPendingKyc] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -76,6 +77,13 @@ function OfficerDashboard({ token, onLogout }) {
     }
 
     return data;
+  };
+
+  const showAudit = async reference => {
+    try {
+      const entries = await apiRequest(`/api/transactions/reference/${encodeURIComponent(reference)}/audit`);
+      setAudit({reference, entries});
+    } catch (err) { setError(err.message); }
   };
 
   // =========================================================
@@ -1411,6 +1419,8 @@ function OfficerDashboard({ token, onLogout }) {
                     <span>
                       {transaction.sourceAccountNumber}
                     </span>
+                    {transaction.releaseAfter && <span>Cooling until {transaction.releaseAfter.replace("T"," ")} (server time)</span>}
+                    <button type="button" className="back-dashboard-button" onClick={() => showAudit(transaction.transactionReference)}>Audit history</button>
 
                   </div>
 
@@ -2094,6 +2104,13 @@ function OfficerDashboard({ token, onLogout }) {
       {/* MAIN */}
 
       <main className="main-area">
+        {audit && <section className="information-card" role="dialog" aria-label="Transfer audit log" style={{margin:16}}>
+          <div className="section-header"><h2>Audit: {audit.reference}</h2><button type="button" className="back-dashboard-button" onClick={() => setAudit(null)}>Close</button></div>
+          {audit.entries.length === 0 ? <p>No audit entries for this transfer.</p> : audit.entries.map(entry => <article key={entry.id} style={{padding:"10px 0",borderBottom:"1px solid #8885"}}>
+            <strong>{entry.action}</strong><p>{entry.actorRole}{entry.actorId != null ? ` #${entry.actorId}` : ""} · {entry.occurredAt?.replace("T"," ")} · IP {entry.ip || "not captured"}</p>
+            {entry.details && <p>{entry.details}</p>}
+          </article>)}
+        </section>}
 
         <header className="topbar">
 

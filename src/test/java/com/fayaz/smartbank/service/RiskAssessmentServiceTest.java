@@ -63,4 +63,27 @@ class RiskAssessmentServiceTest {
         var b = service.calculateRisk(true, true, false, true, true, false, false);
         assertEquals(a, b);
     }
+
+    @Test
+    void scamWordingRequiresVerificationEvenBelowMedium() {
+        assertTrue(RiskAssessmentService.hasScamPattern("URGENT: KYC update"));
+        assertTrue(RiskAssessmentService.hasScamPattern("job   fee"));
+        assertFalse(RiskAssessmentService.hasScamPattern("regular groceries"));
+        var r = service.calculateRisk(false,false,false,false,true,false,false,true);
+        assertEquals(25,r.score());
+        assertEquals(RiskLevel.LOW,r.riskLevel());
+        assertTrue(r.requiresVerification());
+    }
+
+    @Test
+    void scamAndNewBeneficiaryEscalateRisk() {
+        var r = service.calculateRisk(false,true,false,false,true,false,false,true);
+        assertEquals(60,r.score());
+        assertEquals(RiskLevel.MEDIUM,r.riskLevel());
+        assertTrue(r.requiresVerification());
+        var high = service.calculateRisk(false,true,false,false,true,false,true,true);
+        assertEquals(70,high.score());
+        assertEquals(RiskLevel.HIGH,high.riskLevel());
+        assertFalse(high.requiresVerification());
+    }
 }

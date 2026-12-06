@@ -23,26 +23,41 @@ public class TransactionController {
     private final TransactionRepository transactionRepository;
     private final CustomerService customerService;
     private final AccountService accountService;
+    private final com.fayaz.smartbank.repository.TransferAuditRepository audits;
 
     @PostMapping("/transfer")
     public ResponseEntity<TransferResponse> transfer(@Valid @RequestBody TransferRequest request, Authentication authentication) {
-        Long customerId = currentCustomerId(authentication);
-        accountService.getAccountForCustomer(request.sourceAccountId(), customerId);
-        return ResponseEntity.ok(transactionService.transfer(request));
+        if (authentication == null || !(authentication.getPrincipal() instanceof User user) || user.getRole() != Role.CUSTOMER || user.getStatus() != UserStatus.ACTIVE)
+            throw new org.springframework.security.access.AccessDeniedException("Active customer access required");
+        return ResponseEntity.ok(transactionService.transfer(request, user));
     }
 
-    @PostMapping({"/reference/{reference}/confirm", "/reference/{reference}/confirm-high-risk"})
-    public ResponseEntity<TransferResponse> confirmHighRiskTransfer(
+    @PostMapping("/reference/{reference}/confirm")
+    public ResponseEntity<TransferResponse> confirmHeldTransfer(
             @PathVariable String reference,
-            @Valid @RequestBody PasswordConfirmationRequest request,
+            @Valid @RequestBody OtpConfirmationRequest request,
             Authentication authentication) {
         if (isOfficer(authentication)) {
             throw new org.springframework.security.access.AccessDeniedException("Customer confirmation is required for this operation");
         }
-        if (!(authentication.getPrincipal() instanceof User user)) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof User user)) {
             throw new org.springframework.security.access.AccessDeniedException("Authentication required");
         }
-        return ResponseEntity.ok(transactionService.confirmTransfer(reference, request.password(), user));
+        return ResponseEntity.ok(transactionService.confirmTransfer(reference, request.otp(), user));
+    }
+
+    @PostMapping("/reference/{reference}/otp")
+    public ResponseEntity<?> requestOtp(@PathVariable String reference, Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof User user))
+            throw new org.springframework.security.access.AccessDeniedException("Authentication required");
+        transactionService.requestTransferOtp(reference, user);
+        return ResponseEntity.ok(java.util.Map.of("message", "Verification code sent to your registered email."));
+    }
+
+    @GetMapping("/reference/{reference}/audit")
+    public List<TransferAudit> audit(@PathVariable String reference, Authentication authentication) {
+        if (!isOfficer(authentication)) throw new org.springframework.security.access.AccessDeniedException("Officer access required");
+        return audits.findByReferenceOrderByOccurredAtAsc(reference);
     }
 
     @GetMapping("/{id}")
@@ -77,8 +92,8 @@ public class TransactionController {
         return new TransactionView(
                 tx.getId(), tx.getTransactionReference(), tx.getTransactionType(), tx.getAmount(),
                 tx.getDescription(), tx.getStatus(), tx.getRiskScore(), tx.getRiskReason(),
-                tx.getCreatedAt(), received ? "RECEIVED" : "SENT", counterparty,
-                tx.getBeneficiary() == null ? null : tx.getBeneficiary().getBeneficiaryName());
+                tx.getCreatedAt(), received || tx.getTransactionType() == TransactionType.DEPOSIT ? "RECEIVED" : "SENT", counterparty,
+                tx.getBeneficiary() == null ? null : tx.getBeneficiary().getBeneficiaryName(), tx.getReleaseAfter());
     }
 
     @GetMapping("/status/{status}")
@@ -107,10 +122,10 @@ public class TransactionController {
 
     private void assertTransactionAccess(Transaction tx, Authentication authentication) {
         if (isOfficer(authentication)) return;
-        if (!(authentication.getPrincipal() instanceof User user)) throw new org.springframework.security.access.AccessDeniedException("Authentication required");
+        if (authentication == null || !(authentication.getPrincipal() instanceof User user)) throw new org.springframework.security.access.AccessDeniedException("Authentication required");
         Long customerId = customerService.getCustomerByUserId(user.getId()).getId();
         boolean sourceOwned = tx.getSourceAccount() != null && tx.getSourceAccount().getCustomer() != null && customerId.equals(tx.getSourceAccount().getCustomer().getId());
-        boolean destinationOwned = tx.getDestinationAccount() != null && tx.getDestinationAccount().getCustomer() != null && customerId.equals(tx.getDestinationAccount().getCustomer().getId());
+        boolean destinationOwned = tx.getStatus() == TransactionStatus.COMPLETED && tx.getDestinationAccount() != null && tx.getDestinationAccount().getCustomer() != null && customerId.equals(tx.getDestinationAccount().getCustomer().getId());
         if (!sourceOwned && !destinationOwned) {
             throw new org.springframework.security.access.AccessDeniedException("You are not authorized to access this transaction");
         }
@@ -125,11 +140,11 @@ public class TransactionController {
     public record TransactionView(
             Long id, String transactionReference, TransactionType transactionType, java.math.BigDecimal amount,
             String description, TransactionStatus status, Integer riskScore, String riskReason,
-            java.time.LocalDateTime createdAt, String direction, String counterpartyAccountNumber, String beneficiaryName
+            java.time.LocalDateTime createdAt, String direction, String counterpartyAccountNumber, String beneficiaryName, java.time.LocalDateTime releaseAfter
     ) {}
 
-    public record PasswordConfirmationRequest(
-            @jakarta.validation.constraints.NotBlank String password
+    public record OtpConfirmationRequest(
+            String otp
     ) {}
 
     public record TransactionStatsResponse(long total, long completed, long pending, long blocked, long failed, long processing) {}

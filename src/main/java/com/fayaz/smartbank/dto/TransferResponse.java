@@ -14,6 +14,8 @@ public record TransferResponse(
 
         String riskReason,
 
+        java.time.LocalDateTime releaseAfter,
+
         BigDecimal balance
 ) {
 }

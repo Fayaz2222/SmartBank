@@ -974,3 +974,5 @@
     letter-spacing: 1px;
   }
 }
+.notifications-panel { position: absolute; right: 0; top: 48px; width: min(340px, 85vw); max-height: 65vh; overflow: auto; z-index: 40; padding: 16px; }
+.held-transfer input { width: 100%; padding: 8px; border-radius: 8px; }

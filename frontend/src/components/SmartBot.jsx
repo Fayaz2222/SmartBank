@@ -38,6 +38,22 @@ export default function SmartBot({ token, onLogout }) {
       .catch(() => setAvailable(false));
   }, [open, available, token, onLogout]);
 
+  useEffect(() => {
+    const explain = async (event) => {
+      setOpen(true);
+      setMessages(m => [...m, {who:"you",text:"Why is my transfer held?"}]);
+      try {
+        const r = await apiFetch(`${API_URL}/api/assistant/held-transfer/${encodeURIComponent(event.detail)}`,
+          {headers:{Authorization:`Bearer ${token}`}});
+        if (r.status === 401) {onLogout();return;}
+        const d = await r.json();
+        setMessages(m => [...m, {who:r.ok?"bot":"error",text:r.ok?d.reply:(d.message || "Unable to explain transfer.")}]);
+      } catch {setMessages(m => [...m,{who:"error",text:"Unable to load explanation."}]);}
+    };
+    window.addEventListener("smartbot:held", explain);
+    return () => window.removeEventListener("smartbot:held", explain);
+  }, [token,onLogout]);
+
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages, busy, open]);
   useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
   useEffect(() => {
@@ -91,7 +107,7 @@ export default function SmartBot({ token, onLogout }) {
             {messages.length === 0 && (
               <div className="smartbot-welcome">
                 <p><strong>Hi, I&apos;m SmartBot.</strong> Ask me about using SmartBank safely, spotting scams, or what to do after suspected fraud.</p>
-                <p className="smartbot-note">I can&apos;t see your account or transactions. Never share your password, PIN or OTP with anyone, including me.</p>
+                <p className="smartbot-note">I can explain an explicitly selected held transfer using stored reason codes only. I cannot see balances. Never share your password, PIN or OTP with anyone, including me.</p>
                 {available !== false && (
                   <div className="smartbot-chips">
                     {SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => send(s)}>{s}</button>)}

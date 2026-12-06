@@ -1,7 +1,9 @@
 import { apiFetch, displayName, displayInitial } from "../lib/api";
 import { useEffect, useState } from "react";
-import { transferMoney, confirmTransfer } from "../services/transferService";
+import { transferMoney } from "../services/transferService";
 import "../styles/transfer.css";
+import HeldTransfer from "../components/HeldTransfer";
+import Notifications from "../components/Notifications";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -17,8 +19,8 @@ function Transfer({ token, onNavigate, onLogout }) {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(null);
-  const [riskPassword, setRiskPassword] = useState("");
-  const [confirmingRisk, setConfirmingRisk] = useState(false);
+  const scamWarning = /\b(urgent|kyc\s+update|refund|lottery|job\s+fee)\b/i.test(description);
+  const [scamAcknowledged, setScamAcknowledged] = useState(false);
 
   const authHeaders = {
     Authorization: `Bearer ${token}`,
@@ -168,6 +170,7 @@ function Transfer({ token, onNavigate, onLogout }) {
 
     setError("");
     setSuccess(null);
+    if (scamWarning && !scamAcknowledged) { setError("Read and acknowledge the scam warning before submitting."); return; }
 
     if (!beneficiaryId) {
       setError(
@@ -255,21 +258,7 @@ function Transfer({ token, onNavigate, onLogout }) {
         deviceIdentifier,
       };
 
-      console.log(
-        "Transfer request:",
-        transferData
-      );
-
-      const response =
-        await transferMoney(
-          transferData,
-          token
-        );
-
-      console.log(
-        "Transfer response:",
-        response
-      );
+      const response = await transferMoney(transferData, token);
 
       // -------------------------------------------------------
       // SUCCESS
@@ -286,6 +275,7 @@ function Transfer({ token, onNavigate, onLogout }) {
 
       setAmount("");
       setDescription("");
+      setScamAcknowledged(false);
       setBeneficiaryId("");
 
       await loadTransferData();
@@ -311,31 +301,6 @@ function Transfer({ token, onNavigate, onLogout }) {
 
     } finally {
       setTransferring(false);
-    }
-  };
-
-  const handleConfirmPendingOrHighRisk = async () => {
-    if (!success?.response?.transactionReference) return;
-    if (!riskPassword) {
-      setError("Enter your SmartBank password to confirm this pending or high-risk transfer.");
-      return;
-    }
-    try {
-      setConfirmingRisk(true);
-      setError("");
-      const response = await confirmTransfer(
-        success.response.transactionReference,
-        riskPassword,
-        token
-      );
-      setSuccess((current) => ({ ...current, response }));
-      setRiskPassword("");
-      await loadTransferData();
-    } catch (err) {
-      if (err.message === "SESSION_EXPIRED") { onLogout(); return; }
-      setError(err.message || "Unable to confirm the transfer.");
-    } finally {
-      setConfirmingRisk(false);
     }
   };
 
@@ -547,10 +512,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               <span aria-hidden="true">↪</span> Sign out
             </button>
 
-            <button className="notification-button">
-              ♧
-              <span />
-            </button>
+            <Notifications token={token}/>
 
             <div className="topbar-divider" />
 
@@ -637,7 +599,7 @@ function Transfer({ token, onNavigate, onLogout }) {
                     {success.response?.status === "COMPLETED"
                       ? "Your transfer has been processed successfully."
                       : success.response?.status === "PENDING_VERIFICATION"
-                        ? "Your transfer is pending additional verification. You can confirm it with your SmartBank password or wait for officer review."
+                        ? "Your transfer is held until additional email verification and any cooling-off period are complete."
                         : "Your transfer was blocked by the SmartBank risk engine."}
                   </p>
 
@@ -699,19 +661,12 @@ function Transfer({ token, onNavigate, onLogout }) {
 
               </div>
 
-              {(success.response?.status === "BLOCKED" || success.response?.status === "PENDING_VERIFICATION") && (
-                <div style={{ marginTop: 24, padding: 18, borderRadius: 12, border: "1px solid #f59e0b", background: "#fffbeb" }}>
-                  <h3 style={{ margin: "0 0 8px" }}>Confirm transfer with your password</h3>
-                  <p style={{ margin: "0 0 14px" }}>This transfer requires additional verification. Enter your SmartBank password to complete it immediately without waiting for officer review.</p>
-                  <div className="transfer-form-group" style={{ marginBottom: 12 }}>
-                    <label htmlFor="riskPassword">SmartBank Password</label>
-                    <input id="riskPassword" type="password" value={riskPassword} onChange={(e) => setRiskPassword(e.target.value)} placeholder="Enter your password" disabled={confirmingRisk} />
-                  </div>
-                  <button type="button" className="transfer-submit-button" onClick={handleConfirmPendingOrHighRisk} disabled={confirmingRisk}>
-                    {confirmingRisk ? "Confirming..." : "Confirm & Complete Transfer"}
-                  </button>
-                </div>
-              )}
+              {success.response?.status !== "COMPLETED" && <>
+                <p>{success.response.riskReason}</p>
+                <HeldTransfer key={success.response.transactionReference} reference={success.response.transactionReference}
+                  status={success.response.status} releaseAfter={success.response.releaseAfter} token={token}
+                  onLogout={onLogout} onComplete={response => {setSuccess(current => ({...current,response})); loadTransferData();}}/>
+              </>}
 
             </section>
           )}
@@ -827,13 +782,12 @@ function Transfer({ token, onNavigate, onLogout }) {
                   </label>
 
                   <textarea
+                    maxLength={255}
                     rows="3"
                     placeholder="Enter a description (optional)"
                     value={description}
                     onChange={(e) =>
-                      setDescription(
-                        e.target.value
-                      )
+                      { setDescription(e.target.value); setScamAcknowledged(false); }
                     }
                     disabled={
                       transferring
@@ -842,12 +796,16 @@ function Transfer({ token, onNavigate, onLogout }) {
 
                 </div>
 
+                {scamWarning && <div className="dashboard-error" role="alert">
+                  <p>This description matches common scam patterns. Never pay to receive a refund, lottery prize, job or KYC update. Verify independently, or visit <button type="button" onClick={() => onNavigate("safety")}>Safety Center</button>.</p>
+                  <label><input type="checkbox" checked={scamAcknowledged} onChange={e => setScamAcknowledged(e.target.checked)}/> I have read this warning and verified the request.</label>
+                </div>}
                 <button
                   type="submit"
                   className="transfer-submit-button"
                   disabled={
                     transferring ||
-                    beneficiaries.length === 0
+                    beneficiaries.length === 0 || (scamWarning && !scamAcknowledged)
                   }
                 >
                   {transferring

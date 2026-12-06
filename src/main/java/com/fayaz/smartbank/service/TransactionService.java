@@ -8,6 +8,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
+import java.security.SecureRandom;
+import java.time.*;
+import java.util.ArrayList;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -28,9 +34,21 @@ public class TransactionService {
     private final RiskAssessmentRepository riskAssessmentRepository;
     private final RiskAssessmentService riskAssessmentService;
     private final PasswordEncoder passwordEncoder;
+    private final MailService mailService;
+    private final TransferEvents events;
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+    private static final SecureRandom RANDOM = new SecureRandom();
+    @Value("${smartbank.transfer.daily-limit:100000}")
+    private BigDecimal dailyLimit;
+    @Value("${smartbank.transfer.cooling-threshold:10000}")
+    private BigDecimal coolingThreshold;
+    @Value("${smartbank.transfer.cooling-hours:2}")
+    private long coolingHours;
 
-    @Transactional
-    public TransferResponse transfer(TransferRequest request) {
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public TransferResponse transfer(TransferRequest request, User authenticatedUser) {
         if (request == null || request.sourceAccountId() == null || request.beneficiaryId() == null) {
             throw new IllegalArgumentException("Source account and beneficiary are required");
         }
@@ -39,6 +57,9 @@ public class TransactionService {
         Account source = getAccountForUpdate(request.sourceAccountId());
         validateActiveAccount(source);
         Customer customer = source.getCustomer();
+        if (authenticatedUser == null || authenticatedUser.getRole() != Role.CUSTOMER || authenticatedUser.getStatus() != UserStatus.ACTIVE
+                || customer == null || customer.getUser() == null || !customer.getUser().getId().equals(authenticatedUser.getId()))
+            throw new AccessDeniedException("Not your account");
         if (customer == null || customer.getStatus() != CustomerStatus.ACTIVE) {
             throw new IllegalStateException("Customer account is not active");
         }
@@ -55,6 +76,7 @@ public class TransactionService {
             throw new IllegalStateException("Beneficiary is not active");
         }
 
+        enforceDailyLimit(source, request.amount());
         String deviceIdentifier = request.deviceIdentifier().trim();
         if (deviceIdentifier.isBlank() || deviceIdentifier.length() > 255) {
             throw new IllegalArgumentException("Invalid device identifier");
@@ -91,14 +113,25 @@ public class TransactionService {
         int hourIst = java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Kolkata")).getHour();
         boolean lateNightLarge = hourIst < 5 && request.amount().compareTo(new BigDecimal("10000.00")) >= 0;
 
-        RiskAssessmentService.RiskResult risk = riskAssessmentService.calculateRisk(
-                newDevice, newBeneficiary, highAmount, frequent, true, unusualAmount, lateNightLarge);
-
-        TransactionStatus status = switch (risk.riskLevel()) {
-            case HIGH -> TransactionStatus.BLOCKED;
-            case MEDIUM -> TransactionStatus.PENDING;
-            case LOW -> TransactionStatus.COMPLETED;
-        };
+        boolean scam = RiskAssessmentService.hasScamPattern(cleanDescription(request.description()));
+        boolean cooling = newBeneficiary && request.amount().compareTo(coolingThreshold) >= 0
+                && !transactionRepository.existsByBeneficiaryIdAndStatusAndAmountGreaterThanEqual(beneficiary.getId(), TransactionStatus.COMPLETED, coolingThreshold);
+        RiskAssessmentService.RiskResult rawRisk = riskAssessmentService.calculateRisk(
+                newDevice, newBeneficiary, highAmount, frequent, true, unusualAmount, lateNightLarge, scam);
+        RiskAssessmentService.RiskResult risk = new RiskAssessmentService.RiskResult(rawRisk.score(), rawRisk.riskLevel(),
+                rawRisk.reasons() + (cooling ? " New beneficiary cooling-off period applies." : ""),
+                rawRisk.riskLevel() != RiskLevel.HIGH && (rawRisk.requiresVerification() || cooling));
+        TransactionStatus status = risk.riskLevel() == RiskLevel.HIGH ? TransactionStatus.BLOCKED
+                : risk.requiresVerification() ? TransactionStatus.PENDING : TransactionStatus.COMPLETED;
+        List<String> codes = new ArrayList<>();
+        if (newDevice) codes.add("NEW_DEVICE");
+        if (newBeneficiary) codes.add("NEW_BENEFICIARY");
+        if (highAmount) codes.add("HIGH_AMOUNT");
+        if (frequent) codes.add("FREQUENT_TRANSFERS");
+        if (unusualAmount) codes.add("UNUSUAL_AMOUNT");
+        if (lateNightLarge) codes.add("LATE_NIGHT");
+        if (scam) codes.add("SCAM_LANGUAGE");
+        if (cooling) codes.add("COOLING_OFF");
 
         Transaction transaction = Transaction.builder()
                 .transactionReference(generateTransactionReference())
@@ -111,101 +144,133 @@ public class TransactionService {
                 .status(status)
                 .riskScore(risk.score())
                 .riskReason(risk.reasons())
+                .riskCodes(String.join(",", codes))
+                .releaseAfter(cooling ? LocalDateTime.now().plusHours(coolingHours) : null)
                 .build();
         transaction = transactionRepository.save(transaction);
         saveRiskAssessment(transaction, risk);
 
+        events.audit(transaction, "TRANSFER_REQUESTED", null, false);
+        events.audit(transaction, status == TransactionStatus.COMPLETED ? "RISK_CLEARED" : "TRANSFER_HELD", risk.reasons(), true);
         if (status == TransactionStatus.COMPLETED) {
             completeFinancialTransfer(transaction);
+        } else {
+            events.notifyCustomer(source, transaction, "Transfer held",
+                    "INR " + transaction.getAmount() + " was not debited. " + risk.reasons()
+                    + (status == TransactionStatus.BLOCKED ? " Officer review required." : " Email verification required.")
+                    + (cooling ? " Cooling-off ends at " + transaction.getReleaseAfter() + " (server time)." : ""));
         }
-
-        String responseStatus = status == TransactionStatus.COMPLETED ? "COMPLETED"
-                : status == TransactionStatus.PENDING ? "PENDING_VERIFICATION" : "BLOCKED";
-        return new TransferResponse(transaction.getTransactionReference(), responseStatus,
-                risk.score(), risk.riskLevel().name(), risk.reasons(), source.getBalance());
+        return response(transaction, source);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Transaction approvePendingTransaction(Long transactionId) {
-        Transaction transaction = getTransaction(transactionId);
-        if (transaction.getStatus() != TransactionStatus.PENDING && transaction.getStatus() != TransactionStatus.BLOCKED) {
-            throw new IllegalStateException("Only pending or blocked transactions can be approved");
-        }
+        Transaction transaction = locked(transactionId);
+        assertAwaiting(transaction);
+        assertCoolingFinished(transaction);
         Account source = getAccountForUpdate(transaction.getSourceAccount().getId());
-        validateActiveAccount(source);
-        if (source.getBalance().compareTo(transaction.getAmount()) < 0) {
-            throw new IllegalStateException("Insufficient account balance");
-        }
         transaction.setSourceAccount(source);
-        transaction.setStatus(TransactionStatus.PROCESSING);
-        transactionRepository.save(transaction);
         completeFinancialTransfer(transaction);
-        transaction.setRiskReason(appendOfficerAction(transaction.getRiskReason(), "Approved by bank officer"));
-        return transactionRepository.save(transaction);
+        events.audit(transaction, "OFFICER_APPROVED", null, false);
+        return transaction;
     }
 
     @Transactional
     public Transaction rejectPendingTransaction(Long transactionId, String reason) {
-        Transaction transaction = getTransaction(transactionId);
-        if (transaction.getStatus() != TransactionStatus.PENDING && transaction.getStatus() != TransactionStatus.BLOCKED) {
-            throw new IllegalStateException("Only pending or blocked transactions can be rejected");
-        }
+        Transaction transaction = locked(transactionId);
+        assertAwaiting(transaction);
         transaction.setStatus(TransactionStatus.FAILED);
-        transaction.setRiskReason(appendOfficerAction(transaction.getRiskReason(),
-                "Rejected by bank officer: " + ((reason == null || reason.isBlank()) ? "No reason provided" : reason.trim())));
+        clearOtp(transaction);
+        events.audit(transaction, "OFFICER_REJECTED", reason, false);
+        events.notifyCustomer(transaction.getSourceAccount(), transaction, "Transfer rejected", "Your held transfer was rejected. No debit was made.");
         return transactionRepository.save(transaction);
     }
 
-    @Transactional
-    public TransferResponse confirmTransfer(String reference, String password, User authenticatedUser) {
-        if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Password is required to confirm this pending or high-risk transfer");
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void requestTransferOtp(String reference, User user) {
+        Transaction tx = ownedPending(reference, user);
+        assertCoolingFinished(tx);
+        LocalDateTime now = LocalDateTime.now();
+        if (tx.getOtpAttempts() != null && tx.getOtpAttempts() >= 5)
+            throw new IllegalStateException("Verification attempts exhausted. Contact an officer.");
+        if (tx.getOtpSendCount() != null && tx.getOtpSendCount() >= 5)
+            throw new IllegalStateException("OTP send limit reached. Contact an officer.");
+        if (tx.getOtpSentAt() != null && tx.getOtpSentAt().plusSeconds(60).isAfter(now))
+            throw new IllegalStateException("Wait 60 seconds before requesting another code.");
+        String otp = String.format(java.util.Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
+        // The registered address is read from the database, never accepted from the request.
+        try { mailService.send(tx.getSourceAccount().getCustomer().getUser().getEmail(),
+                "SmartBank transfer verification", "Code: " + otp + "\nReference: " + tx.getTransactionReference()
+                + "\nAmount: INR " + tx.getAmount() + "\nExpires in 5 minutes. Never share this code. If you did not request this transfer, report fraud."); } catch (RuntimeException e) {
+            throw new IllegalStateException("Unable to deliver verification email. Please try again or contact support.");
         }
-        if (authenticatedUser == null) {
-            throw new org.springframework.security.access.AccessDeniedException("Authentication required");
-        }
-        if (!passwordEncoder.matches(password, authenticatedUser.getPassword())) {
-            throw new IllegalArgumentException("Incorrect password. The transfer was not completed.");
-        }
+        tx.setOtpHash(passwordEncoder.encode(otp));
+        tx.setOtpExpiresAt(LocalDateTime.now().plusMinutes(5));
+        tx.setOtpSentAt(now);
+        tx.setOtpSendCount(tx.getOtpSendCount() == null ? 1 : tx.getOtpSendCount() + 1);
+        transactionRepository.save(tx);
+        events.audit(tx, "OTP_SENT", null, true);
+    }
 
-        Transaction transaction = transactionRepository.findByTransactionReference(reference)
+    // Commit failed attempt counters; all financial errors still roll back.
+    @Transactional(isolation = Isolation.READ_COMMITTED, noRollbackFor = InvalidOtpException.class)
+    public TransferResponse confirmTransfer(String reference, String otp, User authenticatedUser) {
+        Transaction tx = ownedPending(reference, authenticatedUser);
+        assertCoolingFinished(tx);
+        if (tx.getOtpAttempts() != null && tx.getOtpAttempts() >= 5)
+            throw new IllegalStateException("Verification attempts exhausted. Contact an officer.");
+        if (tx.getOtpHash() == null || tx.getOtpExpiresAt() == null || !tx.getOtpExpiresAt().isAfter(LocalDateTime.now()))
+            throw new IllegalStateException("Request a new email verification code.");
+        if (otp == null || !otp.matches("[0-9]{6}") || !passwordEncoder.matches(otp, tx.getOtpHash())) {
+            tx.setOtpAttempts(tx.getOtpAttempts() == null ? 1 : tx.getOtpAttempts() + 1);
+            if (tx.getOtpAttempts() >= 5) clearOtp(tx);
+            transactionRepository.save(tx);
+            events.audit(tx, "OTP_FAILED", null, false);
+            throw new InvalidOtpException("Incorrect verification code. The transfer was not completed.");
+        }
+        Account source = getAccountForUpdate(tx.getSourceAccount().getId());
+        tx.setSourceAccount(source);
+        completeFinancialTransfer(tx);
+        events.audit(tx, "CUSTOMER_OTP_VERIFIED", null, false);
+        return response(tx, source);
+    }
+
+    public static class InvalidOtpException extends IllegalArgumentException {
+        public InvalidOtpException(String message) { super(message); }
+    }
+
+    private Transaction ownedPending(String reference, User user) {
+        if (user == null || user.getRole() != Role.CUSTOMER || user.getStatus() != UserStatus.ACTIVE)
+            throw new AccessDeniedException("Customer access required");
+        Transaction tx = transactionRepository.findReferenceForUpdate(reference)
                 .orElseThrow(() -> new IllegalArgumentException("Transaction not found"));
-        Customer customer = transaction.getSourceAccount().getCustomer();
-        if (customer == null || customer.getUser() == null || !customer.getUser().getId().equals(authenticatedUser.getId())) {
-            throw new org.springframework.security.access.AccessDeniedException("You are not authorized to confirm this transaction");
-        }
-        if (transaction.getStatus() != TransactionStatus.PENDING && transaction.getStatus() != TransactionStatus.BLOCKED) {
-            throw new IllegalStateException("Only pending or blocked transfers can be confirmed with a password");
-        }
-
-        Account source = getAccountForUpdate(transaction.getSourceAccount().getId());
-        validateActiveAccount(source);
-        if (source.getBalance().compareTo(transaction.getAmount()) < 0) {
-            throw new IllegalStateException("Insufficient account balance");
-        }
-        transaction.setSourceAccount(source);
-        transaction.setStatus(TransactionStatus.PROCESSING);
-        transactionRepository.save(transaction);
-        completeFinancialTransfer(transaction);
-        String confirmationAction = transaction.getRiskScore() >= HIGH_RISK_THRESHOLD
-                ? "Confirmed by customer password (high-risk)"
-                : "Confirmed by customer password (pending review)";
-        transaction.setRiskReason(appendOfficerAction(transaction.getRiskReason(), confirmationAction));
-        transactionRepository.save(transaction);
-        String level = transaction.getRiskScore() >= HIGH_RISK_THRESHOLD ? "HIGH"
-                : transaction.getRiskScore() >= 40 ? "MEDIUM" : "LOW";
-        return new TransferResponse(transaction.getTransactionReference(), "COMPLETED", transaction.getRiskScore(),
-                level, transaction.getRiskReason(), source.getBalance());
+        var owner = tx.getSourceAccount().getCustomer().getUser();
+        if (!owner.getId().equals(user.getId())) throw new AccessDeniedException("Not your transfer");
+        if (tx.getStatus() != TransactionStatus.PENDING || tx.getRiskScore() >= HIGH_RISK_THRESHOLD)
+            throw new IllegalStateException("Only pending non-high-risk transfers can be verified. Blocked transfers require an officer.");
+        return tx;
     }
 
-    @Transactional
-    public Transaction processTransaction(Long transactionId) {
-        Transaction transaction = getTransaction(transactionId);
-        if (transaction.getStatus() != TransactionStatus.PENDING && transaction.getStatus() != TransactionStatus.BLOCKED) {
-            throw new IllegalStateException("Transaction is not awaiting processing");
-        }
-        transaction.setStatus(TransactionStatus.PROCESSING);
-        return transactionRepository.save(transaction);
+    private Transaction locked(Long id) {
+        return transactionRepository.findForUpdate(id).orElseThrow(() -> new IllegalArgumentException("Transaction not found"));
+    }
+    private void assertAwaiting(Transaction tx) {
+        if (tx.getStatus() != TransactionStatus.PENDING && tx.getStatus() != TransactionStatus.BLOCKED)
+            throw new IllegalStateException("Transfer is not awaiting review");
+    }
+    private void assertCoolingFinished(Transaction tx) {
+        if (tx.getReleaseAfter() != null && tx.getReleaseAfter().isAfter(LocalDateTime.now()))
+            throw new IllegalStateException("Cooling-off period is still active until " + tx.getReleaseAfter() + " (server time).");
+    }
+    private void clearOtp(Transaction tx) {
+        tx.setOtpHash(null);
+        tx.setOtpExpiresAt(null);
+    }
+    private TransferResponse response(Transaction tx, Account source) {
+        String level = tx.getRiskScore() >= HIGH_RISK_THRESHOLD ? "HIGH" : tx.getRiskScore() >= 40 ? "MEDIUM" : "LOW";
+        return new TransferResponse(tx.getTransactionReference(), tx.getStatus() == TransactionStatus.PENDING
+                ? "PENDING_VERIFICATION" : tx.getStatus().name(), tx.getRiskScore(), level, tx.getRiskReason(),
+                tx.getReleaseAfter(), source.getBalance());
     }
 
     @Transactional(readOnly = true)
@@ -273,13 +338,32 @@ public class TransactionService {
                 .balanceAfter(newBalance)
                 .description(transaction.getDescription())
                 .build());
+        events.audit(transaction, "OFFICER_DEPOSIT", null, false);
+        events.notifyCustomer(account, transaction, "Credit received", "INR " + amount + " was credited to your account.");
         return transaction;
+    }
+
+    private void enforceDailyLimit(Account source, BigDecimal amount) {
+        // Ledger timestamps use the JVM time zone; convert the Indian banking day to that same zone.
+        ZoneId india = ZoneId.of("Asia/Kolkata");
+        LocalDate day = LocalDate.now(india);
+        LocalDateTime start = day.atStartOfDay(india).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+        LocalDateTime end = day.plusDays(1).atStartOfDay(india).withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
+        BigDecimal spent = ledgerEntryRepository.dailyTransferTotal(source.getId(), start, end);
+        if ((spent == null ? BigDecimal.ZERO : spent).add(amount).compareTo(dailyLimit) > 0)
+            throw new IllegalStateException("Daily transfer limit of INR " + dailyLimit + " exceeded.");
     }
 
     private void completeFinancialTransfer(Transaction transaction) {
         Account source = getAccountForUpdate(transaction.getSourceAccount().getId());
         validateActiveAccount(source);
+        if (source.getCustomer() == null || source.getCustomer().getStatus() != CustomerStatus.ACTIVE)
+            throw new IllegalStateException("Customer account is not active");
+        if (transaction.getBeneficiary() == null || transaction.getBeneficiary().getStatus() != BeneficiaryStatus.ACTIVE)
+            throw new IllegalStateException("Beneficiary is not active");
+        assertCoolingFinished(transaction);
         BigDecimal amount = transaction.getAmount();
+        enforceDailyLimit(source, amount);
         if (source.getBalance().compareTo(amount) < 0) {
             throw new IllegalStateException("Insufficient account balance");
         }
@@ -289,13 +373,13 @@ public class TransactionService {
             destination = accountRepository.findByAccountNumber(transaction.getBeneficiary().getAccountNumber()).orElse(null);
         }
         if (destination != null && destination.getId().equals(source.getId())) {
-            destination = null;
+            throw new IllegalArgumentException("You cannot transfer money to your own account");
         }
         if (destination != null && destination.getStatus() != AccountStatus.ACTIVE) {
             throw new IllegalStateException("Beneficiary account is not active");
         }
         if (destination != null) {
-            destination = accountRepository.findByIdForUpdate(destination.getId()).orElseThrow(() -> new IllegalStateException("Destination account not found"));
+            destination = getAccountForUpdate(destination.getId());
             if (destination.getStatus() != AccountStatus.ACTIVE) {
                 throw new IllegalStateException("Beneficiary account is not active");
             }
@@ -322,6 +406,7 @@ public class TransactionService {
 
         transaction.setSourceAccount(source);
         transaction.setStatus(TransactionStatus.COMPLETED);
+        clearOtp(transaction);
         transactionRepository.save(transaction);
         ledgerEntryRepository.save(LedgerEntry.builder()
                 .transaction(transaction)
@@ -331,6 +416,10 @@ public class TransactionService {
                 .balanceAfter(sourceBalance)
                 .description(transaction.getDescription())
                 .build());
+        events.audit(transaction, "TRANSFER_COMPLETED", null, true);
+        events.notifyCustomer(source, transaction, "Debit completed", "INR " + amount + " was debited from your account.");
+        if (destination != null)
+            events.notifyCustomer(destination, transaction, "Credit received", "INR " + amount + " was credited to your account.");
     }
 
     private Account findInternalDestinationAccount(Beneficiary beneficiary) {
@@ -365,8 +454,12 @@ public class TransactionService {
     }
 
     private Account getAccountForUpdate(Long accountId) {
-        return accountRepository.findByIdForUpdate(accountId)
-                .orElseThrow(() -> new IllegalArgumentException("Source account not found"));
+        Account account = accountRepository.findByIdForUpdate(accountId)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found"));
+        // A JPA context may already have loaded the row while checking ownership.
+        // Refresh under the write lock so balances cannot be overwritten from a stale snapshot.
+        entityManager.refresh(account, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        return account;
     }
 
     private void validateActiveAccount(Account account) {
@@ -385,11 +478,6 @@ public class TransactionService {
         if (description == null) return null;
         String value = description.trim();
         return value.isBlank() ? null : value.substring(0, Math.min(value.length(), 255));
-    }
-
-    private String appendOfficerAction(String existing, String action) {
-        String result = (existing == null || existing.isBlank()) ? action : existing + " | " + action;
-        return result.length() > 500 ? result.substring(0, 500) : result;
     }
 
     private String generateTransactionReference() {

@@ -13,6 +13,16 @@ import java.util.Optional;
 public interface TransactionRepository
         extends JpaRepository<Transaction, Long> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Transaction t where t.transactionReference = :reference")
+    Optional<Transaction> findReferenceForUpdate(@Param("reference") String reference);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Transaction t where t.id = :id")
+    Optional<Transaction> findForUpdate(@Param("id") Long id);
+
+    boolean existsByBeneficiaryIdAndStatusAndAmountGreaterThanEqual(Long beneficiaryId, TransactionStatus status, java.math.BigDecimal amount);
+
     Optional<Transaction> findByTransactionReference(
             String transactionReference
     );
@@ -22,7 +32,7 @@ public interface TransactionRepository
             Long accountId
     );
 
-    @Query("select t from Transaction t where t.sourceAccount.id = :accountId or t.destinationAccount.id = :accountId order by t.createdAt desc")
+    @Query("select t from Transaction t where t.sourceAccount.id = :accountId or (t.destinationAccount.id = :accountId and t.status = com.fayaz.smartbank.entity.TransactionStatus.COMPLETED) order by t.createdAt desc")
     List<Transaction> findByAccountIdIncludingIncoming(@Param("accountId") Long accountId);
 
     List<Transaction> findByStatus(

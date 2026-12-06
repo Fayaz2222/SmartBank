@@ -1,3 +1,4 @@
+import Notifications from "../components/Notifications";
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
 import { apiFetch } from "../lib/api";
@@ -406,10 +407,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               <span aria-hidden="true">↪</span> Sign out
             </button>
 
-            <button className="notification-button">
-              ♧
-              <span />
-            </button>
+            <Notifications token={token}/>
 
             <div className="topbar-divider" />
 

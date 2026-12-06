@@ -28,6 +28,13 @@ public class RiskAssessmentService {
             boolean unusualAmount,
             boolean lateNightLargeTransfer) {
 
+        return calculateRisk(newDevice, newBeneficiary, highAmount, frequentTransactions, accountActive,
+                unusualAmount, lateNightLargeTransfer, false);
+    }
+
+    public RiskResult calculateRisk(boolean newDevice, boolean newBeneficiary, boolean highAmount,
+            boolean frequentTransactions, boolean accountActive, boolean unusualAmount,
+            boolean lateNightLargeTransfer, boolean scamPattern) {
         int score = 0;
         StringBuilder reasons = new StringBuilder();
 
@@ -77,6 +84,11 @@ public class RiskAssessmentService {
             reasons.append("Large transfer late at night; ");
         }
 
+        if (scamPattern) {
+            score += newBeneficiary ? 40 : 25;
+            reasons.append("Possible scam language detected; ");
+        }
+
         RiskLevel riskLevel;
         boolean requiresVerification;
 
@@ -88,7 +100,7 @@ public class RiskAssessmentService {
             requiresVerification = true;
         } else {
             riskLevel = RiskLevel.LOW;
-            requiresVerification = false;
+            requiresVerification = scamPattern;
         }
 
         String finalReasons = reasons.length() == 0
@@ -101,6 +113,12 @@ public class RiskAssessmentService {
                 finalReasons,
                 requiresVerification
         );
+    }
+
+    public static boolean hasScamPattern(String description) {
+        return description != null && java.util.regex.Pattern.compile(
+                "\\b(urgent|kyc\\s+update|refund|lottery|job\\s+fee)\\b",
+                java.util.regex.Pattern.CASE_INSENSITIVE).matcher(description).find();
     }
 
     public record RiskResult(

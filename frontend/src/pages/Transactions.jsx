@@ -1,3 +1,6 @@
+import HeldTransfer from "../components/HeldTransfer";
+import { downloadStatementPdf } from "../lib/statementPdf";
+import Notifications from "../components/Notifications";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { getAccountTransactions } from "../services/transactionService";
@@ -199,11 +202,11 @@ function Transactions({ token, onNavigate, onLogout }) {
   const exportCsv = () => {
     const esc = (v) => {
       let t = String(v ?? "");
-      if (/^[=+\-@]/.test(t)) t = `'${t}`; // block spreadsheet formula injection
+      if (/^[\s\uFEFF]*[=+\-@]/.test(t)) t = `'${t}`; // block spreadsheet formula injection
       return `"${t.replace(/"/g, '""')}"`;
     };
-    const rows = [["Reference", "Type", "Amount", "Status", "Date", "Description"]].concat(
-      filteredTransactions.map((t) => [t.transactionReference, t.transactionType, t.amount, t.status, t.createdAt, t.description])
+    const rows = [["Reference", "Type", "Direction", "Amount (INR)", "Status", "Date", "Description"]].concat(
+      filteredTransactions.map((t) => [t.transactionReference, t.transactionType, t.direction, t.amount, t.status, t.createdAt, t.description])
     );
     const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -414,10 +417,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               <span aria-hidden="true">↪</span> Sign out
             </button>
 
-            <button className="notification-button">
-              ♧
-              <span />
-            </button>
+            <Notifications token={token}/>
 
             <div className="topbar-divider" />
 
@@ -732,6 +732,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               <button type="button" className="csv-button" onClick={exportCsv} disabled={filteredTransactions.length === 0}>
                 ⬇ Export CSV
               </button>
+              <button type="button" className="csv-button" disabled={!filteredTransactions.length} onClick={() => downloadStatementPdf(filteredTransactions)}>⬇ Export PDF</button>
             </div>
 
             {/* EMPTY */}
@@ -879,6 +880,9 @@ function Transactions({ token, onNavigate, onLogout }) {
                               >
                                 {status}
                               </span>
+                              {transaction.direction !== "RECEIVED" && ["PENDING","BLOCKED"].includes(status) &&
+                                <HeldTransfer reference={transaction.transactionReference} status={status} releaseAfter={transaction.releaseAfter}
+                                  token={token} onLogout={onLogout} onComplete={loadData}/>}
 
                             </td>
 

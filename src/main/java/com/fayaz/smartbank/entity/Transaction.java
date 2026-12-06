@@ -95,6 +95,22 @@ public class Transaction {
     )
     private String riskReason;
 
+    @Column(length = 500)
+    private String riskCodes;
+
+    private LocalDateTime releaseAfter;
+
+    @JsonIgnore
+    private String otpHash;
+    @JsonIgnore
+    private LocalDateTime otpExpiresAt;
+    @JsonIgnore
+    private LocalDateTime otpSentAt;
+    @JsonIgnore
+    private Integer otpAttempts;
+    @JsonIgnore
+    private Integer otpSendCount;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -711,6 +711,7 @@ public class AdminController {
                 "riskReason",
                 transaction.getRiskReason()
         );
+        data.put("releaseAfter", transaction.getReleaseAfter());
 
         data.put(
                 "createdAt",
