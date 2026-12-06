@@ -1,10 +1,10 @@
+import DrawerClose from "../components/DrawerClose";
 import HeldTransfer from "../components/HeldTransfer";
 import { downloadStatementPdf } from "../lib/statementPdf";
 import CustomerTopbar from "../components/CustomerTopbar";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { getAccountTransactions } from "../services/transactionService";
-import "../styles/transactions.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -263,7 +263,8 @@ function Transactions({ token, onNavigate, onLogout }) {
 
       {/* ================= SIDEBAR ================= */}
 
-      <aside className="sidebar">
+      <aside className="sidebar" id="banking-navigation" aria-label="Banking navigation">
+        <DrawerClose />
 
         <div className="sidebar-brand">
 

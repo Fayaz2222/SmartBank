@@ -1,3 +1,4 @@
+import ResponsiveDialog from "./ResponsiveDialog";
 import { useState, useEffect } from "react";
 import {listNotifications,markNotification} from "../services/holdService";
 export default function Notifications({ token }) {
@@ -23,16 +24,16 @@ export default function Notifications({ token }) {
     } catch (e) {setError(e.message);}
   };
   const unread = items.filter(n => !n.readAt).length;
-  return <div style={{position:"relative"}}>
+  return <div className="notification-control">
     <button type="button" className="notification-button" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={() => setOpen(v => !v)}>🔔{unread > 0 && <sup style={{fontSize:10,color:"inherit"}}>{unread}</sup>}</button>
-    {open && <section className="information-card notifications-panel" aria-label="Notifications">
-      <div style={{display:"flex",justifyContent:"space-between",gap:12}}><strong>Notifications ({unread} unread)</strong><button type="button" onClick={() => setOpen(false)}>Close</button></div>
+    {open && <ResponsiveDialog className="notifications-dialog" label="Notifications" onClose={() => setOpen(false)}>
+      <div className="dialog-heading"><strong>Notifications ({unread} unread)</strong><button type="button" className="back-dashboard-button" onClick={() => setOpen(false)}>Close</button></div>
       {error && <p role="alert">{error}</p>}
       {!items.length && !error && <p>No notifications yet.</p>}
       {items.map(n => <article key={n.id} style={{padding:"12px 0",borderBottom:"1px solid #8885"}}>
         <strong>{n.title}{!n.readAt && " • New"}</strong><p>{n.message}</p><small>{n.createdAt?.replace("T"," ")}</small>
         {!n.readAt && <button type="button" className="back-dashboard-button" onClick={() => markRead(n.id)}>Mark read</button>}
       </article>)}
-    </section>}
+    </ResponsiveDialog>}
   </div>;
 }

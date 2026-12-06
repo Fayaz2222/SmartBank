@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import Formatted from "../components/Formatted";
-import "../styles/cases.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 const STATUSES = ["OPEN", "INVESTIGATING", "RESOLVED", "REJECTED"];

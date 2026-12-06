@@ -1,7 +1,7 @@
+import DrawerClose from "../components/DrawerClose";
 import { apiFetch, displayName } from "../lib/api";
 import { useEffect, useState } from "react";
 import { transferMoney } from "../services/transferService";
-import "../styles/transfer.css";
 import HeldTransfer from "../components/HeldTransfer";
 import CustomerTopbar from "../components/CustomerTopbar";
 
@@ -350,7 +350,8 @@ function Transfer({ token, onNavigate, onLogout }) {
 
       {/* SIDEBAR */}
 
-      <aside className="sidebar">
+      <aside className="sidebar" id="banking-navigation" aria-label="Banking navigation">
+        <DrawerClose />
 
         <div className="sidebar-brand">
 

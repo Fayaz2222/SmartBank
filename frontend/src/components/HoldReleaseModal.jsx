@@ -1,3 +1,4 @@
+import ResponsiveDialog from "./ResponsiveDialog";
 import { useEffect, useState } from "react";
 import { requestRelease, releaseHold } from "../services/holdService";
 export default function HoldReleaseModal({reference,token,onComplete,onClose,onLogout}) {
@@ -17,7 +18,8 @@ export default function HoldReleaseModal({reference,token,onComplete,onClose,onL
     finally{setBusy(false);}
   };
   const seconds=Math.max(0,Math.ceil((retryAt-now)/1000));
-  return <section className="information-card" role="dialog" aria-label="Verify held transfer" style={{display:"grid",gap:8}}>
+  return <ResponsiveDialog className="hold-release-dialog" label="Verify held transfer" onClose={onClose}>
+    <div className="dialog-content">
     <strong>Release held transfer</strong>
     {!method && <button className="back-dashboard-button" disabled={busy} onClick={()=>act(false)}>Request secure release</button>}
     {method==="DEVICE" && <p>This browser was verified by email OTP. Confirm to release the transfer.</p>}
@@ -25,5 +27,5 @@ export default function HoldReleaseModal({reference,token,onComplete,onClose,onL
     {method && <button className="back-dashboard-button" disabled={busy||(method==="OTP"&&otp.length!==6)} onClick={()=>act(true)}>Confirm release</button>}
     {error && <p role="alert" className="dashboard-error">{error}</p>}
     <button className="back-dashboard-button" disabled={busy} onClick={onClose}>Close</button>
-  </section>;
+  </div></ResponsiveDialog>;
 }

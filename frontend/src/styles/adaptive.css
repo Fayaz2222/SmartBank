@@ -1,0 +1,292 @@
+/* Final responsive layout contract. All shared and page styles precede this file.
+   Content-driven grids, bounded dialogs and in-flow controls work at narrow
+   viewports, zoomed desktop widths, tablets and ultrawide monitors. */
+:root {
+  --sb-w: clamp(220px, 19vw, 264px);
+  --content-gutter: clamp(12px, 3vw, 40px);
+  --card-gap: clamp(12px, 1.6vw, 22px);
+  --tabbar-height: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-width: 0; width: 100%; margin: 0; }
+body { overflow-x: visible; }
+html { scroll-padding-block: 16px; }
+.app-shell { min-width: 0; min-height: 100dvh; }
+.banking-layout, .main-area, .page-content { min-width: 0; max-width: 100%; }
+.main-area { container-type: inline-size; }
+.page-content {
+  width: 100%; max-width: 1480px; padding: clamp(20px, 2.6vw, 38px) var(--content-gutter) 40px;
+  margin-inline: auto; overflow-wrap: anywhere;
+}
+.banking-layout :is(section, article, form, div, header, nav) { min-width: 0; }
+.banking-layout :is(button, input, select, textarea), .public-shell :is(button, input, select, textarea) {
+  max-width: 100%; min-width: 0;
+}
+button { white-space: normal; overflow-wrap: anywhere; }
+input, select, textarea { min-width: 0; max-width: 100%; }
+textarea { resize: vertical; }
+:where(.page-content, .public-shell, .responsive-dialog) :is(p, h1, h2, h3, h4, strong, small, label, a) {
+  overflow-wrap: anywhere;
+}
+:where(.page-content, .public-shell) :is(p, h1, h2, h3, h4) { max-width: 100%; }
+.sidebar {
+  width: var(--sb-w); height: 100dvh; max-height: 100dvh; overflow-y: auto; overflow-x: hidden;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+}
+.sidebar-brand, .sidebar-nav, .sidebar-bottom { flex-shrink: 0; }
+.sidebar .nav-link { min-height: 44px; white-space: normal; text-align: left; }
+.main-area { margin-left: var(--sb-w); width: calc(100% - var(--sb-w)); }
+
+/* Shared adaptive header: brand/navigation and actions never compete for width.
+   Theme and assistant are normal header controls, not floating page overlays. */
+.shared-topbar {
+  height: auto; min-height: 72px; padding: 12px var(--content-gutter);
+  gap: 12px 18px; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  position: relative;
+}
+.topbar-brand, .shared-topbar .mobile-brand, .topbar-actions, .user-profile {
+  display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0;
+}
+.topbar-brand { display: none; }
+.shared-topbar .topbar-actions { flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
+.shared-topbar .user-profile { flex: 0 1 auto; max-width: 230px; }
+.shared-topbar .user-info { display: block; min-width: 0; }
+.shared-topbar .user-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.shared-topbar .avatar { flex: 0 0 40px; width: 40px; height: 40px; }
+.shared-topbar :is(.topbar-tool,.theme-toggle,.notification-button,.topbar-signout,.mobile-menu-btn) {
+  position: static; min-height: 44px; height: auto; width: auto; min-width: 44px;
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: 10px;
+  background: var(--ui-surface); color: var(--ui-text); box-shadow: none; font-size: 14px; font-weight: 700;
+}
+.shared-topbar .theme-toggle { font-size: 20px; padding: 8px; }
+.shared-topbar .notification-button { font-size: 17px; padding: 8px; }
+.notification-control { flex: 0 0 auto; }
+.shared-topbar .mobile-menu-btn { display: none; font-size: 21px; padding: 8px; }
+.shared-topbar .topbar-signout { order: 0; color: var(--ui-primary-strong); border-color: var(--ui-border); }
+.shared-topbar :is(.topbar-tool,.theme-toggle,.notification-button,.topbar-signout,.mobile-menu-btn):hover {
+  background: var(--ui-primary-soft); color: var(--ui-primary-strong);
+}
+.public-tools { display: flex; justify-content: flex-end; padding: 10px max(12px, env(safe-area-inset-right, 0px)); }
+.public-tools .theme-toggle { position: static; flex: none; width: 44px; height: 44px; box-shadow: none; }
+.cookie-banner, .cookie-banner.with-tabbar {
+  position: static; inset: auto; width: auto; max-width: 960px; margin: 12px auto 0;
+  padding: 14px 16px; z-index: auto; box-shadow: none; gap: 10px 16px;
+}
+.app-shell > .cookie-banner { margin-inline: max(12px, calc((100% - 960px) / 2)); }
+.signed-in-shell > .cookie-banner { margin-left: calc(var(--sb-w) + var(--content-gutter)); margin-right: var(--content-gutter); max-width: none; }
+.cookie-banner p { flex: 1 1 240px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.cookie-banner .cookie-actions { display: flex; flex-wrap: wrap; flex: 0 1 auto; gap: 8px; min-width: 0; max-width: 100%; }
+.cookie-banner .cookie-btn { flex: 1 1 auto; min-height: 44px; white-space: normal; }
+
+/* Main cards use available content width, not the screen's outer width. */
+.stats-grid, .transaction-stats-grid, .transactions-stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--card-gap);
+}
+.dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--card-gap); }
+.information-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)); gap: 14px; }
+.quick-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); }
+.adaptive-form-grid, .pe-grid, .transfer-success-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.stat-card, .transaction-stat-card, .bank-card, .information-card, .transactions-card, .quick-actions-card,
+.transfer-card, .transfer-info-card, .spending-card, .transaction-account-card, .beneficiary-card {
+  min-width: 0; max-width: 100%; padding: clamp(14px, 2vw, 24px);
+}
+.stat-card, .bank-card { height: auto; }
+.stat-top, .section-header, .page-heading, .card-heading, .transfer-heading, .bank-card-header,
+.bank-card-footer, .beneficiary-toolbar, .beneficiary-actions, .transaction-account-info,
+.transaction-filters, .spending-legend, .case-head, .safety-report-head {
+  flex-wrap: wrap; align-items: center; gap: 10px 14px;
+}
+.section-header, .page-heading, .card-heading { justify-content: space-between; }
+.page-heading { margin-bottom: clamp(16px, 2.5vw, 28px); }
+.stat-card > strong, .transaction-stat-card strong { font-size: clamp(20px, 2.4vw, 28px); overflow-wrap: anywhere; }
+.bank-card-number { font-size: clamp(15px, 2vw, 23px); overflow-wrap: anywhere; white-space: normal; }
+.bank-card :is(h2, strong) { color: #fff; }
+.bank-card-header > div, .bank-card-footer > div { min-width: 0; }
+.bank-card-chip, .stat-icon, .transaction-icon, .beneficiary-avatar, .transaction-stat-icon, .transaction-account-icon { flex-shrink: 0; }
+.transaction-main { min-width: 0; align-items: flex-start; gap: 10px; }
+.transaction-main > div:last-child { min-width: 0; }
+.transaction-main :is(strong,span), .transaction-reference :is(strong,span) { overflow-wrap: anywhere; white-space: normal; }
+.transaction-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, .9fr); gap: 12px; }
+.transaction-row > * { min-width: 0; max-width: 100%; }
+.transaction-row.detail-row[style*="grid-template-columns"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important;
+}
+.transaction-row.detail-row[style*="grid-template-columns"]:has(> :nth-child(4)) {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.15fr) !important;
+}
+.transaction-row.detail-row[style*="grid-template-columns"] > * { justify-self: stretch; }
+.transaction-row.detail-row > :last-child { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+.transaction-row.detail-row > :last-child > button { white-space: normal !important; max-width: 100%; }
+.status-pill, .risk-badge, .verified-badge { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.transaction-reference { display: block; }
+.transaction-amount { grid-column: auto; white-space: normal; overflow-wrap: anywhere; }
+.transaction-search, .transaction-filter { flex: 1 1 160px; min-width: 0; }
+.transaction-table-wrapper { max-width: 100%; overflow: auto; }
+.transaction-table { min-width: 0; table-layout: fixed; width: 100%; }
+.transaction-table :is(th,td) { white-space: normal; overflow-wrap: anywhere; padding: 12px 8px; }
+.transaction-table th:first-child { width: 27%; }
+.transaction-table th:nth-child(4) { width: 26%; }
+.transaction-table .held-transfer { text-align: left; }
+.held-transfer { min-width: 0; max-width: 100%; padding: 12px; border: 1px solid var(--ui-border); border-radius: 12px; background: var(--ui-surface-2); }
+.held-transfer p { margin: 0; line-height: 1.5; }
+.held-transfer > button { width: 100%; min-height: 44px; }
+.spending-totals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+.spending-chart { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(3px, 1vw, 12px); }
+.spending-month { min-width: 0; overflow-wrap: anywhere; }
+.transaction-filters.transaction-filters-extra { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.transaction-filters-extra .csv-button { grid-column: auto; min-height: 44px; }
+.transaction-filters-extra input { min-width: 0; }
+.cancel-hold-card { max-width: 500px; margin: 20px auto; width: calc(100% - 24px); display: grid; gap: 12px; }
+.cancel-hold-card h1, .cancel-hold-card p { margin: 0; }
+.login-page { min-height: calc(100dvh - 64px); padding: clamp(12px, 3vw, 30px); overflow: visible; }
+.login-container { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); min-width: 0; }
+.login-brand-panel { min-width: 0; padding: clamp(24px, 4vw, 60px); }
+.login-brand-panel h1 { font-size: clamp(30px, 4vw, 44px); color: #fff; }
+.login-form-panel { min-width: 0; padding: clamp(18px, 4vw, 50px); }
+.login-footer { flex-wrap: wrap; }
+.legal-content, .notfound-card { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.legal-nav, .legal-header, .site-footer { flex-wrap: wrap; }
+
+/* Native modal top layer: focus and interaction stay inside, scroll is local. */
+.responsive-dialog {
+  position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 24px));
+  max-width: calc(100% - 24px); max-height: calc(100dvh - 32px);
+  padding: clamp(16px, 3vw, 24px); overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--ui-text);
+  border-radius: 18px; box-shadow: 0 20px 64px rgba(0,0,0,.25);
+}
+.responsive-dialog::backdrop { background: rgba(8,20,24,.58); }
+.responsive-dialog :is(button,input,select,textarea) { max-width: 100%; min-width: 0; }
+.responsive-dialog button { min-height: 44px; }
+.dialog-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.dialog-content { display: grid; gap: 12px; }
+.dialog-content :is(input,button) { width: 100%; }
+.dialog-content p { margin: 0; }
+.dialog-content input { min-height: 48px; padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-surface); color: var(--ui-text); }
+.smartbot-panel.responsive-dialog {
+  padding: 0; display: flex; flex-direction: column;
+  width: min(480px, calc(100% - 24px)); height: min(650px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px); overflow: hidden; border-radius: 18px;
+}
+.smartbot-head { flex: 0 0 auto; }
+.smartbot-body { flex: 1 1 auto; min-height: 0; }
+.smartbot-form { flex: 0 0 auto; min-width: 0; padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+.smartbot-form button, .smartbot-close, .smartbot-avatar { flex-shrink: 0; }
+.smartbot-form label.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Narrow main content even when a desktop sidebar is present. */
+@container (max-width: 860px) {
+  .dashboard-grid, .transfer-layout, .transfer-grid, .transfer-container, .safety-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .transaction-row.detail-row[style*="grid-template-columns"],
+  .transaction-row.detail-row[style*="grid-template-columns"]:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .transaction-row.detail-row > :last-child { justify-content: flex-start; }
+  .transaction-table-wrapper { overflow: visible; border: 0; background: transparent; }
+  .transaction-table, .transaction-table tbody, .transaction-table tr, .transaction-table td { display: block; width: 100%; }
+  .transaction-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .transaction-table tr { padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-surface); }
+  .transaction-table td { text-align: left; padding: 10px 0; border: 0; border-bottom: 1px dashed var(--ui-border); }
+  .transaction-table td::before { display: block; content: attr(data-label); color: var(--ui-muted); font-size: 11px; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+  .transaction-table td:first-child::before { display: none; }
+  .transaction-table td:last-child { border-bottom: 0; }
+  .transaction-table td .held-transfer { max-width: none; }
+}
+@container (max-width: 520px) {
+  .adaptive-form-grid, .pe-grid, .transfer-success-details, .safety-grid { grid-template-columns: minmax(0,1fr); }
+  .transaction-row, .transaction-row.detail-row[style*="grid-template-columns"],
+  .transaction-row.detail-row[style*="grid-template-columns"]:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr) !important; }
+  .transaction-row .transaction-main { grid-column: 1 / -1; }
+  .transaction-status, .transaction-amount { text-align: left; }
+  .transaction-row.detail-row > :last-child > button { flex: 1 1 100px; }
+  .transaction-table td { padding: 8px 0; }
+  .stat-card, .bank-card { min-height: 0; }
+}
+@media (max-width: 1000px) {
+  .sidebar {
+    display: flex !important; flex-direction: column; position: fixed; inset: 0 auto 0 0;
+    width: min(320px, 88vw); height: 100dvh; max-height: 100dvh;
+    padding: 18px 16px max(16px, env(safe-area-inset-bottom,0px)); gap: 8px;
+    visibility: hidden; transform: translateX(-105%); z-index: 120;
+    transition: transform .2s ease, visibility .2s; background: var(--ui-surface);
+  }
+  body.nav-open .sidebar { visibility: visible; transform: none; }
+  .sidebar-brand { display: flex; }
+  .sidebar-section-title, .sidebar-bottom { display: block; }
+  .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+  .sidebar .nav-link { width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px; font-size: 15px; }
+  .drawer-overlay { display: block; position: fixed; inset: 0; z-index: 110; background: rgba(8,20,24,.5); opacity: 0; visibility: hidden; pointer-events:none; }
+  body.nav-open .drawer-overlay { opacity: 1; visibility: visible; pointer-events:auto; }
+  body.nav-open { overflow: hidden; }
+  .main-area { width: 100%; margin: 0; padding-bottom: 16px; }
+  .signed-in-shell:has(.bottom-nav) .main-area { padding-bottom: var(--tabbar-height); }
+  .signed-in-shell > .cookie-banner { margin-inline: var(--content-gutter); }
+  .shared-topbar { justify-content: space-between; padding: 10px var(--content-gutter); min-height: 64px; }
+  .shared-topbar .topbar-brand { display: flex; flex: 0 1 auto; }
+  .shared-topbar .mobile-brand { display: flex; margin: 0; }
+  .shared-topbar .mobile-menu-btn { display: inline-flex; }
+  .shared-topbar .topbar-actions { gap: 8px; }
+  .shared-topbar .user-profile { max-width: 150px; }
+  .bottom-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); position: fixed; bottom: 0; left: 0; right:0; z-index:80; background:var(--ui-surface); border-top:1px solid var(--ui-border); padding:6px max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px)); }
+  .bottom-nav button { min-width: 0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; min-height:54px; padding:4px 2px; border:0; border-radius:10px; background:transparent; color:var(--ui-muted); font:inherit; font-size:11px; font-weight:700; }
+  .bottom-nav button .ico { font-size:19px; line-height:1; }
+  .bottom-nav button[aria-current="page"] { background:var(--ui-primary-soft); color:var(--ui-primary-strong); }
+  html { scroll-padding-bottom: var(--tabbar-height); }
+}
+@media (max-width: 620px) {
+  .shared-topbar .user-profile { display: none; }
+  .shared-topbar .tool-label, .shared-topbar .signout-label { display: none; }
+  .shared-topbar .topbar-actions { margin-left: 0; gap: 6px; justify-content: flex-end; }
+  .shared-topbar .topbar-signout span:first-child { display: inline; }
+  .shared-topbar :is(.topbar-tool,.topbar-signout,.theme-toggle,.notification-button) { min-width: 44px; width: 44px; height: 44px; padding: 6px; }
+  .shared-topbar .topbar-brand { gap: 8px; }
+  .shared-topbar .mobile-brand .sidebar-logo { width: 30px; height: 30px; flex-shrink: 0; }
+  .shared-topbar .mobile-brand strong { font-size: 14px; }
+  .shared-topbar .mobile-menu-btn { min-width: 44px; width:44px; }
+  .cookie-banner .cookie-actions { flex: 1 1 100%; }
+  .login-container { grid-template-columns: minmax(0,1fr); min-height: 0; }
+  .login-brand-panel { display: none; }
+  .login-form-panel { padding: clamp(16px,5vw,28px); }
+  .public-tools { padding: 8px 12px; }
+  .responsive-dialog { max-width: calc(100% - 16px); width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  .smartbot-panel.responsive-dialog { width: calc(100% - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); }
+}
+@media (max-width: 430px) {
+  .shared-topbar { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .shared-topbar .topbar-brand { justify-content: flex-start; }
+  .shared-topbar .topbar-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); width: 100%; }
+  .shared-topbar :is(.topbar-tool,.topbar-signout,.theme-toggle,.notification-button) { width: 100%; }
+  .shared-topbar .notification-control { width: 100%; }
+  .transaction-filters.transaction-filters-extra { grid-template-columns: minmax(0,1fr); }
+  .cookie-banner .cookie-btn { flex: 1 1 100%; }
+}
+@media (max-height: 480px) and (max-width: 1000px) {
+  .bottom-nav button { min-height: 44px; flex-direction: row; gap: 4px; }
+  .bottom-nav button .ico { font-size: 16px; }
+  .smartbot-panel.responsive-dialog { height: calc(100dvh - 16px); }
+  .login-page { align-items: flex-start; }
+}
+@media (pointer: coarse) {
+  :is(input,select,textarea) { font-size: 16px; }
+  :is(.back-dashboard-button,.transfer-submit-button,.csv-button,.nav-link,.topbar-tool,.topbar-signout) { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+.drawer-close { display: none; }
+body:has(dialog[open]) { overflow: hidden; }
+.transaction-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--card-gap); }
+.transaction-account-card { flex-wrap: wrap; gap: 12px; }
+.transaction-table :is(.transaction-type,.transaction-amount,.transaction-date,.transaction-status,.status-pill,.risk-score) { white-space: normal; overflow-wrap: anywhere; }
+@container (max-width: 860px) {
+  .transaction-table thead { left: auto; inset-inline-start: 0; }
+}
+@media (max-width: 1000px) {
+  .drawer-close { display: flex; align-items: center; justify-content: flex-end; align-self: flex-end; flex-shrink: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: 10px; background: var(--ui-surface); color: var(--ui-text); font-weight: 700; }
+}
+@media (max-width: 800px) {
+  .login-container { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+}

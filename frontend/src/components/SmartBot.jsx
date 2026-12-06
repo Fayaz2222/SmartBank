@@ -1,3 +1,4 @@
+import ResponsiveDialog from "./ResponsiveDialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../lib/api";
 import Formatted from "./Formatted";
@@ -55,7 +56,7 @@ export default function SmartBot({ token, onLogout }) {
   }, [token,onLogout]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end" }); }, [messages, busy, open]);
-  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
+  useEffect(() => { if (open && window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus(); }, [open]);
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("keydown", onKey);
@@ -86,14 +87,8 @@ export default function SmartBot({ token, onLogout }) {
 
   return (
     <>
-      {!open && (
-        <button type="button" className="smartbot-fab" onClick={() => setOpen(true)} aria-label="Open SmartBot chat">
-          <span aria-hidden="true" className="smartbot-fab-icon">✦</span>
-          <span className="smartbot-fab-label">SmartBot</span>
-        </button>
-      )}
       {open && (
-        <section className="smartbot-panel" role="dialog" aria-label="SmartBot chat">
+        <ResponsiveDialog className="smartbot-panel" label="SmartBot chat" onClose={() => setOpen(false)}>
           <header className="smartbot-head">
             <div className="smartbot-avatar" aria-hidden="true">✦</div>
             <div>
@@ -137,7 +132,7 @@ export default function SmartBot({ token, onLogout }) {
             />
             <button type="submit" disabled={busy || !input.trim() || available === false} aria-label="Send">➤</button>
           </form>
-        </section>
+        </ResponsiveDialog>
       )}
     </>
   );

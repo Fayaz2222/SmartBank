@@ -1,6 +1,7 @@
+import DrawerClose from "../components/DrawerClose";
+import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
-import "../styles/dashboard.css";
-import { apiFetch, displayName, displayInitial } from "../lib/api";
+import { apiFetch, displayName } from "../lib/api";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -547,7 +548,8 @@ function Beneficiaries({
 
       {/* SIDEBAR */}
 
-      <aside className="sidebar">
+      <aside className="sidebar" id="banking-navigation" aria-label="Banking navigation">
+        <DrawerClose />
 
         <div className="sidebar-brand">
 
@@ -689,56 +691,7 @@ function Beneficiaries({
 
       <main className="main-area">
 
-        <header className="topbar">
-
-          <div className="mobile-brand">
-
-            <div className="sidebar-logo">
-              ₹
-            </div>
-
-            <strong>
-              SmartBank
-            </strong>
-
-          </div>
-
-          <div className="topbar-actions">
-
-            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
-              <span aria-hidden="true">↪</span> Sign out
-            </button>
-
-            <button className="notification-button">
-              ♧
-              <span />
-            </button>
-
-            <div className="topbar-divider" />
-
-            <div className="user-profile">
-
-              <div className="avatar">
-                {displayInitial()}
-              </div>
-
-              <div className="user-info">
-
-                <strong>
-                  {displayName()}
-                </strong>
-
-                <span>
-                  Customer
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </header>
+        <CustomerTopbar token={token} onLogout={onLogout} name={displayName()}/>
 
         <div className="page-content">
 
@@ -847,14 +800,7 @@ function Beneficiaries({
                 }}
               >
 
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                      "repeat(2, minmax(0, 1fr))",
-                    gap: "20px",
-                  }}
-                >
+                <div className="adaptive-form-grid">
 
                   <div>
 
@@ -1140,7 +1086,7 @@ function Beneficiaries({
 
                     return (
                       <div
-                        className="transaction-row"
+                        className="transaction-row detail-row"
                         key={
                           beneficiary.id
                         }

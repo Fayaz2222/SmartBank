@@ -1,5 +1,7 @@
+import DrawerClose from "../components/DrawerClose";
+import ResponsiveDialog from "../components/ResponsiveDialog";
+import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
-import "../styles/dashboard.css";
 import OfficerCases from "./OfficerCases";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -369,6 +371,7 @@ function OfficerDashboard({ token, onLogout }) {
   const navigate = (page) => {
 
     setActivePage(page);
+    window.scrollTo({ top: 0, behavior: "instant" });
     setError("");
 
     if (page === "dashboard") {
@@ -976,7 +979,8 @@ function OfficerDashboard({ token, onLogout }) {
               padding: "12px",
               border: "1px solid #d8dee9",
               borderRadius: "8px",
-              minWidth: "250px",
+              minWidth: 0,
+              maxWidth: "100%",
             }}
           />
 
@@ -1001,7 +1005,7 @@ function OfficerDashboard({ token, onLogout }) {
             {filteredCustomers.map(customer => (
 
               <div
-                className="transaction-row"
+                className="transaction-row detail-row"
                 key={customer.id}
                 style={{
                   display: "grid",
@@ -1171,7 +1175,7 @@ function OfficerDashboard({ token, onLogout }) {
           {accounts.map(account => (
 
             <div
-              className="transaction-row"
+              className="transaction-row detail-row"
               key={account.id}
               style={{
                 display: "grid",
@@ -1384,7 +1388,7 @@ function OfficerDashboard({ token, onLogout }) {
             transactions.map(transaction => (
 
               <div
-                className="transaction-row"
+                className="transaction-row detail-row"
                 key={transaction.id}
                 style={{
                   display: "grid",
@@ -1576,7 +1580,7 @@ function OfficerDashboard({ token, onLogout }) {
             riskAlerts.map(transaction => (
 
               <div
-                className="transaction-row"
+                className="transaction-row detail-row"
                 key={transaction.id}
                 style={{
                   display: "grid",
@@ -1708,7 +1712,7 @@ function OfficerDashboard({ token, onLogout }) {
             pendingKyc.map(customer => (
 
               <div
-                className="transaction-row"
+                className="transaction-row detail-row"
                 key={customer.id}
                 style={{
                   display: "grid",
@@ -1922,7 +1926,8 @@ function OfficerDashboard({ token, onLogout }) {
 
       {/* SIDEBAR */}
 
-      <aside className="sidebar">
+      <aside className="sidebar" id="banking-navigation" aria-label="Banking navigation">
+        <DrawerClose />
 
         <div className="sidebar-brand">
 
@@ -2100,64 +2105,15 @@ function OfficerDashboard({ token, onLogout }) {
       {/* MAIN */}
 
       <main className="main-area">
-        {audit && <section className="information-card" role="dialog" aria-label="Transfer audit log" style={{margin:16}}>
+        {audit && <ResponsiveDialog label="Transfer audit log" onClose={() => setAudit(null)} className="audit-dialog">
           <div className="section-header"><h2>Audit: {audit.reference}</h2><button type="button" className="back-dashboard-button" onClick={() => setAudit(null)}>Close</button></div>
           {audit.entries.length === 0 ? <p>No audit entries for this transfer.</p> : audit.entries.map(entry => <article key={entry.id} style={{padding:"10px 0",borderBottom:"1px solid #8885"}}>
             <strong>{entry.action}</strong><p>{entry.actorName || entry.actorRole}{entry.actorId != null ? ` #${entry.actorId}` : ""} · {entry.occurredAt?.replace("T"," ")} · IP {entry.ip || "not captured"}</p>
             {entry.details && <p>{entry.details}</p>}
           </article>)}
-        </section>}
+        </ResponsiveDialog>}
 
-        <header className="topbar">
-
-          <div className="mobile-brand">
-
-            <div className="sidebar-logo">
-              ₹
-            </div>
-
-            <strong>
-              SmartBank
-            </strong>
-
-          </div>
-
-          <div className="topbar-actions">
-
-            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
-              <span aria-hidden="true">↪</span> Sign out
-            </button>
-
-            <button className="notification-button">
-              ♧
-              <span />
-            </button>
-
-            <div className="topbar-divider" />
-
-            <div className="user-profile">
-
-              <div className="avatar">
-                O
-              </div>
-
-              <div className="user-info">
-
-                <strong>
-                  Bank Officer
-                </strong>
-
-                <span>
-                  BANK OFFICER
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </header>
+        <CustomerTopbar token={token} onLogout={onLogout} name={"Bank Officer"} officer/>
 
         <div className="page-content">
 

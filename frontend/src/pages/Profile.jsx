@@ -1,5 +1,6 @@
+import DrawerClose from "../components/DrawerClose";
+import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
-import "../styles/dashboard.css";
 import { apiFetch } from "../lib/api";
 import ProfileEditor from "../components/ProfileEditor";
 
@@ -87,7 +88,8 @@ function Profile({ token, onLogout, onNavigate }) {
 
       {/* SIDEBAR */}
 
-      <aside className="sidebar">
+      <aside className="sidebar" id="banking-navigation" aria-label="Banking navigation">
+        <DrawerClose />
 
         <div className="sidebar-brand">
 
@@ -224,58 +226,7 @@ function Profile({ token, onLogout, onNavigate }) {
 
         {/* TOP BAR */}
 
-        <header className="topbar">
-
-          <div className="mobile-brand">
-
-            <div className="sidebar-logo">
-              ₹
-            </div>
-
-            <strong>
-              SmartBank
-            </strong>
-
-          </div>
-
-          <div className="topbar-actions">
-
-            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
-              <span aria-hidden="true">↪</span> Sign out
-            </button>
-
-            <button className="notification-button">
-              ♧
-              <span />
-            </button>
-
-            <div className="topbar-divider" />
-
-            <div className="user-profile">
-
-              <div className="avatar">
-                {customer?.fullName
-                  ?.charAt(0)
-                  ?.toUpperCase() || "F"}
-              </div>
-
-              <div className="user-info">
-
-                <strong>
-                  {customer?.fullName || "Fayaz"}
-                </strong>
-
-                <span>
-                  Customer
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </header>
+        <CustomerTopbar token={token} onLogout={onLogout} name={customer?.fullName || "Customer"}/>
 
         {/* PAGE CONTENT */}
 

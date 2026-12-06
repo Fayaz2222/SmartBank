@@ -7,6 +7,8 @@ import NotFound from "./pages/NotFound";
 import CookieBanner from "./components/CookieBanner";
 import MobileChrome from "./components/MobileChrome";
 import SmartBot from "./components/SmartBot";
+import ThemeToggle from "./components/ThemeToggle";
+import { NavigationContext } from "./lib/navigation";
 import "./styles/smartbot.css";
 import { usePath, KNOWN_PATHS } from "./lib/router";
 import { useDocumentMeta } from "./lib/seo";
@@ -27,10 +29,15 @@ const SafetyCenter = lazy(() => import("./pages/SafetyCenter"));
 import "./styles/dashboard.css";
 import "./styles/transactions.css";
 import "./styles/transfer.css";
+import "./styles/beneficiaries.css";
 import "./styles/theme.css";
 import "./styles/ui.css";
 import "./styles/responsive.css";
 import "./styles/layout.css";
+import "./styles/profile-editor.css";
+import "./styles/cases.css";
+import "./styles/safety.css";
+import "./styles/adaptive.css";
 
 function Loading() {
   return (
@@ -53,6 +60,7 @@ function App() {
   );
 
   const [activePage, setActivePage] = useState("dashboard");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Warm data + page chunks as soon as a customer session exists.
   useEffect(() => {
@@ -86,6 +94,7 @@ function App() {
     localStorage.removeItem("smartbank_token");
     localStorage.removeItem("smartbank_role");
 
+    setMenuOpen(false);
     setToken(null);
     setRole(null);
     setActivePage("dashboard");
@@ -93,25 +102,29 @@ function App() {
 
   const handleNavigate = (page) => {
     setActivePage(page);
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   // =========================================
   // LOGIN
   // =========================================
 
+  const signedIn = Boolean(token && path === "/");
   const withChrome = (view) => (
-    <>
-      {view}
-      {token && path === "/" && (
-        <MobileChrome role={role} activePage={activePage} onNavigate={handleNavigate} />
-      )}
-      {token && role !== "BANK_OFFICER" && path === "/" && <SmartBot token={token} onLogout={handleLogout} />}
-      <CookieBanner onNavigate={navigate} signedIn={Boolean(token)} />
-    </>
+    <NavigationContext.Provider value={{ open: menuOpen, setOpen: setMenuOpen }}>
+      <div className={signedIn ? "app-shell signed-in-shell" : "app-shell public-shell"}>
+        {!signedIn && <div className="public-tools"><ThemeToggle/></div>}
+        <CookieBanner onNavigate={navigate} signedIn={signedIn} />
+        {view}
+        {signedIn && <MobileChrome role={role} activePage={activePage} onNavigate={handleNavigate} />}
+        {signedIn && role !== "BANK_OFFICER" && <SmartBot token={token} onLogout={handleLogout} />}
+      </div>
+    </NavigationContext.Provider>
   );
 
   // Public pages (available signed in or out)
-  if (path === "/cancel-hold") return <CancelHold onNavigate={navigate}/>;
+  if (path === "/cancel-hold") return <div className="app-shell public-shell"><div className="public-tools"><ThemeToggle/></div><CancelHold onNavigate={navigate}/></div>;
   if (path === "/privacy") return withChrome(<Privacy onNavigate={navigate} />);
   if (path === "/terms") return withChrome(<Terms onNavigate={navigate} />);
   if (!KNOWN_PATHS.includes(path)) return withChrome(<NotFound onNavigate={navigate} />);

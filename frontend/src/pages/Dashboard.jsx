@@ -1,7 +1,7 @@
+import DrawerClose from "../components/DrawerClose";
 import HeldTransfer from "../components/HeldTransfer";
 import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
-import "../styles/dashboard.css";
 import { apiFetch } from "../lib/api";
 import SpendingOverview from "../components/SpendingOverview";
 
@@ -243,7 +243,8 @@ function Dashboard({ token, onLogout, onNavigate }) {
           SIDEBAR
       ================================================= */}
 
-      <aside className="sidebar">
+      <aside className="sidebar" id="banking-navigation" aria-label="Banking navigation">
+        <DrawerClose />
 
         <div className="sidebar-brand">
 
