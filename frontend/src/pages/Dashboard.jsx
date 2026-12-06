@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import HeldTransfer from "../components/HeldTransfer";
@@ -276,7 +277,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("dashboard")
             }
           >
-            <span>⌂</span>
+            <span><BankIcon name="home"/></span>
             Dashboard
           </button>
 
@@ -286,7 +287,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("transfer")
             }
           >
-            <span>↗</span>
+            <span><BankIcon name="transfer"/></span>
             Transfer Money
           </button>
 
@@ -296,7 +297,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("beneficiaries")
             }
           >
-            <span>♙</span>
+            <span><BankIcon name="users"/></span>
             Beneficiaries
           </button>
 
@@ -306,7 +307,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("transactions")
             }
           >
-            <span>▤</span>
+            <span><BankIcon name="activity"/></span>
             Transactions
           </button>
 
@@ -324,7 +325,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("security")
             }
           >
-            <span>◇</span>
+            <span><BankIcon name="lock"/></span>
             Security
           </button>
 
@@ -334,7 +335,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("safety")
             }
           >
-            <span>🛡</span>
+            <span><BankIcon name="shield"/></span>
             Safety Center
           </button>
 
@@ -344,7 +345,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("profile")
             }
           >
-            <span>◯</span>
+            <span><BankIcon name="profile"/></span>
             My Profile
           </button>
 
@@ -354,9 +355,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
 
           <div className="support-card">
 
-            <div className="support-icon">
-              ?
-            </div>
+            <BankArt kind="assistant" className="support-art"/>
 
             <div>
               <strong>Need help?</strong>
@@ -372,7 +371,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
+            <span><BankIcon name="logout"/></span>
             Logout
           </button>
 
@@ -421,7 +420,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                   </span>
 
                   <h1>
-                    Good to see you, {displayName}
+                    Good to see you, {displayName} 👋
                   </h1>
 
                   <p>
@@ -435,7 +434,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                   className="refresh-button"
                   onClick={loadDashboard}
                 >
-                  Refresh
+                  <BankIcon name="refresh"/> Refresh
                 </button>
 
               <BankArt kind="banking"/>
@@ -455,9 +454,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                       Total Balance
                     </span>
 
-                    <div className="stat-icon">
-                      ₹
-                    </div>
+                    <div className="stat-icon"><BankIcon name="rupee"/></div>
 
                   </div>
 
@@ -481,9 +478,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                       Account Number
                     </span>
 
-                    <div className="stat-icon blue">
-                      #
-                    </div>
+                    <div className="stat-icon blue"><BankIcon name="key"/></div>
 
                   </div>
 
@@ -506,9 +501,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                       Account Status
                     </span>
 
-                    <div className="stat-icon green">
-                      ✓
-                    </div>
+                    <div className="stat-icon green"><BankIcon name="check"/></div>
 
                   </div>
 
@@ -608,9 +601,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
 
                     <div>
 
-                      <h2>
-                        Quick Actions
-                      </h2>
+                      <h2 className="visual-section-title"><BankIcon name="transfer"/> <span>Quick Actions</span></h2>
 
                       <p>
                         Manage your money faster.
@@ -627,7 +618,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                         handleNavigation("transfer")
                       }
                     >
-                      <span>↗</span>
+                      <BankArt kind="transfer" className="quick-action-art"/>
 
                       <strong>
                         Transfer
@@ -646,7 +637,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                         )
                       }
                     >
-                      <span>♙</span>
+                      <BankArt kind="identity" className="quick-action-art"/>
 
                       <strong>
                         Beneficiaries
@@ -665,7 +656,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                         )
                       }
                     >
-                      <span>▤</span>
+                      <BankArt kind="activity" className="quick-action-art"/>
 
                       <strong>
                         Transactions
@@ -688,8 +679,8 @@ function Dashboard({ token, onLogout, onNavigate }) {
               ================================================= */}
 
               <SpendingOverview transactions={transactions} />
-              <section className="information-card"><h2>Held transfers</h2>
-                {transactions.filter(t=>t.direction!=="RECEIVED"&&["PENDING","BLOCKED"].includes(t.status)).length===0&&<p>No held transfers.</p>}
+              <section className="information-card"><h2 className="visual-section-title"><BankIcon name="shield"/> <span>Held transfers</span></h2>
+                {transactions.filter(t=>t.direction!=="RECEIVED"&&["PENDING","BLOCKED"].includes(t.status)).length===0&&<div className="visual-note"><BankArt kind="safety" className="compact-art"/><p>No held transfers.</p></div>}
                 {transactions.filter(t=>t.direction!=="RECEIVED"&&["PENDING","BLOCKED"].includes(t.status)).map(t=><HeldTransfer key={t.transactionReference} reference={t.transactionReference} status={t.status} holdUntil={t.holdUntil} holdMode={t.holdMode} amount={t.amount} payee={t.beneficiaryName} reason={t.riskReason} token={token} onLogout={onLogout} onComplete={loadDashboard}/>)}
               </section>
 
@@ -699,9 +690,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
 
                   <div>
 
-                    <h2>
-                      Recent Transactions
-                    </h2>
+                    <div className="visual-card-heading"><h2 className="visual-section-title"><BankIcon name="activity"/> <span>Recent Transactions</span></h2><BankArt kind="activity" className="card-art"/></div>
 
                     <p>
                       Your latest account activity
@@ -717,7 +706,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                       )
                     }
                   >
-                    View all
+                    View all <BankIcon name="arrowRight"/>
                   </button>
 
                 </div>
@@ -725,10 +714,8 @@ function Dashboard({ token, onLogout, onNavigate }) {
                 {transactions.length === 0 ? (
 
                   <div className="empty-state">
+<BankArt kind="empty" className="empty-art"/>
 
-                    <div>
-                      ▤
-                    </div>
 
                     <h3>
                       No transactions yet
@@ -839,9 +826,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
 
                   <div>
 
-                    <h2>
-                      Account Information
-                    </h2>
+                    <div className="visual-card-heading"><h2 className="visual-section-title"><BankIcon name="wallet"/> <span>Account Information</span></h2><BankArt kind="savings" className="card-art"/></div>
 
                     <p>
                       Your verified customer details
@@ -850,7 +835,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                   </div>
 
                   <span className="verified-badge">
-                    Verified
+                    ✓ Verified
                   </span>
 
                 </div>
@@ -964,7 +949,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                   handleNavigation("dashboard")
                 }
               >
-                Back to Dashboard
+                <BankIcon name="arrowLeft"/> Back to Dashboard
               </button>
 
             </section>

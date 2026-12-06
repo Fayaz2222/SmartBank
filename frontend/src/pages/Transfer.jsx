@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import { apiFetch, displayName } from "../lib/api";
@@ -384,7 +385,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
+            <span><BankIcon name="home"/></span>
             Dashboard
           </button>
 
@@ -394,7 +395,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
+            <span><BankIcon name="transfer"/></span>
             Transfer Money
           </button>
 
@@ -404,7 +405,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
+            <span><BankIcon name="users"/></span>
             Beneficiaries
           </button>
 
@@ -414,7 +415,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
+            <span><BankIcon name="activity"/></span>
             Transactions
           </button>
 
@@ -432,7 +433,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("security")
             }
           >
-            <span>◇</span>
+            <span><BankIcon name="lock"/></span>
             Security
           </button>
 
@@ -442,7 +443,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
+            <span><BankIcon name="shield"/></span>
             Safety Center
           </button>
 
@@ -452,7 +453,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("profile")
             }
           >
-            <span>◯</span>
+            <span><BankIcon name="profile"/></span>
             My Profile
           </button>
 
@@ -462,9 +463,7 @@ function Transfer({ token, onNavigate, onLogout }) {
 
           <div className="support-card">
 
-            <div className="support-icon">
-              ?
-            </div>
+            <BankArt kind="assistant" className="support-art"/>
 
             <div>
               <strong>
@@ -482,7 +481,7 @@ function Transfer({ token, onNavigate, onLogout }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
+            <span><BankIcon name="logout"/></span>
             Logout
           </button>
 
@@ -523,10 +522,10 @@ function Transfer({ token, onNavigate, onLogout }) {
                 onNavigate("dashboard")
               }
             >
-              Back to Dashboard
+              <BankIcon name="arrowLeft"/> Back to Dashboard
             </button>
 
-          <BankArt kind="banking"/>
+          <BankArt kind="transfer"/>
         </div>
 
           {error && (
@@ -563,7 +562,7 @@ function Transfer({ token, onNavigate, onLogout }) {
                 </div>
 
                 <span className="verified-badge">
-                  {success.response?.status === "COMPLETED" ? "Completed" : success.response?.status === "PENDING_VERIFICATION" ? "! Pending Review" : success.response?.status==="FAILED"?"Cancelled":"! Blocked"}
+                  {success.response?.status === "COMPLETED" ? "✓ Completed" : success.response?.status === "PENDING_VERIFICATION" ? "! Pending Review" : success.response?.status==="FAILED"?"Cancelled":"! Blocked"}
                 </span>
 
               </div>
@@ -636,9 +635,7 @@ function Transfer({ token, onNavigate, onLogout }) {
 
                 <div>
 
-                  <h2>
-                    Make a Transfer
-                  </h2>
+                  <div className="visual-card-heading"><h2 className="visual-section-title"><BankIcon name="transfer"/> <span>Make a Transfer</span></h2><BankArt kind="transfer" className="card-art"/></div>
 
                   <p>
                     Enter the transfer details
@@ -851,9 +848,7 @@ function Transfer({ token, onNavigate, onLogout }) {
 
               <div>
 
-                <h2>
-                  Secure Transfer
-                </h2>
+                <div className="visual-card-heading"><h2 className="visual-section-title"><BankIcon name="transfer"/> <span>Secure Transfer</span></h2><BankArt kind="safety" className="card-art"/></div>
 
                 <p>
                   SmartBank automatically
@@ -864,7 +859,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               </div>
 
               <span className="verified-badge">
-                Protected
+                ✓ Protected
               </span>
 
             </div>

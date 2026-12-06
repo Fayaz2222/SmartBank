@@ -1,3 +1,5 @@
+import BankArt from "./BankArt";
+import BankIcon from "./BankIcon";
 import ResponsiveDialog from "./ResponsiveDialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../lib/api";
@@ -83,26 +85,22 @@ export default function SmartBot({ token, onLogout }) {
   return (
     <>
       <button type="button" className="smartbot-fab" aria-label="Open SmartBot chat" title="Ask SmartBot" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 3v3M10 3h4M4 11H2v5h2m16-5h2v5h-2"/>
-          <rect x="4" y="6" width="16" height="14" rx="4"/>
-          <path d="M8.5 12h.01m7-.01h.01M9 16c1.5 1 4.5 1 6 0"/>
-        </svg>
+        <BankArt kind="assistant" className="bot-avatar-art"/>
       </button>
       {open && (
         <ResponsiveDialog className="smartbot-panel" label="SmartBot chat" onClose={() => setOpen(false)}>
           <header className="smartbot-head">
-            <div className="smartbot-avatar" aria-hidden="true">✦</div>
+            <div className="smartbot-avatar" aria-hidden="true"><BankArt kind="assistant" className="bot-avatar-art"/></div>
             <div>
               <strong>SmartBot</strong>
               <span>SmartBank safety assistant</span>
             </div>
-            <button type="button" className="smartbot-close" onClick={() => setOpen(false)} aria-label="Close chat">✕</button>
+            <button type="button" className="smartbot-close" onClick={() => setOpen(false)} aria-label="Close chat"><BankIcon name="close"/></button>
           </header>
 
           <div className="smartbot-body" aria-live="polite">
             {messages.length === 0 && (
-              <div className="smartbot-welcome">
+              <div className="smartbot-welcome"><BankArt kind="assistant" className="welcome-art"/>
                 <p><strong>Hi, I&apos;m SmartBot.</strong> Ask me about using SmartBank safely, spotting scams, or what to do after suspected fraud.</p>
                 <p className="smartbot-note">I can explain an explicitly selected held transfer using stored reason codes only. I cannot see balances. Never share your password, PIN or OTP with anyone, including me.</p>
                 {available !== false && (

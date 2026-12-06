@@ -1,3 +1,4 @@
+import BankArt from "./BankArt";
 import { useMemo } from "react";
 
 const MONTHS = 6;
@@ -104,10 +105,10 @@ function SpendingOverview({ transactions = [] }) {
           </div>
         </>
       ) : (
-        <p className="spending-empty">
+        <div className="visual-note"><BankArt kind="savings" className="compact-art"/><p className="spending-empty">
           No completed transactions yet. Make a deposit or transfer and your
           monthly totals will appear here.
-        </p>
+        </p></div>
       )}
     </section>
   );

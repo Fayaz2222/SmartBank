@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import HeldTransfer from "../components/HeldTransfer";
@@ -292,7 +293,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
+            <span><BankIcon name="home"/></span>
             Dashboard
           </button>
 
@@ -302,7 +303,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
+            <span><BankIcon name="transfer"/></span>
             Transfer Money
           </button>
 
@@ -312,7 +313,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
+            <span><BankIcon name="users"/></span>
             Beneficiaries
           </button>
 
@@ -322,7 +323,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
+            <span><BankIcon name="activity"/></span>
             Transactions
           </button>
 
@@ -340,7 +341,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("security")
             }
           >
-            <span>◇</span>
+            <span><BankIcon name="lock"/></span>
             Security
           </button>
 
@@ -350,7 +351,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
+            <span><BankIcon name="shield"/></span>
             Safety Center
           </button>
 
@@ -360,7 +361,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("profile")
             }
           >
-            <span>◯</span>
+            <span><BankIcon name="profile"/></span>
             My Profile
           </button>
 
@@ -370,9 +371,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
           <div className="support-card">
 
-            <div className="support-icon">
-              ?
-            </div>
+            <BankArt kind="assistant" className="support-art"/>
 
             <div>
               <strong>Need help?</strong>
@@ -387,7 +386,7 @@ function Transactions({ token, onNavigate, onLogout }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
+            <span><BankIcon name="logout"/></span>
             Logout
           </button>
 
@@ -439,19 +438,17 @@ function Transactions({ token, onNavigate, onLogout }) {
               className="refresh-button"
               onClick={loadData}
             >
-              Refresh
+              <BankIcon name="refresh"/> Refresh
             </button>
 
-          <BankArt kind="banking"/>
+          <BankArt kind="activity"/>
         </div>
 
           {/* ACCOUNT SUMMARY */}
 
           <section className="transaction-account-card">
 
-            <div className="transaction-account-icon">
-              ₹
-            </div>
+            <div className="transaction-account-icon"><BankIcon name="rupee"/></div>
 
             <div className="transaction-account-info">
 
@@ -494,9 +491,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
             <article className="transaction-stat-card">
 
-              <div className="transaction-stat-icon total">
-                ▤
-              </div>
+              <div className="transaction-stat-icon total"><BankIcon name="activity"/></div>
 
               <div>
                 <span>
@@ -512,9 +507,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
             <article className="transaction-stat-card">
 
-              <div className="transaction-stat-icon completed">
-                ✓
-              </div>
+              <div className="transaction-stat-icon completed"><BankIcon name="check"/></div>
 
               <div>
                 <span>
@@ -530,9 +523,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
             <article className="transaction-stat-card">
 
-              <div className="transaction-stat-icon pending">
-                ◷
-              </div>
+              <div className="transaction-stat-icon pending"><BankIcon name="clock"/></div>
 
               <div>
                 <span>
@@ -548,9 +539,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
             <article className="transaction-stat-card">
 
-              <div className="transaction-stat-icon failed">
-                !
-              </div>
+              <div className="transaction-stat-icon failed"><BankIcon name="alert"/></div>
 
               <div>
                 <span>
@@ -574,9 +563,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
               <div>
 
-                <h2>
-                  All Transactions
-                </h2>
+                <h2 className="visual-section-title"><BankIcon name="activity"/> <span>All Transactions</span></h2>
 
                 <p>
                   Complete history of your
@@ -598,7 +585,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
               <div className="transaction-search">
 
-                <span>⌕</span>
+                <span><BankIcon name="search"/></span>
 
                 <input
                   type="text"
@@ -688,19 +675,17 @@ function Transactions({ token, onNavigate, onLogout }) {
                 <input type="number" inputMode="decimal" min="0" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} />
               </label>
               <button type="button" className="csv-button" onClick={exportCsv} disabled={filteredTransactions.length === 0}>
-                Export CSV
+                ⬇ Export CSV
               </button>
-              <button type="button" className="csv-button" disabled={!filteredTransactions.length} onClick={() => downloadStatementPdf(filteredTransactions)}>Export PDF</button>
+              <button type="button" className="csv-button" disabled={!filteredTransactions.length} onClick={() => downloadStatementPdf(filteredTransactions)}>⬇ Export PDF</button>
             </div>
 
             {/* EMPTY */}
 
             {filteredTransactions.length === 0 && (
               <div className="empty-state">
+<BankArt kind="empty" className="empty-art"/>
 
-                <div>
-                  ▤
-                </div>
 
                 <h3>
                   No transactions found

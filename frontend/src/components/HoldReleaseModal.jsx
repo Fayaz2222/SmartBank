@@ -1,3 +1,4 @@
+import BankIcon from "./BankIcon";
 import ResponsiveDialog from "./ResponsiveDialog";
 import { useEffect, useState } from "react";
 import { requestRelease, releaseHold } from "../services/holdService";
@@ -26,6 +27,6 @@ export default function HoldReleaseModal({reference,token,onComplete,onClose,onL
     {method==="OTP" && <><p>Enter the six-digit code sent to your registered email. Never share your code.</p><input aria-label="Verification code" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6}/><button className="back-dashboard-button" disabled={busy||seconds>0} onClick={()=>act(false)}>{seconds? "Resend in "+seconds+"s":"Resend code"}</button></>}
     {method && <button className="back-dashboard-button" disabled={busy||(method==="OTP"&&otp.length!==6)} onClick={()=>act(true)}>Confirm release</button>}
     {error && <p role="alert" className="dashboard-error">{error}</p>}
-    <button className="back-dashboard-button" disabled={busy} onClick={onClose}>Close</button>
+    <button className="back-dashboard-button" disabled={busy} onClick={onClose}><BankIcon name="close"/> Close</button>
   </div></ResponsiveDialog>;
 }

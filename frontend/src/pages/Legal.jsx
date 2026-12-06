@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import { useDocumentMeta } from "../lib/seo";
 import SiteFooter from "../components/SiteFooter";
@@ -15,7 +16,7 @@ function LegalShell({ title, description, onNavigate, children }) {
         <a href="/" className="legal-brand" onClick={home} aria-label="SmartBank home">
           <span className="legal-logo" aria-hidden="true">₹</span> SmartBank
         </a>
-        <a href="/" className="legal-back" onClick={home}>Back to SmartBank</a>
+        <a href="/" className="legal-back" onClick={home}><BankIcon name="arrowLeft"/> Back to SmartBank</a>
       </header>
       <main className="legal-content" id="main">
         <div className="legal-intro illustrated-heading"><div><span className="eyebrow">SMARTBANK INFORMATION</span><h1>{title}</h1><p>Last updated: {UPDATED}</p></div><BankArt kind="safety"/></div>
@@ -75,7 +76,7 @@ export function Privacy({ onNavigate }) {
       </ul>
       <p>We may disclose information if required by law.</p>
 
-      <h2>5. Security</h2>
+      <h2 className="visual-section-title"><BankIcon name="shield"/> <span>5. Security</span></h2>
       <p>
         Passwords are hashed, connections use HTTPS, and sensitive actions are authorised on the
         server. KYC image bytes are encrypted in private database storage and file views are audited. No system is perfectly secure, so please use a strong, unique password and sign out on
@@ -125,7 +126,7 @@ export function Terms({ onNavigate }) {
         licensed financial institution, unless we clearly state otherwise.
       </p>
 
-      <h2>2. Your account</h2>
+      <h2 className="visual-section-title"><BankIcon name="wallet"/> <span>2. Your account</span></h2>
       <ul>
         <li>You must provide accurate information and a valid Gmail address you control.</li>
         <li>You are responsible for keeping your password confidential and for activity on your account.</li>
@@ -139,7 +140,7 @@ export function Terms({ onNavigate }) {
         <li>No automated sign-ups or use of bots.</li>
       </ul>
 
-      <h2>4. Transfers and risk checks</h2>
+      <h2 className="visual-section-title"><BankIcon name="shield"/> <span>4. Transfers and risk checks</span></h2>
       <p>
         Transfers may be held for review, blocked or rejected by a bank officer if our risk checks flag
         them. Pending or blocked transfers do not deduct your balance until approved.

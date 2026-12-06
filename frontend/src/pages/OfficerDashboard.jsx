@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import ResponsiveDialog from "../components/ResponsiveDialog";
@@ -649,7 +650,7 @@ function OfficerDashboard({ token, onLogout }) {
 
         </div>
 
-      <BankArt kind="banking"/>
+      <BankArt kind="savings"/>
         </div>
 
       {dashboard && (
@@ -659,7 +660,7 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card balance-card">
             <div className="stat-top">
               <span>Customers</span>
-              <div className="stat-icon">♙</div>
+              <div className="stat-icon"><BankIcon name="users"/></div>
             </div>
 
             <strong>
@@ -674,7 +675,7 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>Accounts</span>
-              <div className="stat-icon">▣</div>
+              <div className="stat-icon"><BankIcon name="card"/></div>
             </div>
 
             <strong>
@@ -689,7 +690,7 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>Transactions</span>
-              <div className="stat-icon">₹</div>
+              <div className="stat-icon"><BankIcon name="rupee"/></div>
             </div>
 
             <strong>
@@ -704,7 +705,7 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>Risk Alerts</span>
-              <div className="stat-icon">!</div>
+              <div className="stat-icon"><BankIcon name="alert"/></div>
             </div>
 
             <strong>
@@ -719,7 +720,7 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>Pending</span>
-              <div className="stat-icon">◷</div>
+              <div className="stat-icon"><BankIcon name="clock"/></div>
             </div>
 
             <strong>
@@ -734,7 +735,7 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>KYC</span>
-              <div className="stat-icon">✓</div>
+              <div className="stat-icon"><BankIcon name="check"/></div>
             </div>
 
             <strong>
@@ -872,7 +873,7 @@ function OfficerDashboard({ token, onLogout }) {
           className="back-dashboard-button"
           onClick={loadCustomers}
         >
-          Refresh
+          <BankIcon name="refresh"/> Refresh
         </button>
 
       <BankArt kind="identity"/>
@@ -883,9 +884,7 @@ function OfficerDashboard({ token, onLogout }) {
         <div className="section-header">
 
           <div>
-            <h2>
-              Customer Directory
-            </h2>
+            <h2 className="visual-section-title"><BankIcon name="users"/> <span>Customer Directory</span></h2>
 
             <p>
               {filteredCustomers.length} customers
@@ -912,6 +911,9 @@ function OfficerDashboard({ token, onLogout }) {
         {filteredCustomers.length === 0 ? (
 
           <div className="empty-state">
+
+            <BankArt kind="empty" className="empty-art"/>
+
             <h3>
               No customers found
             </h3>
@@ -941,9 +943,7 @@ function OfficerDashboard({ token, onLogout }) {
 
                 <div className="transaction-main">
 
-                  <div className="transaction-icon">
-                    ♙
-                  </div>
+                  <div className="transaction-icon"><BankIcon name="users"/></div>
 
                   <div>
                     <strong>
@@ -1086,10 +1086,10 @@ function OfficerDashboard({ token, onLogout }) {
           className="back-dashboard-button"
           onClick={loadAccounts}
         >
-          Refresh
+          <BankIcon name="refresh"/> Refresh
         </button>
 
-      <BankArt kind="banking"/>
+      <BankArt kind="savings"/>
         </div>
 
       <section className="transactions-card">
@@ -1293,7 +1293,7 @@ function OfficerDashboard({ token, onLogout }) {
 
         </select>
 
-      <BankArt kind="banking"/>
+      <BankArt kind="activity"/>
         </div>
 
       <section className="transactions-card">
@@ -1303,6 +1303,9 @@ function OfficerDashboard({ token, onLogout }) {
           {transactions.length === 0 ? (
 
             <div className="empty-state">
+
+              <BankArt kind="empty" className="empty-art"/>
+
               <h3>
                 No transactions
               </h3>
@@ -1479,7 +1482,7 @@ function OfficerDashboard({ token, onLogout }) {
           className="back-dashboard-button"
           onClick={loadRiskAlerts}
         >
-          Refresh
+          <BankIcon name="refresh"/> Refresh
         </button>
 
       <BankArt kind="safety"/>
@@ -1492,6 +1495,9 @@ function OfficerDashboard({ token, onLogout }) {
           {riskAlerts.length === 0 ? (
 
             <div className="empty-state">
+
+              <BankArt kind="empty" className="empty-art"/>
+
               <h3>
                 No high-risk transactions
               </h3>
@@ -1519,9 +1525,7 @@ function OfficerDashboard({ token, onLogout }) {
 
                 <div className="transaction-main">
 
-                  <div className="transaction-icon">
-                    !
-                  </div>
+                  <div className="transaction-icon"><BankIcon name="alert"/></div>
 
                   <div>
 
@@ -1628,7 +1632,7 @@ function OfficerDashboard({ token, onLogout }) {
           </div>
 
           <span className="verified-badge">
-            SECURE
+            ✓ SECURE
           </span>
 
         </div>
@@ -1734,7 +1738,7 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("dashboard")
             }
           >
-            <span>⌂</span>
+            <span><BankIcon name="home"/></span>
             Dashboard
           </button>
 
@@ -1748,7 +1752,7 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("customers")
             }
           >
-            <span>♙</span>
+            <span><BankIcon name="users"/></span>
             Customers
           </button>
 
@@ -1762,7 +1766,7 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("accounts")
             }
           >
-            <span>▣</span>
+            <span><BankIcon name="card"/></span>
             Accounts
           </button>
 
@@ -1776,7 +1780,7 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("transactions")
             }
           >
-            <span>▤</span>
+            <span><BankIcon name="activity"/></span>
             Transactions
           </button>
 
@@ -1804,7 +1808,7 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("cases")
             }
           >
-            <span>⚑</span>
+            <span><BankIcon name="flag"/></span>
             Fraud Cases
           </button>
 
@@ -1818,7 +1822,7 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("kyc")
             }
           >
-            <span>✓</span>
+            <span><BankIcon name="check"/></span>
             KYC Verification
           </button>
 
@@ -1840,7 +1844,7 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("settings")
             }
           >
-            <span>⚙</span>
+            <span><BankIcon name="settings"/></span>
             Settings
           </button>
 
@@ -1850,9 +1854,7 @@ function OfficerDashboard({ token, onLogout }) {
 
           <div className="support-card">
 
-            <div className="support-icon">
-              ?
-            </div>
+            <BankArt kind="assistant" className="support-art"/>
 
             <div>
               <strong>
@@ -1870,7 +1872,7 @@ function OfficerDashboard({ token, onLogout }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
+            <span><BankIcon name="logout"/></span>
             Logout
           </button>
 

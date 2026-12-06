@@ -1,11 +1,12 @@
+import BankIcon from "./BankIcon";
 import { useEffect, useContext, useRef } from "react";
 import { NavigationContext } from "../lib/navigation";
 
 const ITEMS = [
-  ["dashboard", "⌂", "Home"],
-  ["transfer", "↗", "Transfer"],
-  ["beneficiaries", "♙", "Payees"],
-  ["transactions", "▤", "Activity"],
+  ["dashboard", "home", "Home"],
+  ["transfer", "transfer", "Transfer"],
+  ["beneficiaries", "users", "Payees"],
+  ["transactions", "activity", "Activity"],
 ];
 
 // Phone/tablet navigation: a menu button that opens the sidebar as a drawer,
@@ -67,12 +68,12 @@ export default function MobileChrome({ role, activePage, onNavigate }) {
               aria-current={activePage === page ? "page" : undefined}
               onClick={() => onNavigate(page)}
             >
-              <span className="ico" aria-hidden="true">{icon}</span>
+              <span className="ico" aria-hidden="true"><BankIcon name={icon}/></span>
               {label}
             </button>
           ))}
           <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}>
-            <span className="ico" aria-hidden="true">☰</span>
+            <span className="ico" aria-hidden="true"><BankIcon name="menu"/></span>
             More
           </button>
         </nav>

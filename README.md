@@ -206,6 +206,6 @@ The scheduler runs every minute; a transaction row lock serializes releases, can
 
 ### Responsive visual assets
 
-SmartBank uses three original generated illustrations (banking, identity and safety) in the sign-in screen and customer/officer page headers. The local WebP assets in `frontend/public/art/` have 360px and 720px responsive variants, reserved intrinsic aspect ratios, and decorative alternative text. No external image service or tracking request is used. The banking forms and controls remain separate from the artwork.
+SmartBank uses eight original generated illustrations (banking, identity, safety, transfers, savings, activity, empty states and SmartBot) throughout the sign-in, customer and officer screens, dashboard quick actions, section cards, sidebar support, KYC, and notification/empty states. Resolution-independent SVG icons provide consistent cues for navigation, forms and action buttons. The local WebP assets in `frontend/public/art/` have 360px and 720px responsive variants, reserved intrinsic aspect ratios, and decorative alternative text. No external image service or tracking request is used. The banking forms and controls remain separate from the artwork.
 
 Run the visual viewport smoke check with the Vite development server running, using Python Playwright and Chromium: `python frontend/tests/illustration_smoke.py`.

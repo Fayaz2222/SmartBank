@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import CustomerTopbar from "../components/CustomerTopbar";
@@ -409,7 +410,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
+            <span><BankIcon name="home"/></span>
             Dashboard
           </button>
 
@@ -419,7 +420,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
+            <span><BankIcon name="transfer"/></span>
             Transfer Money
           </button>
 
@@ -429,7 +430,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
+            <span><BankIcon name="users"/></span>
             Beneficiaries
           </button>
 
@@ -439,7 +440,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
+            <span><BankIcon name="activity"/></span>
             Transactions
           </button>
 
@@ -457,7 +458,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("security")
             }
           >
-            <span>◇</span>
+            <span><BankIcon name="lock"/></span>
             Security
           </button>
 
@@ -467,7 +468,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
+            <span><BankIcon name="shield"/></span>
             Safety Center
           </button>
 
@@ -477,7 +478,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("profile")
             }
           >
-            <span>◯</span>
+            <span><BankIcon name="profile"/></span>
             My Profile
           </button>
 
@@ -487,9 +488,7 @@ function Security({ token, onLogout, onNavigate }) {
 
           <div className="support-card">
 
-            <div className="support-icon">
-              ?
-            </div>
+            <BankArt kind="assistant" className="support-art"/>
 
             <div>
 
@@ -509,7 +508,7 @@ function Security({ token, onLogout, onNavigate }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
+            <span><BankIcon name="logout"/></span>
             Logout
           </button>
 
@@ -558,7 +557,7 @@ function Security({ token, onLogout, onNavigate }) {
                 onNavigate("dashboard")
               }
             >
-              Back to Dashboard
+              <BankIcon name="arrowLeft"/> Back to Dashboard
             </button>
 
           <BankArt kind="safety"/>
@@ -597,7 +596,7 @@ function Security({ token, onLogout, onNavigate }) {
                 fontWeight: "600",
               }}
             >
-              {success}
+              ✓ {success}
             </div>
           )}
 
@@ -611,9 +610,7 @@ function Security({ token, onLogout, onNavigate }) {
 
               <div>
 
-                <h2>
-                  Change Password
-                </h2>
+                <h2 className="visual-section-title"><BankIcon name="shield"/> <span>Change Password</span></h2>
 
                 <p>
                   Update your SmartBank
@@ -623,7 +620,7 @@ function Security({ token, onLogout, onNavigate }) {
               </div>
 
               <span className="verified-badge">
-                Secure
+                ✓ Secure
               </span>
 
             </div>
@@ -779,7 +776,7 @@ function Security({ token, onLogout, onNavigate }) {
               >
                 {changingPassword
                   ? "Changing Password..."
-                  : "Change Password"}
+                  : "🔐 Change Password"}
               </button>
 
             </form>
@@ -801,9 +798,7 @@ function Security({ token, onLogout, onNavigate }) {
 
               <div>
 
-                <h2>
-                  Trusted Devices
-                </h2>
+                <h2 className="visual-section-title"><BankIcon name="device"/> <span>Trusted Devices</span></h2>
 
                 <p>
                   Manage devices that can access
@@ -816,7 +811,7 @@ function Security({ token, onLogout, onNavigate }) {
                 className="view-all-button"
                 onClick={loadDevices}
               >
-                Refresh
+                <BankIcon name="refresh"/> Refresh
               </button>
 
             </div>
@@ -829,10 +824,8 @@ function Security({ token, onLogout, onNavigate }) {
                   padding: "50px 20px",
                 }}
               >
+<BankArt kind="empty" className="empty-art"/>
 
-                <div>
-                  📱
-                </div>
 
                 <h3>
                   No devices found
@@ -874,9 +867,7 @@ function Security({ token, onLogout, onNavigate }) {
 
                         <div
                           className="transaction-icon"
-                        >
-                          📱
-                        </div>
+                        ><BankIcon name="device"/></div>
 
                         <div>
 
@@ -995,9 +986,7 @@ function Security({ token, onLogout, onNavigate }) {
 
               <div>
 
-                <h2>
-                  Security Overview
-                </h2>
+                <h2 className="visual-section-title"><BankIcon name="shield"/> <span>Security Overview</span></h2>
 
                 <p>
                   Current security status of
@@ -1007,7 +996,7 @@ function Security({ token, onLogout, onNavigate }) {
               </div>
 
               <span className="verified-badge">
-                Protected
+                ✓ Protected
               </span>
 
             </div>

@@ -1,3 +1,4 @@
+import BankIcon from "./BankIcon";
 import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "smartbank_theme";
@@ -37,7 +38,7 @@ function ThemeToggle() {
       aria-pressed={isDark}
       title={isDark ? "Light mode" : "Dark mode"}
     >
-      <span aria-hidden="true">{isDark ? "☀" : "☾"}</span>
+      <span aria-hidden="true"><BankIcon name={isDark ? "sun" : "moon"}/></span>
     </button>
   );
 }

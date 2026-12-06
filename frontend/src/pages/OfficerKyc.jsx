@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import { useEffect, useState, useCallback } from "react";
 const API=import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -24,7 +25,7 @@ function Review({item,token,onDone,onClose}){
     catch(e){setError(e.message);}finally{setBusy(false);}
   }
   return <section className="kyc-card kyc-review">
-    <div className="section-header"><h2>Review {item.fullName}</h2><button disabled={busy} className="back-dashboard-button" onClick={onClose}>Back to queue</button></div>
+    <div className="section-header"><h2>Review {item.fullName}</h2><button disabled={busy} className="back-dashboard-button" onClick={onClose}><BankIcon name="arrowLeft"/> Back to queue</button></div>
     <p>Submission #{item.id} · Customer #{item.customerId} · {item.documentType?.replaceAll("_"," ")}</p>
     <div className="kyc-grid">{[["Full name",item.fullName],["Date of birth",item.dateOfBirth],["Phone",item.phone],["Address",[item.addressLine,item.city,item.state,item.pincode].join(", ")]].map(([label,value])=><div key={label}><small>{label}</small><p><strong>{value}</strong></p></div>)}</div>
     {error&&<p className="dashboard-error" role="alert">{error}</p>}
@@ -42,9 +43,9 @@ export default function OfficerKyc({token}){
     try{const r=await api(token,"/api/admin/kyc/queue");setItems(await r.json());}catch(e){setError(e.message);}
   },[token]);
   useEffect(()=>{let active=true;api(token,"/api/admin/kyc/queue").then(r=>r.json()).then(data=>{if(active)setItems(data);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[token]);
-  return <><div className="page-heading illustrated-heading"><div><span className="eyebrow">COMPLIANCE</span><h1>KYC Verification</h1><p>Review submitted identity documents and selfies.</p></div><button className="back-dashboard-button" onClick={()=>{setSelected(null);load();}}>Refresh queue</button><BankArt kind="identity"/>
+  return <><div className="page-heading illustrated-heading"><div><span className="eyebrow">COMPLIANCE</span><h1>KYC Verification</h1><p>Review submitted identity documents and selfies.</p></div><button className="back-dashboard-button" onClick={()=>{setSelected(null);load();}}><BankIcon name="refresh"/> Refresh queue</button><BankArt kind="identity"/>
         </div>
     {error&&<p className="dashboard-error" role="alert">{error}</p>}
-    {selected?<Review key={selected.id} item={selected} token={token} onClose={()=>setSelected(null)} onDone={()=>{setSelected(null);load();}}/>:<section className="transactions-card"><h2>Awaiting review</h2>{!items?<p>Loading submissions…</p>:items.length===0?<p>No pending KYC submissions.</p>:items.map(item=><article className="kyc-queue-row" key={item.id}><div><strong>{item.fullName}</strong><p>Customer #{item.customerId} · {item.documentType?.replaceAll("_"," ")}</p><small>{new Date(item.submittedAt).toLocaleString()}</small></div><button className="primary-action-button" onClick={()=>setSelected(item)}>Review documents</button></article>)}</section>}
+    {selected?<Review key={selected.id} item={selected} token={token} onClose={()=>setSelected(null)} onDone={()=>{setSelected(null);load();}}/>:<section className="transactions-card"><h2>Awaiting review</h2>{!items?<p>Loading submissions…</p>:items.length===0?<div className="visual-note"><BankArt kind="empty" className="compact-art"/><p>No pending KYC submissions.</p></div>:items.map(item=><article className="kyc-queue-row" key={item.id}><div><strong>{item.fullName}</strong><p>Customer #{item.customerId} · {item.documentType?.replaceAll("_"," ")}</p><small>{new Date(item.submittedAt).toLocaleString()}</small></div><button className="primary-action-button" onClick={()=>setSelected(item)}>Review documents</button></article>)}</section>}
   </>;
 }

@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import CustomerTopbar from "../components/CustomerTopbar";
@@ -582,7 +583,7 @@ function Beneficiaries({
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
+            <span><BankIcon name="home"/></span>
             Dashboard
           </button>
 
@@ -592,7 +593,7 @@ function Beneficiaries({
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
+            <span><BankIcon name="transfer"/></span>
             Transfer Money
           </button>
 
@@ -602,7 +603,7 @@ function Beneficiaries({
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
+            <span><BankIcon name="users"/></span>
             Beneficiaries
           </button>
 
@@ -612,7 +613,7 @@ function Beneficiaries({
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
+            <span><BankIcon name="activity"/></span>
             Transactions
           </button>
 
@@ -630,7 +631,7 @@ function Beneficiaries({
               onNavigate("security")
             }
           >
-            <span>◇</span>
+            <span><BankIcon name="lock"/></span>
             Security
           </button>
 
@@ -640,7 +641,7 @@ function Beneficiaries({
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
+            <span><BankIcon name="shield"/></span>
             Safety Center
           </button>
 
@@ -650,7 +651,7 @@ function Beneficiaries({
               onNavigate("profile")
             }
           >
-            <span>◯</span>
+            <span><BankIcon name="profile"/></span>
             My Profile
           </button>
 
@@ -660,9 +661,7 @@ function Beneficiaries({
 
           <div className="support-card">
 
-            <div className="support-icon">
-              ?
-            </div>
+            <BankArt kind="assistant" className="support-art"/>
 
             <div>
               <strong>
@@ -680,7 +679,7 @@ function Beneficiaries({
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
+            <span><BankIcon name="logout"/></span>
             Logout
           </button>
 
@@ -721,7 +720,7 @@ function Beneficiaries({
                 onNavigate("dashboard")
               }
             >
-              Back to Dashboard
+              <BankIcon name="arrowLeft"/> Back to Dashboard
             </button>
 
           <BankArt kind="identity"/>
@@ -754,7 +753,7 @@ function Beneficiaries({
                 fontWeight: "600",
               }}
             >
-              {success}
+              ✓ {success}
             </div>
           )}
 
@@ -766,9 +765,7 @@ function Beneficiaries({
 
               <div>
 
-                <h2>
-                  Add Beneficiary
-                </h2>
+                <h2 className="visual-section-title"><BankIcon name="users"/> <span>Add Beneficiary</span></h2>
 
                 <p>
                   Register a new beneficiary
@@ -786,7 +783,7 @@ function Beneficiaries({
                     setSuccess("");
                   }}
                 >
-                  Add Beneficiary
+                  <BankIcon name="plus"/> Add Beneficiary
                 </button>
               )}
 
@@ -976,7 +973,7 @@ function Beneficiaries({
                   >
                     {saving
                       ? "Adding..."
-                      : "Add Beneficiary"}
+                      : "✓ Add Beneficiary"}
                   </button>
 
                   <button
@@ -984,9 +981,7 @@ function Beneficiaries({
                     className="back-dashboard-button"
                     onClick={handleCancel}
                     disabled={saving}
-                  >
-                    Cancel
-                  </button>
+                  ><BankIcon name="close"/> Cancel</button>
 
                 </div>
 
@@ -1008,9 +1003,7 @@ function Beneficiaries({
 
               <div>
 
-                <h2>
-                  Your Beneficiaries
-                </h2>
+                <div className="visual-card-heading"><h2 className="visual-section-title"><BankIcon name="users"/> <span>Your Beneficiaries</span></h2><BankArt kind="identity" className="card-art"/></div>
 
                 <p>
                   {beneficiaries.length}{" "}
@@ -1028,7 +1021,7 @@ function Beneficiaries({
                   loadBeneficiaries
                 }
               >
-                Refresh
+                <BankIcon name="refresh"/> Refresh
               </button>
 
             </div>
@@ -1041,10 +1034,8 @@ function Beneficiaries({
                   padding: "50px 20px",
                 }}
               >
+<BankArt kind="empty" className="empty-art"/>
 
-                <div>
-                  ♙
-                </div>
 
                 <h3>
                   No beneficiaries
@@ -1066,7 +1057,7 @@ function Beneficiaries({
                     setSuccess("");
                   }}
                 >
-                  Add Beneficiary
+                  <BankIcon name="plus"/> Add Beneficiary
                 </button>
 
               </div>
@@ -1108,9 +1099,7 @@ function Beneficiaries({
 
                           <div
                             className="transaction-icon"
-                          >
-                            ♙
-                          </div>
+                          ><BankIcon name="users"/></div>
 
                           <div>
 
@@ -1251,9 +1240,7 @@ function Beneficiaries({
 
               <div>
 
-                <h2>
-                  Transfer Security
-                </h2>
+                <h2 className="visual-section-title"><BankIcon name="shield"/> <span>Transfer Security</span></h2>
 
                 <p>
                   Keep your beneficiary
@@ -1263,7 +1250,7 @@ function Beneficiaries({
               </div>
 
               <span className="verified-badge">
-                Secure
+                ✓ Secure
               </span>
 
             </div>

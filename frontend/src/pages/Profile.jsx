@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import CustomerTopbar from "../components/CustomerTopbar";
@@ -117,7 +118,7 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
+            <span><BankIcon name="home"/></span>
             Dashboard
           </button>
 
@@ -127,7 +128,7 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
+            <span><BankIcon name="transfer"/></span>
             Transfer Money
           </button>
 
@@ -137,7 +138,7 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
+            <span><BankIcon name="users"/></span>
             Beneficiaries
           </button>
 
@@ -147,7 +148,7 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
+            <span><BankIcon name="activity"/></span>
             Transactions
           </button>
 
@@ -165,7 +166,7 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("security")
             }
           >
-            <span>◇</span>
+            <span><BankIcon name="lock"/></span>
             Security
           </button>
 
@@ -175,7 +176,7 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
+            <span><BankIcon name="shield"/></span>
             Safety Center
           </button>
 
@@ -185,7 +186,7 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("profile")
             }
           >
-            <span>◯</span>
+            <span><BankIcon name="profile"/></span>
             My Profile
           </button>
 
@@ -195,9 +196,7 @@ function Profile({ token, onLogout, onNavigate }) {
 
           <div className="support-card">
 
-            <div className="support-icon">
-              ?
-            </div>
+            <BankArt kind="assistant" className="support-art"/>
 
             <div>
               <strong>Need help?</strong>
@@ -213,7 +212,7 @@ function Profile({ token, onLogout, onNavigate }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
+            <span><BankIcon name="logout"/></span>
             Logout
           </button>
 
@@ -268,7 +267,7 @@ function Profile({ token, onLogout, onNavigate }) {
               className="refresh-button"
               onClick={loadProfile}
             >
-              Refresh
+              <BankIcon name="refresh"/> Refresh
             </button>
 
           <BankArt kind="identity"/>
@@ -317,7 +316,7 @@ function Profile({ token, onLogout, onNavigate }) {
               </div>
 
               <span className="verified-badge">
-                {customer?.status || "ACTIVE"}
+                ✓ {customer?.status || "ACTIVE"}
               </span>
 
             </div>
@@ -337,9 +336,7 @@ function Profile({ token, onLogout, onNavigate }) {
 
               <div>
 
-                <h2>
-                  Personal Information
-                </h2>
+                <div className="visual-card-heading"><h2 className="visual-section-title"><BankIcon name="users"/> <span>Personal Information</span></h2><BankArt kind="identity" className="card-art"/></div>
 
                 <p>
                   Your registered customer details
@@ -400,9 +397,7 @@ function Profile({ token, onLogout, onNavigate }) {
 
               <div>
 
-                <h2>
-                  Account & Verification
-                </h2>
+                <h2 className="visual-section-title"><BankIcon name="shield"/> <span>Account & Verification</span></h2>
 
                 <p>
                   Your SmartBank account status
@@ -411,7 +406,7 @@ function Profile({ token, onLogout, onNavigate }) {
               </div>
 
               <span className="verified-badge">
-                Verified
+                ✓ Verified
               </span>
 
             </div>
@@ -529,7 +524,7 @@ function Profile({ token, onLogout, onNavigate }) {
                 onNavigate("dashboard")
               }
             >
-              Back to Dashboard
+              <BankIcon name="arrowLeft"/> Back to Dashboard
             </button>
 
           </div>

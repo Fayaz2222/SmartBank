@@ -1,3 +1,4 @@
+import BankIcon from "../components/BankIcon";
 import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import CustomerTopbar from "../components/CustomerTopbar";
@@ -96,7 +97,7 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
           {navBtn("profile", "◯", "My Profile")}
         </nav>
         <div className="sidebar-bottom">
-          <button className="logout-button" onClick={onLogout}><span>↪</span>Logout</button>
+          <button className="logout-button" onClick={onLogout}><span><BankIcon name="logout"/></span>Logout</button>
         </div>
       </aside>
 
@@ -110,13 +111,13 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
               <h1>Report fraud &amp; get safety help</h1>
               <p>Tell us about suspicious activity or ask for general safety guidance.</p>
             </div>
-            <button className="back-dashboard-button" onClick={() => onNavigate("dashboard")}>Back to Dashboard</button>
+            <button className="back-dashboard-button" onClick={() => onNavigate("dashboard")}><BankIcon name="arrowLeft"/> Back to Dashboard</button>
           <BankArt kind="safety"/>
         </div>
 
           <div className="safety-grid">
         <section className="safety-card">
-              <h2>Report suspected fraud</h2>
+              <h2 className="visual-section-title"><BankIcon name="shield"/> <span>Report suspected fraud</span></h2>
               <form onSubmit={submit} noValidate>
                 <label htmlFor="sf-cat">What happened?</label>
                 <select id="sf-cat" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -136,8 +137,8 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
 
             <div className="safety-col">
             <section className="safety-card">
-              <h2>Your reports</h2>
-              {reports.length === 0 ? <p className="safety-hint">No reports yet.</p> : (
+              <h2 className="visual-section-title"><BankIcon name="activity"/> <span>Your reports</span></h2>
+              {reports.length === 0 ? <div className="visual-note"><BankArt kind="empty" className="compact-art"/><p className="safety-hint">No reports yet.</p></div> : (
                 <ul className="safety-list">
               {reports.map((r) => {
                 const isOpen = openReport === r.id;
@@ -169,7 +170,7 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
             </section>
 
             <section className="safety-card">
-              <h2>Ask SmartBot</h2>
+              <div className="visual-card-heading"><h2 className="visual-section-title"><BankIcon name="bot"/> <span>Ask SmartBot</span></h2><BankArt kind="assistant" className="card-art"/></div>
               <p className="safety-hint">Get quick, general safety guidance. SmartBot can&apos;t see your account.</p>
               <button type="button" className="safety-primary" onClick={() => window.dispatchEvent(new Event("smartbot:open"))}>
                 Chat with SmartBot

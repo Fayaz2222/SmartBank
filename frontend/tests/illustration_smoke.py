@@ -4,16 +4,17 @@ from playwright.sync_api import sync_playwright
 
 VIEWPORTS = [(320,568), (390,844), (768,1024), (932,430), (1024,768), (1440,900), (2560,1440)]
 VISUALS = """async () => {
- const imgs = [...document.querySelectorAll('.bank-art img')];
+ const imgs = [...document.querySelectorAll('.bank-art img')].filter(i => i.checkVisibility());
  if (!imgs.length) throw Error('Missing artwork');
  await Promise.all(imgs.map(i => i.decode()));
  for (const i of imgs) {
-   const rect = i.getBoundingClientRect();
+   const rect = i.closest("picture").getBoundingClientRect();
    if (!i.naturalWidth || rect.width <= 0 || rect.height <= 0 || rect.left < -1 || rect.right > innerWidth+1)
      throw Error('Artwork missing or outside viewport: '+i.src);
-   const header=i.closest('.illustrated-heading');
+   const header=i.closest('.illustrated-heading, .visual-card-heading');
    if(header) {
-     const a=header.querySelector(':scope > div').getBoundingClientRect();
+     const copy=header.querySelector(':scope > div, :scope > h2');
+     const a=copy.getBoundingClientRect();
      if(Math.min(a.right,rect.right)-Math.max(a.left,rect.left)>1 && Math.min(a.bottom,rect.bottom)-Math.max(a.top,rect.top)>1)
        throw Error('Artwork overlaps copy');
    }
