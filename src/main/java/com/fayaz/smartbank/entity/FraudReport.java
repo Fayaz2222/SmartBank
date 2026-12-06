@@ -33,14 +33,28 @@ public class FraudReport {
     @Column(nullable = false, length = 20)
     private String status;
 
+    @Column(name = "officer_notes", length = 2000)
+    private String officerNotes;
+
+    @Column(name = "reviewed_by", length = 100)
+    private String reviewedBy;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        updatedAt = createdAt;
         if (status == null) {
             status = "OPEN";
         }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 }

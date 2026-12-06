@@ -12,6 +12,21 @@ public class RiskAssessmentService {
             boolean highAmount,
             boolean frequentTransactions,
             boolean accountActive) {
+        return calculateRisk(newDevice, newBeneficiary, highAmount, frequentTransactions, accountActive, false, false);
+    }
+
+    /**
+     * Extended scoring. unusualAmount: far above this customer's normal transfer size.
+     * lateNightLargeTransfer: a sizeable transfer between 00:00 and 05:00 India time.
+     */
+    public RiskResult calculateRisk(
+            boolean newDevice,
+            boolean newBeneficiary,
+            boolean highAmount,
+            boolean frequentTransactions,
+            boolean accountActive,
+            boolean unusualAmount,
+            boolean lateNightLargeTransfer) {
 
         int score = 0;
         StringBuilder reasons = new StringBuilder();
@@ -48,6 +63,18 @@ public class RiskAssessmentService {
         if (frequentTransactions) {
             score += 20;
             reasons.append("Multiple recent transactions; ");
+        }
+
+        // Unusual for this customer
+        if (unusualAmount) {
+            score += 15;
+            reasons.append("Amount far above your usual transfers; ");
+        }
+
+        // Late-night large transfer
+        if (lateNightLargeTransfer) {
+            score += 10;
+            reasons.append("Large transfer late at night; ");
         }
 
         RiskLevel riskLevel;

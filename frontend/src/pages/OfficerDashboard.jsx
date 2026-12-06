@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
+import OfficerCases from "./OfficerCases";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -2008,6 +2009,20 @@ function OfficerDashboard({ token, onLogout }) {
 
           <button
             className={`nav-link ${
+              activePage === "cases"
+                ? "active"
+                : ""
+            }`}
+            onClick={() =>
+              navigate("cases")
+            }
+          >
+            <span>⚑</span>
+            Fraud Cases
+          </button>
+
+          <button
+            className={`nav-link ${
               activePage === "kyc"
                 ? "active"
                 : ""
@@ -2164,6 +2179,9 @@ function OfficerDashboard({ token, onLogout }) {
 
           {activePage === "kyc" &&
             <KycPage />}
+
+          {activePage === "cases" &&
+            <OfficerCases token={token} onLogout={onLogout} />}
 
           {activePage === "settings" &&
             <SettingsPage />}

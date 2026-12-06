@@ -58,4 +58,9 @@ public interface TransactionRepository
     long countByRiskScoreGreaterThanEqual(
             Integer riskScore
     );
+
+    @Query("select avg(t.amount) from Transaction t where t.sourceAccount.id = :accountId and t.status = com.fayaz.smartbank.entity.TransactionStatus.COMPLETED")
+    Double averageCompletedAmount(@Param("accountId") Long accountId);
+
+    long countBySourceAccountIdAndStatus(Long accountId, TransactionStatus status);
 }

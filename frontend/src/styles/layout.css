@@ -62,3 +62,22 @@ form:has(> .transfer-form-group) { display: flex; flex-direction: column; gap: 1
 .site-footer > span { flex-basis: 100%; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 2px; line-height: 1; }
 .login-form-panel .input-group label, .login-form-panel label { display: block; margin-bottom: 8px; }
+
+/* Transaction extra filters + CSV */
+.transaction-filters-extra { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 12px; }
+.transaction-filters-extra label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; flex: 1 1 130px; min-width: 0; }
+.transaction-filters-extra input { min-height: 44px; padding: 0 12px; border: 1px solid var(--ui-border, #c7d3d8); border-radius: 10px; font: inherit; width: 100%; box-sizing: border-box; background: var(--ui-surface, #fff); color: inherit; }
+.csv-button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #0b5f58; background: #fff; color: #0b5f58; font: inherit; font-weight: 700; cursor: pointer; }
+.csv-button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 800px) { .csv-button { flex: 1 1 100%; } }
+
+/* Dark mode: page CSS sets dark text colours with higher specificity than the global tokens */
+:root[data-theme="dark"] .main-area :is(h1, h2, h3, h4, strong, .transaction-amount):not([class*="status"]):not([class*="active"]):not([class*="badge"]):not([class*="pill"]) {
+  color: var(--ui-text);
+}
+:root[data-theme="dark"] .main-area small { color: var(--ui-muted); }
+:root[data-theme="dark"] .transaction-count { background: #0f3d38; color: #d7f5f0; }
+:root[data-theme="dark"] .main-area small, :root[data-theme="dark"] .main-area .safety-hint { color: #b6c7cc !important; }
+.transaction-filters.transaction-filters-extra { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: end; padding: 0; margin: 12px 0 0; border: 0; }
+.transaction-filters-extra label { flex: none; width: auto; margin: 0; padding: 0; }
+@media (max-width: 800px) { .transaction-filters.transaction-filters-extra { grid-template-columns: 1fr 1fr; } .csv-button { grid-column: 1 / -1; } }

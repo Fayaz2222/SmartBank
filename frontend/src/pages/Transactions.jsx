@@ -15,6 +15,10 @@ function Transactions({ token, onNavigate, onLogout }) {
 
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("ALL");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [minAmount, setMinAmount] = useState("");
+  const [maxAmount, setMaxAmount] = useState("");
   const [filterType, setFilterType] = useState("ALL");
 
   // ================= LOAD ACCOUNT =================
@@ -176,13 +180,41 @@ function Transactions({ token, onNavigate, onLogout }) {
         filterType === "ALL" ||
         type === filterType;
 
+      const when = transaction.createdAt ? new Date(transaction.createdAt) : null;
+      const amount = Number(transaction.amount);
+      const matchesFrom = !fromDate || (when && when >= new Date(`${fromDate}T00:00:00`));
+      const matchesTo = !toDate || (when && when <= new Date(`${toDate}T23:59:59`));
+      const matchesMin = minAmount === "" || amount >= Number(minAmount);
+      const matchesMax = maxAmount === "" || amount <= Number(maxAmount);
+
       return (
         matchesSearch &&
         matchesStatus &&
-        matchesType
+        matchesType &&
+        matchesFrom && matchesTo && matchesMin && matchesMax
       );
     }
   );
+
+  const exportCsv = () => {
+    const esc = (v) => {
+      let t = String(v ?? "");
+      if (/^[=+\-@]/.test(t)) t = `'${t}`; // block spreadsheet formula injection
+      return `"${t.replace(/"/g, '""')}"`;
+    };
+    const rows = [["Reference", "Type", "Amount", "Status", "Date", "Description"]].concat(
+      filteredTransactions.map((t) => [t.transactionReference, t.transactionType, t.amount, t.status, t.createdAt, t.description])
+    );
+    const blob = new Blob(["\uFEFF" + rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `smartbank-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
 
   // ================= STATISTICS =================
 
@@ -682,6 +714,24 @@ function Transactions({ token, onNavigate, onLogout }) {
                 </option>
               </select>
 
+            </div>
+
+            <div className="transaction-filters transaction-filters-extra">
+              <label>From
+                <input type="date" value={fromDate} max={toDate || undefined} onChange={(e) => setFromDate(e.target.value)} />
+              </label>
+              <label>To
+                <input type="date" value={toDate} min={fromDate || undefined} onChange={(e) => setToDate(e.target.value)} />
+              </label>
+              <label>Min ₹
+                <input type="number" inputMode="decimal" min="0" value={minAmount} onChange={(e) => setMinAmount(e.target.value)} />
+              </label>
+              <label>Max ₹
+                <input type="number" inputMode="decimal" min="0" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} />
+              </label>
+              <button type="button" className="csv-button" onClick={exportCsv} disabled={filteredTransactions.length === 0}>
+                ⬇ Export CSV
+              </button>
             </div>
 
             {/* EMPTY */}

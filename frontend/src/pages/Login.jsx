@@ -5,17 +5,18 @@ import "../styles/login.css";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
 function Login({ onLogin, onNavigate = () => {} }) {
-  const [mode, setMode] = useState("login");
+  const initialResetToken = new URLSearchParams(window.location.search).get("resetToken") || "";
+  const [mode, setMode] = useState(initialResetToken ? "reset" : "login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [resetToken, setResetToken] = useState("");
+  const [resetToken, setResetToken] = useState(initialResetToken);
   const [verificationOtp, setVerificationOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialResetToken ? "A secure password reset link was opened. Choose a new password." : "");
   // Bot protection: hidden honeypot field + minimum time on page before a form can be submitted.
   const [website, setWebsite] = useState("");
   const openedAt = useRef(0);
@@ -25,13 +26,8 @@ function Login({ onLogin, onNavigate = () => {} }) {
   const resetMessages = () => { setError(""); setMessage(""); };
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.search).get("resetToken");
-    if (token) {
-      setResetToken(token);
-      setMode("reset");
-      setMessage("A secure password reset link was opened. Choose a new password.");
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
+    if (initialResetToken) window.history.replaceState({}, document.title, window.location.pathname);
+     
   }, []);
 
   const requestReset = async () => {

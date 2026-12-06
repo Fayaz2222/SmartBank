@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: ci-password
+          MYSQL_DATABASE: smartbank_db
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      SMARTBANK_DB_URL: jdbc:mysql://127.0.0.1:3306/smartbank_db?serverTimezone=Asia/Kolkata&allowPublicKeyRetrieval=true&useSSL=false
+      SMARTBANK_DB_USERNAME: root
+      SMARTBANK_DB_PASSWORD: ci-password
+      SMARTBANK_JWT_SECRET: ci-only-secret-ci-only-secret-ci-only-secret-0123456789
+      SMARTBANK_OFFICER_PASSWORD: CiOfficer#2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: ./mvnw -B -ntp verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

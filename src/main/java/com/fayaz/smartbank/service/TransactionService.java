@@ -80,8 +80,19 @@ public class TransactionService {
         boolean frequent = transactionRepository.countBySourceAccountIdAndCreatedAtAfter(
                 source.getId(), LocalDateTime.now().minusMinutes(10)) >= 5;
 
+        // Personal baseline: needs at least 3 completed transfers, then flags >= 5x the average (and >= Rs 5,000)
+        boolean unusualAmount = false;
+        if (transactionRepository.countBySourceAccountIdAndStatus(source.getId(), TransactionStatus.COMPLETED) >= 3) {
+            Double avg = transactionRepository.averageCompletedAmount(source.getId());
+            unusualAmount = avg != null
+                    && request.amount().compareTo(new BigDecimal("5000.00")) >= 0
+                    && request.amount().doubleValue() >= avg * 5;
+        }
+        int hourIst = java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Kolkata")).getHour();
+        boolean lateNightLarge = hourIst < 5 && request.amount().compareTo(new BigDecimal("10000.00")) >= 0;
+
         RiskAssessmentService.RiskResult risk = riskAssessmentService.calculateRisk(
-                newDevice, newBeneficiary, highAmount, frequent, true);
+                newDevice, newBeneficiary, highAmount, frequent, true, unusualAmount, lateNightLarge);
 
         TransactionStatus status = switch (risk.riskLevel()) {
             case HIGH -> TransactionStatus.BLOCKED;

@@ -4,26 +4,40 @@ import com.fayaz.smartbank.entity.FraudReport;
 import com.fayaz.smartbank.entity.Role;
 import com.fayaz.smartbank.entity.User;
 import com.fayaz.smartbank.repository.FraudReportRepository;
+import com.fayaz.smartbank.repository.UserRepository;
+import com.fayaz.smartbank.service.AssistantService;
+import com.fayaz.smartbank.service.MailService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
-/** Customers report suspected fraud; bank officers review all reports. */
+/** Customers report suspected fraud; bank officers review and manage the cases. */
 @RestController
 @RequestMapping("/api/fraud-reports")
 @RequiredArgsConstructor
 public class FraudReportController {
 
-    private static final Set<String> CATEGORIES = Set.of(
+    private static final Logger log = LoggerFactory.getLogger(FraudReportController.class);
+
+    static final Set<String> CATEGORIES = Set.of(
             "UNAUTHORIZED_TRANSACTION", "PHISHING", "SCAM", "ACCOUNT_TAKEOVER", "LOST_DEVICE", "OTHER");
+    static final Set<String> STATUSES = Set.of("OPEN", "INVESTIGATING", "RESOLVED", "REJECTED");
 
     private final FraudReportRepository repository;
+    private final UserRepository userRepository;
+    private final MailService mailService;
+    private final AssistantService assistantService;
 
     @PostMapping
     public ResponseEntity<FraudReport> create(@RequestBody Map<String, String> body, Authentication authentication) {
@@ -47,6 +61,7 @@ public class FraudReportController {
                 .description(description)
                 .status("OPEN")
                 .build());
+        notifyAsync(user, saved);
         return ResponseEntity.ok(saved);
     }
 
@@ -56,11 +71,93 @@ public class FraudReportController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<List<FraudReport>> all(Authentication authentication) {
-        if (currentUser(authentication).getRole() != Role.BANK_OFFICER) {
+    public ResponseEntity<List<Map<String, Object>>> all(Authentication authentication) {
+        requireOfficer(authentication);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (FraudReport r : repository.findAllByOrderByCreatedAtDesc()) {
+            out.add(toOfficerView(r));
+        }
+        return ResponseEntity.ok(out);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Map<String, Object>> update(@PathVariable Long id, @RequestBody Map<String, String> body,
+                                                      Authentication authentication) {
+        User officer = requireOfficer(authentication);
+        FraudReport report = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
+        String status = body.get("status");
+        if (status != null) {
+            status = status.trim().toUpperCase();
+            if (!STATUSES.contains(status)) {
+                throw new IllegalArgumentException("Unknown status.");
+            }
+            report.setStatus(status);
+        }
+        String notes = body.get("notes");
+        if (notes != null) {
+            notes = notes.trim();
+            if (notes.length() > 2000) {
+                throw new IllegalArgumentException("Notes are too long (max 2000 characters).");
+            }
+            report.setOfficerNotes(notes.isEmpty() ? null : notes);
+        }
+        report.setReviewedBy(officer.getUsername());
+        return ResponseEntity.ok(toOfficerView(repository.save(report)));
+    }
+
+    /** AI-written summary for an officer to review. It is a suggestion only and changes nothing. */
+    @PostMapping("/{id}/summary")
+    public ResponseEntity<Map<String, Object>> summary(@PathVariable Long id, Authentication authentication) {
+        requireOfficer(authentication);
+        FraudReport r = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
+        String text = assistantService.summarizeCase(r.getCategory(), r.getTransactionReference(), r.getDescription());
+        return ResponseEntity.ok(Map.of("summary", text));
+    }
+
+    private Map<String, Object> toOfficerView(FraudReport r) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", r.getId());
+        m.put("category", r.getCategory());
+        m.put("transactionReference", r.getTransactionReference());
+        m.put("description", r.getDescription());
+        m.put("status", r.getStatus());
+        m.put("officerNotes", r.getOfficerNotes());
+        m.put("reviewedBy", r.getReviewedBy());
+        m.put("createdAt", r.getCreatedAt());
+        m.put("updatedAt", r.getUpdatedAt());
+        m.put("reporter", userRepository.findById(r.getReporterUserId()).map(User::getUsername).orElse("unknown"));
+        return m;
+    }
+
+    private void notifyAsync(User reporter, FraudReport report) {
+        CompletableFuture.runAsync(() -> {
+            try {
+                if (reporter.getEmail() != null && !reporter.getEmail().isBlank()) {
+                    mailService.send(reporter.getEmail(), "SmartBank: we received your fraud report #" + report.getId(),
+                            "Hello " + reporter.getUsername() + ",\n\nWe received your fraud report (#" + report.getId()
+                                    + ", " + report.getCategory() + "). Our team will review it.\n\n"
+                                    + "If money is at risk right now, contact your bank immediately. "
+                                    + "SmartBank will never ask for your password, PIN or OTP.\n\n- SmartBank");
+                }
+                for (User officer : userRepository.findByRole(Role.BANK_OFFICER)) {
+                    if (officer.getEmail() != null && !officer.getEmail().isBlank()) {
+                        mailService.send(officer.getEmail(), "New fraud report #" + report.getId() + " (" + report.getCategory() + ")",
+                                "A customer (" + reporter.getUsername() + ") submitted a fraud report. "
+                                        + "Open the Fraud Cases page in SmartBank to review it.");
+                    }
+                }
+            } catch (Exception e) {
+                log.warn("Fraud report notification failed: {}", e.getMessage());
+            }
+        });
+    }
+
+    private User requireOfficer(Authentication authentication) {
+        User user = currentUser(authentication);
+        if (user.getRole() != Role.BANK_OFFICER) {
             throw new AccessDeniedException("Officers only");
         }
-        return ResponseEntity.ok(repository.findAllByOrderByCreatedAtDesc());
+        return user;
     }
 
     private User currentUser(Authentication authentication) {
