@@ -46,6 +46,13 @@ class KycFlowTest {
         // The server trusts the actual format, not the filename or claimed MIME type.
         return new MockMultipartFile(name,"untrusted-name.png","image/png",out.toByteArray());
     }
+    private MockMultipartFile pdf() throws Exception {
+        try (var document = new org.apache.pdfbox.pdmodel.PDDocument(); var output = new ByteArrayOutputStream()) {
+            document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            document.save(output);
+            return new MockMultipartFile("idDocument","synthetic.pdf","application/pdf",output.toByteArray());
+        }
+    }
     private User register(String suffix) {
         String email=suffix+"@gmail.com";
         auth.register("kyc_"+suffix,email,"DemoPass123",null,null,null);
@@ -58,7 +65,7 @@ class KycFlowTest {
     }
     private String authHeader(User user) {return "Bearer "+jwt.generateToken(user.getUsername(),user.getRole().name());}
     private org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder submission(String phone) throws Exception {
-        return multipart("/api/kyc/submit").file(image("idDocument")).file(image("selfie"))
+        return multipart("/api/kyc/submit").file(pdf()).file(image("selfie"))
             .param("fullName","Synthetic Test Customer").param("phone",phone).param("dateOfBirth","1995-01-01")
             .param("addressLine","Synthetic address").param("city","Chennai").param("state","Tamil Nadu").param("pincode","600001")
             .param("documentType","PASSPORT").param("consent","true");
@@ -132,6 +139,19 @@ class KycFlowTest {
         mvc.perform(submission(randomPhone()).header("Authorization",authHeader(user))).andExpect(status().isCreated());
         assertNotEquals(id,kyc.status(user).submissionId());
         assertThrows(IllegalStateException.class,()->kyc.approve(c.getId(),officer,new KycService.Review(id,true,true,true,null),"127.0.0.1"));
+    }
+    @Test void pdfContentAndSizeValidation() throws Exception {
+        var validator = new KycPdfValidator();
+        assertThrows(IllegalArgumentException.class, () -> validator.sanitize(image("idDocument")));
+        assertThrows(IllegalArgumentException.class, () -> validator.sanitize(new MockMultipartFile("idDocument","fake.pdf","application/pdf","%PDF-malformed".getBytes())));
+        assertThrows(IllegalArgumentException.class, () -> validator.sanitize(new MockMultipartFile("idDocument","large.pdf","application/pdf",new byte[KycPdfValidator.MAX_BYTES])));
+        byte[] flattened = validator.sanitize(pdf());
+        assertEquals((byte)0xff,flattened[0]);assertEquals((byte)0xd8,flattened[1]);
+        try (var document = new org.apache.pdfbox.pdmodel.PDDocument(); var output = new ByteArrayOutputStream()) {
+            for(int i=0;i<3;i++) document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+            document.save(output);
+            assertThrows(IllegalArgumentException.class, () -> validator.sanitize(new MockMultipartFile("idDocument","too-many.pdf","application/pdf",output.toByteArray())));
+        }
     }
     @Test void contentValidationAndEncryption() throws Exception {
         KycImageValidator v=new KycImageValidator();

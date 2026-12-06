@@ -27,7 +27,7 @@ function Review({item,token,onDone,onClose}){
     <p>Submission #{item.id} · Customer #{item.customerId} · {item.documentType?.replaceAll("_"," ")}</p>
     <div className="kyc-grid">{[["Full name",item.fullName],["Date of birth",item.dateOfBirth],["Phone",item.phone],["Address",[item.addressLine,item.city,item.state,item.pincode].join(", ")]].map(([label,value])=><div key={label}><small>{label}</small><p><strong>{value}</strong></p></div>)}</div>
     {error&&<p className="dashboard-error" role="alert">{error}</p>}
-    <div className="kyc-grid">{["Identity document","Selfie"].map((label,i)=><div key={label}><h3>{label}</h3>{urls?<img className="kyc-image" src={urls[i]} alt={label}/>:<p>Loading private image…</p>}</div>)}</div>
+    <div className="kyc-grid">{["Identity document","Selfie"].map((label,i)=><div key={label}><h3>{label}</h3>{urls?<><img className="kyc-image" src={urls[i]} alt={label}/><a href={urls[i]} target="_blank" rel="noopener noreferrer">View full-size {label.toLowerCase()}</a></>:<p>Loading private image…</p>}</div>)}</div>
     <h3>Manual review checklist</h3>
     {Object.entries({identityMatches:"Name and date of birth match the identity document",documentValid:"Document is legible and appears valid",selfieMatches:"Selfie appears to match the ID portrait"}).map(([key,label])=><label key={key} className="kyc-check"><input type="checkbox" disabled={!urls||busy} checked={checks[key]} onChange={e=>setChecks(v=>({...v,[key]:e.target.checked}))}/>{label}</label>)}
     <label>Rejection reason<textarea maxLength={500} value={reason} onChange={e=>setReason(e.target.value)} placeholder="Required when rejecting. Explain what the customer should correct."/></label>

@@ -18,6 +18,7 @@ public class KycService {
     private final KycSubmissionRepository submissions;
     private final KycDocumentRepository documents;
     private final KycImageValidator images;
+    private final KycPdfValidator pdfs;
     private final AuditEventService audit;
     private final KycDocumentCipher cipher;
     @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entityManager;
@@ -44,7 +45,7 @@ public class KycService {
         address=required(address,200,"Address");city=required(city,60,"City");state=required(state,60,"State");
         pincode=ProfileValidator.pincode(pincode);if(pincode==null)throw new IllegalArgumentException("PIN code is required.");
         if(!ID_TYPES.contains(documentType))throw new IllegalArgumentException("Choose a supported ID type.");
-        byte[] idBytes=images.sanitize(id), selfieBytes=images.sanitize(selfie);
+        byte[] idBytes=pdfs.sanitize(id), selfieBytes=images.sanitize(selfie);
         Customer c=locked(initial.getId());
         entityManager.refresh(c,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         if(c.getStatus()==CustomerStatus.BLOCKED||c.getStatus()==CustomerStatus.CLOSED)throw new AccessDeniedException("Customer is not active.");

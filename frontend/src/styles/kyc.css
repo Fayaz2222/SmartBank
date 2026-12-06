@@ -21,3 +21,7 @@
 .kyc-queue-row {padding:16px 0;border-bottom:1px solid var(--ui-border);}
 .kyc-queue-row p {margin:4px 0;}
 @media(max-width:480px){.kyc-actions button{flex:1 1 100%;}.kyc-steps{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.kyc-camera {display:grid;gap:12px;min-width:0;}
+.kyc-camera video {aspect-ratio:4/3;object-fit:contain;transform:scaleX(-1);}
+.kyc-camera video[hidden] {display:none;}
+.kyc-file-summary {padding:12px;background:var(--ui-surface-2);border:1px solid var(--ui-border);border-radius:10px;overflow-wrap:anywhere;}

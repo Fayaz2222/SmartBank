@@ -76,6 +76,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Decode ID PDFs and flatten to safe officer-review images. -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.8</version>
+        </dependency>
+
         <!-- JWT API -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
