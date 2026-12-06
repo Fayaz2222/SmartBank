@@ -20,7 +20,7 @@ class TransactionSecurityTest {
   org.springframework.test.util.ReflectionTestUtils.setField(service,"entityManager",mock(jakarta.persistence.EntityManager.class));
   org.springframework.test.util.ReflectionTestUtils.setField(service,"dailyLimit",new BigDecimal("100000"));
   user=User.builder().id(1L).role(Role.CUSTOMER).status(UserStatus.ACTIVE).email("test@example.com").build();
-  var customer=Customer.builder().id(1L).user(user).status(CustomerStatus.ACTIVE).build();
+  var customer=Customer.builder().id(1L).user(user).status(CustomerStatus.ACTIVE).kycStatus(KycStatus.VERIFIED).build();
   var account=Account.builder().id(1L).customer(customer).status(AccountStatus.ACTIVE).balance(new BigDecimal("100000")).build();
   tx=Transaction.builder().id(1L).transactionReference("REF").sourceAccount(account).createdAt(LocalDateTime.now(clock)).holdUntil(LocalDateTime.now(clock).plusHours(24)).holdMode(HoldMode.MANUAL_RELEASE).riskScore(70).status(TransactionStatus.BLOCKED).amount(new BigDecimal("2000")).beneficiary(Beneficiary.builder().status(BeneficiaryStatus.ACTIVE).accountNumber("OTHER").build()).build();
   otp=TransferOtp.builder().transactionId(1L).codeHash("hash").createdAt(LocalDateTime.now(clock).minusMinutes(2)).expiresAt(LocalDateTime.now(clock).plusMinutes(3)).build();

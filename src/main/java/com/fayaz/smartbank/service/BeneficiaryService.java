@@ -26,12 +26,15 @@ public class BeneficiaryService {
         this.customerRepository = customerRepository;
     }
 
+    private Customer verified(Long id) { return CustomerService.requireVerified(customerRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Customer not found"))); }
+
     // =========================================================
     // GET ALL BENEFICIARIES
     // =========================================================
 
     public List<Beneficiary> getCustomerBeneficiaries(Long customerId) {
 
+        verified(customerId);
         return beneficiaryRepository.findByCustomerId(customerId);
     }
 
@@ -41,6 +44,7 @@ public class BeneficiaryService {
 
     public List<Beneficiary> getActiveBeneficiaries(Long customerId) {
 
+        verified(customerId);
         return beneficiaryRepository.findByCustomerIdAndStatus(
                 customerId,
                 BeneficiaryStatus.ACTIVE
@@ -67,6 +71,7 @@ public class BeneficiaryService {
             Long customerId,
             String accountNumber) {
 
+        verified(customerId);
         return beneficiaryRepository
                 .findByCustomerIdAndAccountNumber(
                         customerId,
@@ -89,13 +94,7 @@ public class BeneficiaryService {
         // Find customer
         // ---------------------------------------------
 
-        Customer customer = customerRepository
-                .findById(customerId)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Customer not found"
-                        )
-                );
+        Customer customer = verified(customerId);
 
         // ---------------------------------------------
         // Check duplicate account number
@@ -166,6 +165,7 @@ public class BeneficiaryService {
     }
 
     private Beneficiary getOwnedBeneficiary(Long beneficiaryId, Long customerId) {
+        verified(customerId);
         Beneficiary beneficiary = getBeneficiary(beneficiaryId);
         if (beneficiary.getCustomer() == null || !beneficiary.getCustomer().getId().equals(customerId)) {
             throw new org.springframework.security.access.AccessDeniedException("You are not authorized to manage this beneficiary");

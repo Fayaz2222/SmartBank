@@ -69,7 +69,7 @@ public class AccountController {
     }
     private Long currentCustomerId(Authentication a) {
         if (a == null || !(a.getPrincipal() instanceof User user)) throw new org.springframework.security.access.AccessDeniedException("Authentication required");
-        return customerService.getCustomerByUserId(user.getId()).getId();
+        return CustomerService.requireVerified(customerService.getCustomerByUserId(user.getId())).getId();
     }
     private void assertOwner(Long requested, Long actual) {
         if (!requested.equals(actual)) throw new org.springframework.security.access.AccessDeniedException("You are not authorized to access this customer data");

@@ -33,7 +33,7 @@ public class CustomerProfileController {
 
     @PutMapping
     public ResponseEntity<Map<String, Object>> update(@RequestBody Map<String, String> body, Authentication authentication) {
-        Customer c = current(authentication);
+        Customer c = CustomerService.requireVerified(current(authentication));
 
         String phone = ProfileValidator.phone(body.get("phone"), "Phone number");
         if (!phone.equals(c.getPhone()) && customerRepository.existsByPhone(phone)) {

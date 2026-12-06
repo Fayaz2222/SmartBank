@@ -71,7 +71,7 @@ public class OfficerController {
                         ),
 
                         customerRepository.countByKycStatus(
-                                KycStatus.PENDING
+                                KycStatus.SUBMITTED
                         ),
 
                         accountRepository.count(),
@@ -245,42 +245,6 @@ public class OfficerController {
     // =========================================================
     // KYC VERIFY
     // =========================================================
-
-    @PutMapping("/customers/{customerId}/kyc/verify")
-    public ResponseEntity<CustomerSummary>
-    verifyKyc(
-            @PathVariable Long customerId
-    ) {
-
-        return ResponseEntity.ok(
-                customerSummary(
-                        customerService.updateKyc(
-                                customerId,
-                                KycStatus.VERIFIED
-                        )
-                )
-        );
-    }
-
-    // =========================================================
-    // KYC REJECT
-    // =========================================================
-
-    @PutMapping("/customers/{customerId}/kyc/reject")
-    public ResponseEntity<CustomerSummary>
-    rejectKyc(
-            @PathVariable Long customerId
-    ) {
-
-        return ResponseEntity.ok(
-                customerSummary(
-                        customerService.updateKyc(
-                                customerId,
-                                KycStatus.REJECTED
-                        )
-                )
-        );
-    }
 
     // =========================================================
     // BLOCK CUSTOMER

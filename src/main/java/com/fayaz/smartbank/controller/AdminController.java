@@ -142,7 +142,7 @@ public class AdminController {
         data.put(
                 "pendingKyc",
                 customerService
-                        .countByKycStatus(KycStatus.PENDING)
+                        .countByKycStatus(KycStatus.SUBMITTED)
         );
 
         return ResponseEntity.ok(data);
@@ -458,54 +458,6 @@ public class AdminController {
     // =========================================================
     // KYC
     // =========================================================
-
-    @GetMapping("/kyc/pending")
-    public ResponseEntity<List<Map<String, Object>>>
-    getPendingKyc() {
-
-        List<Map<String, Object>> result =
-                customerService
-                        .getAllCustomers()
-                        .stream()
-                        .filter(customer ->
-                                customer.getKycStatus()
-                                        == KycStatus.PENDING
-                        )
-                        .map(this::customerResponse)
-                        .toList();
-
-        return ResponseEntity.ok(result);
-    }
-
-    @PutMapping("/kyc/{customerId}/verify")
-    public ResponseEntity<Map<String, Object>>
-    verifyKyc(
-            @PathVariable Long customerId
-    ) {
-
-        return ResponseEntity.ok(
-                customerResponse(
-                        customerService.verifyKyc(
-                                customerId
-                        )
-                )
-        );
-    }
-
-    @PutMapping("/kyc/{customerId}/reject")
-    public ResponseEntity<Map<String, Object>>
-    rejectKyc(
-            @PathVariable Long customerId
-    ) {
-
-        return ResponseEntity.ok(
-                customerResponse(
-                        customerService.rejectKyc(
-                                customerId
-                        )
-                )
-        );
-    }
 
     // =========================================================
     // CUSTOMER RESPONSE

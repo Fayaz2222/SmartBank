@@ -2,6 +2,7 @@ import DrawerClose from "../components/DrawerClose";
 import ResponsiveDialog from "../components/ResponsiveDialog";
 import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
+import OfficerKyc from "./OfficerKyc";
 import OfficerCases from "./OfficerCases";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -16,7 +17,6 @@ function OfficerDashboard({ token, onLogout }) {
   const [transactions, setTransactions] = useState([]);
   const [riskAlerts, setRiskAlerts] = useState([]);
   const [audit, setAudit] = useState(null);
-  const [pendingKyc, setPendingKyc] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -334,36 +334,6 @@ function OfficerDashboard({ token, onLogout }) {
   // KYC
   // =========================================================
 
-  const loadKyc = async () => {
-
-    try {
-
-      setLoading(true);
-      setError("");
-
-      const data =
-        await apiRequest(
-          "/api/admin/kyc/pending"
-        );
-
-      setPendingKyc(
-        Array.isArray(data) ? data : []
-      );
-
-    } catch (err) {
-
-      if (
-        err.message !== "SESSION_EXPIRED"
-      ) {
-        setError(err.message);
-      }
-
-    } finally {
-
-      setLoading(false);
-    }
-  };
-
   // =========================================================
   // NAVIGATION
   // =========================================================
@@ -397,7 +367,7 @@ function OfficerDashboard({ token, onLogout }) {
     }
 
     if (page === "kyc") {
-      loadKyc();
+      setLoading(false);
     }
   };
 
@@ -548,56 +518,6 @@ function OfficerDashboard({ token, onLogout }) {
   // =========================================================
   // KYC ACTION
   // =========================================================
-
-  const kycAction = async (
-    customerId,
-    action
-  ) => {
-
-    try {
-
-      setActionLoading(
-        `kyc-${customerId}`
-      );
-
-      const updated =
-        await apiRequest(
-          `/api/admin/kyc/${customerId}/${action}`,
-          {
-            method: "PUT",
-          }
-        );
-
-      setPendingKyc(previous =>
-        previous.filter(
-          customer =>
-            customer.id !== customerId
-        )
-      );
-
-      setCustomers(previous =>
-        previous.map(customer =>
-          customer.id === customerId
-            ? updated
-            : customer
-        )
-      );
-
-      await loadDashboard();
-
-    } catch (err) {
-
-      if (
-        err.message !== "SESSION_EXPIRED"
-      ) {
-        setError(err.message);
-      }
-
-    } finally {
-
-      setActionLoading(null);
-    }
-  };
 
   // =========================================================
   // FILTER CUSTOMERS
@@ -1661,157 +1581,6 @@ function OfficerDashboard({ token, onLogout }) {
   // KYC PAGE
   // =========================================================
 
-  const KycPage = () => (
-
-    <>
-      <div className="page-heading">
-
-        <div>
-          <span className="eyebrow">
-            COMPLIANCE
-          </span>
-
-          <h1>
-            KYC Verification
-          </h1>
-
-          <p>
-            Review pending customer KYC requests.
-          </p>
-        </div>
-
-        <button
-          className="back-dashboard-button"
-          onClick={loadKyc}
-        >
-          ↻ Refresh
-        </button>
-
-      </div>
-
-      <section className="transactions-card">
-
-        <div className="transaction-list">
-
-          {pendingKyc.length === 0 ? (
-
-            <div className="empty-state">
-
-              <h3>
-                No pending KYC
-              </h3>
-
-              <p>
-                All current KYC requests have been reviewed.
-              </p>
-
-            </div>
-
-          ) : (
-
-            pendingKyc.map(customer => (
-
-              <div
-                className="transaction-row detail-row"
-                key={customer.id}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    "1.5fr 1fr auto",
-                  gap: "20px",
-                  alignItems: "center",
-                }}
-              >
-
-                <div className="transaction-main">
-
-                  <div className="transaction-icon">
-                    ✓
-                  </div>
-
-                  <div>
-
-                    <strong>
-                      {customer.fullName}
-                    </strong>
-
-                    <span>
-                      {customer.customerNumber}
-                    </span>
-
-                    <span>
-                      {customer.email}
-                    </span>
-
-                  </div>
-
-                </div>
-
-                <div className="transaction-reference">
-
-                  <span>
-                    PHONE
-                  </span>
-
-                  <strong>
-                    {customer.phone}
-                  </strong>
-
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                  }}
-                >
-
-                  <button
-                    className="back-dashboard-button"
-                    disabled={
-                      actionLoading ===
-                      `kyc-${customer.id}`
-                    }
-                    onClick={() =>
-                      kycAction(
-                        customer.id,
-                        "verify"
-                      )
-                    }
-                  >
-                    Verify
-                  </button>
-
-                  <button
-                    className="back-dashboard-button"
-                    disabled={
-                      actionLoading ===
-                      `kyc-${customer.id}`
-                    }
-                    onClick={() =>
-                      kycAction(
-                        customer.id,
-                        "reject"
-                      )
-                    }
-                  >
-                    Reject
-                  </button>
-
-                </div>
-
-              </div>
-
-            ))
-
-          )}
-
-        </div>
-
-      </section>
-    </>
-  );
-
   // =========================================================
   // SETTINGS
   // =========================================================
@@ -2147,7 +1916,7 @@ function OfficerDashboard({ token, onLogout }) {
             <RiskPage />}
 
           {activePage === "kyc" &&
-            <KycPage />}
+            <OfficerKyc token={token} onLogout={onLogout} />}
 
           {activePage === "cases" &&
             <OfficerCases token={token} onLogout={onLogout} />}

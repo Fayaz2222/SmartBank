@@ -1,15 +1,11 @@
 package com.fayaz.smartbank.service;
 
-import com.fayaz.smartbank.entity.Account;
-import com.fayaz.smartbank.entity.AccountStatus;
-import com.fayaz.smartbank.entity.AccountType;
 import com.fayaz.smartbank.entity.Customer;
 import com.fayaz.smartbank.entity.CustomerStatus;
 import com.fayaz.smartbank.entity.KycStatus;
 import com.fayaz.smartbank.entity.Role;
 import com.fayaz.smartbank.entity.User;
 import com.fayaz.smartbank.entity.UserStatus;
-import com.fayaz.smartbank.repository.AccountRepository;
 import com.fayaz.smartbank.repository.CustomerRepository;
 import com.fayaz.smartbank.repository.UserRepository;
 import com.fayaz.smartbank.repository.PasswordResetTokenRepository;
@@ -23,8 +19,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.UUID;
 import java.time.LocalDateTime;
 
@@ -34,7 +28,6 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final CustomerRepository customerRepository;
-    private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
@@ -58,10 +51,10 @@ public class AuthService {
         if (!cleanEmail.matches("^[a-zA-Z0-9._%+-]+@gmail\\.com$")) {
             throw new RuntimeException("Only valid Gmail addresses are accepted.");
         }
-        String cleanName = ProfileValidator.fullName(fullName);
-        String cleanPhone = ProfileValidator.phone(phone, "Phone number");
-        java.time.LocalDate cleanDob = ProfileValidator.dateOfBirth(dateOfBirth);
-        if (customerRepository.existsByPhone(cleanPhone)) {
+        String cleanName = fullName == null || fullName.isBlank() ? null : ProfileValidator.fullName(fullName);
+        String cleanPhone = phone == null || phone.isBlank() ? null : ProfileValidator.phone(phone, "Phone number");
+        java.time.LocalDate cleanDob = dateOfBirth == null ? null : ProfileValidator.dateOfBirth(dateOfBirth);
+        if (cleanPhone != null && customerRepository.existsByPhone(cleanPhone)) {
             throw new RuntimeException("This phone number is already registered.");
         }
         if (userRepository.existsByUsername(cleanUsername)) {
@@ -121,18 +114,13 @@ public class AuthService {
         userRepository.save(user);
 
         Customer customer = Customer.builder().user(user).customerNumber(generateCustomerNumber())
-                .fullName(verification.getFullName() != null ? verification.getFullName() : user.getUsername())
-                .phone(verification.getPhone() != null ? verification.getPhone() : generateTemporaryPhone())
+                .fullName(verification.getFullName())
+                .phone(verification.getPhone())
                 .phoneConfirmed(verification.getPhone() != null)
-                .dateOfBirth(verification.getDateOfBirth() != null ? verification.getDateOfBirth() : LocalDate.of(2000, 1, 1))
+                .dateOfBirth(verification.getDateOfBirth())
                 .kycStatus(KycStatus.PENDING)
-                .status(CustomerStatus.ACTIVE).build();
+                .status(CustomerStatus.PENDING_KYC).build();
         customerRepository.save(customer);
-
-        Account account = Account.builder().customer(customer).accountNumber(generateAccountNumber())
-                .accountType(AccountType.SAVINGS).balance(BigDecimal.ZERO).currency("INR")
-                .ifscCode("SBNK0000001").status(AccountStatus.ACTIVE).build();
-        accountRepository.save(account);
 
         verification.setUsed(true);
         emailVerificationTokenRepository.save(verification);
@@ -296,44 +284,6 @@ public class AuthService {
         );
 
         return customerNumber;
-    }
-
-    // =========================================================
-    // GENERATE ACCOUNT NUMBER
-    // =========================================================
-
-    private String generateAccountNumber() {
-
-        String accountNumber;
-
-        do {
-            accountNumber =
-                    "20"
-                    + (1000000000L
-                    + (long) (Math.random() * 9000000000L));
-
-        } while (
-                accountRepository
-                        .existsByAccountNumber(accountNumber)
-        );
-
-        return accountNumber;
-    }
-
-    // =========================================================
-    // GENERATE TEMPORARY PHONE NUMBER
-    // =========================================================
-
-    private String generateTemporaryPhone() {
-
-        long number = Math.abs(
-                UUID.randomUUID().getMostSignificantBits()
-        ) % 1000000000L;
-
-        return "9" + String.format(
-                "%09d",
-                number
-        );
     }
 
     // =========================================================

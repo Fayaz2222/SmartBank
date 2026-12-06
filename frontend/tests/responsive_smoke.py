@@ -19,7 +19,8 @@ notice=dict(id=1,title="Transfer held for additional verification",message="A lo
 report=dict(id=1,category="UNAUTHORIZED_TRANSACTION",description="A long report description and notification about a suspicious transfer",status="OPEN",createdAt=date,transactionReference=tx["transactionReference"],customerName=name,messages=[])
 def route(r):
  path=r.request.url.split("/api/",1)[1].split("?")[0]
- if path=="customers/me":data=customer
+ if path=="kyc/status":data={"kycStatus":"VERIFIED","customerStatus":"ACTIVE"}
+ elif path=="customers/me":data=customer
  elif path.startswith("accounts/customer"):data=[account]
  elif path.startswith("beneficiaries/customer"):data=[beneficiary]
  elif path.startswith("transactions/account"):data=[tx,tx2]
@@ -32,7 +33,7 @@ def route(r):
  elif path.startswith("admin/customers"):data=[customer]
  elif path.startswith("admin/accounts"):data=[account]
  elif path.startswith("admin/transactions") or path.startswith("admin/risk-alerts"):data=[tx,tx2]
- elif path.startswith("admin/kyc"):data=[customer]
+ elif path.startswith("admin/kyc"):data=[dict(id=1,customerId=1,fullName=name,documentType="PASSPORT",submittedAt=date)]
  elif path.endswith("/audit"):data=[dict(id=1,action="RISK_BLOCKED",actorRole="SYSTEM",details="Long audit detail",occurredAt=date)]
  elif path.endswith("/otp"):data={"method":"OTP"}
  else:data={}

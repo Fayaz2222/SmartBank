@@ -9,9 +9,6 @@ function Login({ onLogin, onNavigate = () => {} }) {
   const [mode, setMode] = useState(initialResetToken ? "reset" : "login");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [dob, setDob] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [resetToken, setResetToken] = useState(initialResetToken);
@@ -100,13 +97,8 @@ function Login({ onLogin, onNavigate = () => {} }) {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanUsername) return setError("Please enter your username.");
     if (mode === "register") {
-      if (!/^[A-Za-z0-9._-]{3,30}$/.test(cleanUsername)) return setError("Username must be 3-30 characters: letters, numbers, dot, dash or underscore.");
+      if (!/^[A-Za-z0-9._-]{4,30}$/.test(cleanUsername)) return setError("Username must be 4-30 characters: letters, numbers, dot, dash or underscore.");
       if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(cleanEmail)) return setError("Please enter a valid Gmail address (name@gmail.com).");
-      if (!/^\p{L}[\p{L} .'-]{1,99}$/u.test(fullName.trim())) return setError("Enter your full name (letters only).");
-      if (!/^[6-9]\d{9}$/.test(phone.replace(/[\s-]/g, "").replace(/^\+91/, ""))) return setError("Enter a valid 10-digit mobile number.");
-      if (!dob) return setError("Enter your date of birth.");
-      const adultCutoff = new Date(); adultCutoff.setFullYear(adultCutoff.getFullYear() - 18);
-      if (new Date(dob) > adultCutoff) return setError("You must be at least 18 years old to open an account.");
       if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return setError("Password must be at least 8 characters and include a letter and a number.");
     }
     if (!password) return setError("Please enter your password.");
@@ -117,7 +109,7 @@ function Login({ onLogin, onNavigate = () => {} }) {
       const response = await fetch(`${API_URL}/api/auth/${mode === "login" ? "login" : "register"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mode === "login" ? { username: cleanUsername, password } : { username: cleanUsername, email: cleanEmail, password, fullName: fullName.trim(), phone: phone.replace(/[\s-]/g, "").replace(/^\+91/, ""), dateOfBirth: dob }),
+        body: JSON.stringify(mode === "login" ? { username: cleanUsername, password } : { username: cleanUsername, email: cleanEmail, password }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || data.error || "Unable to complete the request.");
@@ -139,9 +131,9 @@ function Login({ onLogin, onNavigate = () => {} }) {
     setUsername(""); setEmail(""); setPassword(""); setConfirmPassword(""); setResetToken(""); setVerificationOtp(""); resetMessages();
   };
 
-  const heading = mode === "login" ? "Welcome back" : mode === "register" ? "Open your account" : mode === "verify" ? "Verify your email" : mode === "forgot" ? "Forgot password" : "Reset your password";
-  const subheading = mode === "login" ? "Sign in to access your banking dashboard." : mode === "register" ? "Register as a SmartBank customer in a few steps." : mode === "verify" ? `Enter the 6-digit code sent to ${email}.` : mode === "forgot" ? "Enter your username or email to receive a secure password reset link." : "Open the secure reset link from your email and choose a new password.";
-  const submitLabel = mode === "login" ? "Sign in" : mode === "register" ? "Create account" : mode === "verify" ? "Verify email" : mode === "forgot" ? "Send reset request" : "Reset password";
+  const heading = mode === "login" ? "Welcome back" : mode === "register" ? "Create your registration" : mode === "verify" ? "Verify your email" : mode === "forgot" ? "Forgot password" : "Reset your password";
+  const subheading = mode === "login" ? "Sign in to access your banking dashboard." : mode === "register" ? "Verify your email first. A savings account is opened only after identity verification." : mode === "verify" ? `Enter the 6-digit code sent to ${email}.` : mode === "forgot" ? "Enter your username or email to receive a secure password reset link." : "Open the secure reset link from your email and choose a new password.";
+  const submitLabel = mode === "login" ? "Sign in" : mode === "register" ? "Register" : mode === "verify" ? "Verify email" : mode === "forgot" ? "Send reset request" : "Reset password";
 
   return (
     <main className="login-page">
@@ -175,9 +167,6 @@ function Login({ onLogin, onNavigate = () => {} }) {
                 <div className="input-wrapper"><span className="input-icon">◉</span><input id="username" value={username} onChange={e => { setUsername(e.target.value); resetMessages(); }} placeholder={mode === "forgot" ? "Enter username or email" : "Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={60} disabled={loading} /></div>
               </div>
             )}
-            {mode === "register" && <div className="form-group"><label htmlFor="fullName">Full name</label><div className="input-wrapper"><span className="input-icon">◉</span><input id="fullName" value={fullName} onChange={e => { setFullName(e.target.value); resetMessages(); }} placeholder="As on your ID" autoComplete="name" maxLength={100} disabled={loading} /></div></div>}
-            {mode === "register" && <div className="form-group"><label htmlFor="phone">Mobile number</label><div className="input-wrapper"><span className="input-icon">☎</span><input id="phone" type="tel" value={phone} onChange={e => { setPhone(e.target.value); resetMessages(); }} placeholder="10-digit mobile number" autoComplete="tel-national" inputMode="numeric" maxLength={20} disabled={loading} /></div></div>}
-            {mode === "register" && <div className="form-group"><label htmlFor="dob">Date of birth</label><div className="input-wrapper"><span className="input-icon">▦</span><input id="dob" type="date" value={dob} onChange={e => { setDob(e.target.value); resetMessages(); }} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} disabled={loading} /></div></div>}
             {mode === "register" && <div className="form-group"><label htmlFor="email">Email</label><div className="input-wrapper"><span className="input-icon">@</span><input id="email" type="email" value={email} onChange={e => { setEmail(e.target.value); resetMessages(); }} placeholder="name@gmail.com" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={120} disabled={loading} /></div></div>}
             {mode === "verify" && <div className="form-group"><label htmlFor="verificationOtp">Email Verification Code</label><div className="input-wrapper"><span className="input-icon">#</span><input id="verificationOtp" inputMode="numeric" maxLength={6} value={verificationOtp} onChange={e => { setVerificationOtp(e.target.value.replace(/\D/g, "")); resetMessages(); }} placeholder="Enter 6-digit code" autoComplete="one-time-code" disabled={loading} /></div></div>}
             {mode === "reset" && <div className="form-group"><label htmlFor="resetToken">Reset Token</label><div className="input-wrapper"><span className="input-icon">#</span><input id="resetToken" value={resetToken} onChange={e => setResetToken(e.target.value)} placeholder="Secure token from your email link" disabled={loading} readOnly={Boolean(new URLSearchParams(window.location.search).get("resetToken"))} /></div></div>}

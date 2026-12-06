@@ -1,3 +1,4 @@
+import KycOnboarding from "./pages/KycOnboarding";
 import CancelHold from "./pages/CancelHold";
 import { Suspense, lazy, useEffect, useState } from "react";
 
@@ -38,6 +39,7 @@ import "./styles/profile-editor.css";
 import "./styles/cases.css";
 import "./styles/safety.css";
 import "./styles/adaptive.css";
+import "./styles/kyc.css";
 
 function Loading() {
   return (
@@ -61,10 +63,26 @@ function App() {
 
   const [activePage, setActivePage] = useState("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [kycGate, setKycGate] = useState(null);
+  const [kycRetry, setKycRetry] = useState(0);
+  const verified = role === "BANK_OFFICER" || (kycGate?.token === token && kycGate?.status?.kycStatus === "VERIFIED" && kycGate?.status?.customerStatus === "ACTIVE");
+
+  useEffect(() => {
+    if (!token || role === "BANK_OFFICER") return;
+    const controller = new AbortController();
+    fetch(`${API_URL}/api/kyc/status`, {headers:{Authorization:`Bearer ${token}`},cache:"no-store",signal:controller.signal})
+      .then(async r => {
+        if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "Session expired. Please sign in again." : "Unable to check verification status.");
+        return r.json();
+      }).then(status => setKycGate({token,status})).catch(error => {
+        if(error.name !== "AbortError") setKycGate({token,error:error.message});
+      });
+    return () => controller.abort();
+  }, [token,role,kycRetry]);
 
   // Warm data + page chunks as soon as a customer session exists.
   useEffect(() => {
-    if (!token || role === "BANK_OFFICER") return;
+    if (!token || role === "BANK_OFFICER" || !verified) return;
     prefetch(API_URL, token);
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 800));
     idle(() => {
@@ -73,14 +91,14 @@ function App() {
       import("./pages/Transactions");
       import("./pages/SafetyCenter");
     });
-  }, [token, role]);
+  }, [token, role, verified]);
   useDocumentMeta(
     path !== "/" ? null : token ? "Dashboard" : "Sign in",
     token ? "Your SmartBank dashboard." : "Sign in or open a SmartBank account: secure digital banking with risk-aware transfers."
   );
 
   const handleLogin = (loginToken, loginRole) => {
-    if (loginRole !== "BANK_OFFICER") prefetch(API_URL, loginToken);
+    setKycGate(null);
     localStorage.setItem("smartbank_token", loginToken);
     localStorage.setItem("smartbank_role", loginRole);
 
@@ -95,6 +113,7 @@ function App() {
     localStorage.removeItem("smartbank_role");
 
     setMenuOpen(false);
+    setKycGate(null);
     setToken(null);
     setRole(null);
     setActivePage("dashboard");
@@ -110,7 +129,7 @@ function App() {
   // LOGIN
   // =========================================
 
-  const signedIn = Boolean(token && path === "/");
+  const signedIn = Boolean(token && path === "/" && verified);
   const withChrome = (view) => (
     <NavigationContext.Provider value={{ open: menuOpen, setOpen: setMenuOpen }}>
       <div className={signedIn ? "app-shell signed-in-shell" : "app-shell public-shell"}>
@@ -131,6 +150,12 @@ function App() {
 
   if (!token) {
     return withChrome(<Login onLogin={handleLogin} onNavigate={navigate} />);
+  }
+
+  if (role !== "BANK_OFFICER" && !verified) {
+    if (kycGate?.token !== token) return withChrome(<Loading />);
+    if (kycGate.error) return withChrome(<section className="kyc-shell"><div className="kyc-card"><h1>Verification status unavailable</h1><p role="alert">{kycGate.error}</p><button className="primary-action-button" onClick={() => {setKycGate(null);setKycRetry(n=>n+1);}}>Try again</button><button className="back-dashboard-button" onClick={handleLogout}>Sign out</button></div></section>);
+    return withChrome(<KycOnboarding token={token} status={kycGate.status} onStatus={status => {clearApiCache();setKycGate({token,status});}} onLogout={handleLogout} />);
   }
 
   // =========================================

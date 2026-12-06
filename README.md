@@ -84,15 +84,16 @@ The frontend calls the backend at `http://localhost:8081`.
 ## Recommended test sequence
 
 1. Register a new customer from the SmartBank login screen.
-2. Log in and open the dashboard.
-3. Add a beneficiary using a valid IFSC such as `SBIN0000001`.
-4. Log in as `officer / Officer@123` in another browser/profile when needed.
-5. Use Officer > Accounts > Deposit to add demo funds to the customer's account.
-6. Return to the customer and perform a normal transfer.
-7. Create a medium/high-risk scenario with a new device/beneficiary and large amount to observe PENDING/BLOCKED behavior.
-8. Use Officer > Transactions/Risk Alerts to approve or reject a pending/blocked transaction.
-9. Check the customer transaction history and officer dashboard counters.
-10. Test KYC verification/rejection and account freeze/unfreeze.
+2. Verify the email OTP, complete KYC personal details, upload synthetic ID and selfie images, and submit for review.
+3. Log in as an officer and approve the submission after checking both images and the review checklist. Refresh customer KYC status to open the dashboard.
+4. Add a beneficiary using a valid IFSC such as `SBIN0000001`.
+5. Log in as `officer / Officer@123` in another browser/profile when needed.
+6. Use Officer > Accounts > Deposit to add demo funds to the customer's account.
+7. Return to the customer and perform a normal transfer.
+8. Create a medium/high-risk scenario with a new device/beneficiary and large amount to observe PENDING/BLOCKED behavior.
+9. Use Officer > Transactions/Risk Alerts to approve or reject a pending/blocked transaction.
+10. Check the customer transaction history and officer dashboard counters.
+11. Test KYC verification/rejection and account freeze/unfreeze.
 
 ## Important security behavior
 
@@ -193,3 +194,12 @@ Vercel hosts the **frontend** (`frontend/`). The Spring Boot API needs a long-ru
 ### Timed hold operations
 
 The scheduler runs every minute; a transaction row lock serializes releases, cancels and expiry across instances. Account locks serialize debits. Legacy held transfers are converted to manual expiry using creation time, never automatically debited. An explicit support override requires an audited reason. The email cancel link is generated from a random per-hold nonce and server secret; only its hash is compared, and the raw token is never stored or displayed in the notification feed. Configure a strong JWT secret, HTTPS and the correct frontend URL. Existing client-granted device trust is not recognized for hold releases; OTP verification issues a fresh opaque browser credential. The browser stores it locally, and untrusting the device revokes it. Additive schema changes use Hibernate update for this demo; migrate to Flyway before a production banking rollout.
+
+
+### Identity verification (KYC)
+- Email registration creates a customer with `PENDING_KYC` and no savings account. Submit identity details and JPEG/PNG images via `POST /api/kyc/submit`; `GET /api/kyc/status` returns the current status and rejection reason.
+- Officers review `GET /api/admin/kyc/queue`, view the two files at `/api/admin/kyc/submissions/{submissionId}/files/{ID|SELFIE}`, and approve/reject via the existing endpoints with the submission ID and checklist or rejection reason.
+- Only approval creates a savings account (or reuses a legacy account). Row locking prevents duplicate accounts and stale decisions. Unverified legacy customers retain their balances but cannot use banking operations until approved.
+- Files are decoded by content, limited to 5 MiB and 16 megapixels, re-encoded as JPEG without original metadata, randomly named and encrypted using AES-GCM inside a private database table. File views, submissions and decisions record actor, action, time and IP. Images are never sent to SmartBot.
+- Set a stable `SMARTBANK_KYC_STORAGE_KEY` (32+ characters) before storing documents; when omitted, the existing JWT secret is used as a fallback. Do not rotate the storage key without migrating ciphertext.
+- This is a demonstration, not automated identity or liveness verification. Use synthetic/redacted sample documents only. Production deployment would require formal retention/deletion, identity/liveness controls and security/compliance review.

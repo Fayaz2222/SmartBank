@@ -45,6 +45,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
     public ResponseEntity<Map<String,Object>> handleStatus(org.springframework.web.server.ResponseStatusException ex){ return build(HttpStatus.valueOf(ex.getStatusCode().value()),ex.getReason()); }
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String,Object>> uploadTooLarge() { return build(HttpStatus.PAYLOAD_TOO_LARGE, "Each image must be 5 MB or smaller."); }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Object>> handleForbidden(AccessDeniedException ex) {
         return build(HttpStatus.FORBIDDEN, "You are not authorized to perform this operation.");

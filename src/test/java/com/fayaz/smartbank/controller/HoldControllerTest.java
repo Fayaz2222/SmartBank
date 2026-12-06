@@ -26,7 +26,7 @@ class HoldControllerTest {
   var owner=User.builder().id(1L).build();
   var tx=Transaction.builder().sourceAccount(Account.builder().customer(Customer.builder().id(1L).user(owner).build()).build()).build();
   var auth=new UsernamePasswordAuthenticationToken(user,null,List.of());
-  when(customers.getCustomerByUserId(2L)).thenReturn(Customer.builder().id(2L).build());
+  when(customers.getCustomerByUserId(2L)).thenReturn(Customer.builder().id(2L).kycStatus(KycStatus.VERIFIED).status(CustomerStatus.ACTIVE).build());
   when(service.getByReference("REF")).thenReturn(tx);
   when(service.requestTransferOtp("REF",user)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND,"Transfer not found"));
   when(service.confirmTransfer("REF","123456",user)).thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND,"Transfer not found"));

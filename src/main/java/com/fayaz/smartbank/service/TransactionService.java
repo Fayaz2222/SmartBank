@@ -63,9 +63,7 @@ public class TransactionService {
         if (authenticatedUser == null || authenticatedUser.getRole() != Role.CUSTOMER || authenticatedUser.getStatus() != UserStatus.ACTIVE
                 || customer == null || customer.getUser() == null || !customer.getUser().getId().equals(authenticatedUser.getId()))
             throw new AccessDeniedException("Not your account");
-        if (customer == null || customer.getStatus() != CustomerStatus.ACTIVE) {
-            throw new IllegalStateException("Customer account is not active");
-        }
+        CustomerService.requireVerified(customer);
         if (source.getBalance().compareTo(request.amount()) < 0) {
             throw new IllegalStateException("Insufficient account balance");
         }
@@ -192,6 +190,7 @@ public class TransactionService {
     public String requestTransferOtp(String reference, User user) {
         Transaction tx=ownedHold(reference,user);
         assertLiveHold(tx);
+        CustomerService.requireVerified(tx.getSourceAccount().getCustomer());
         if (devices.trustedReleaseDevice(tx.getSourceAccount().getCustomer().getId()) != null) return "DEVICE";
         var previous=otps.findFirstByTransactionIdOrderByIdDesc(tx.getId()).orElse(null);
         if (previous!=null && previous.getCreatedAt().plusSeconds(policy.resendSeconds).isAfter(now()))
@@ -212,7 +211,7 @@ public class TransactionService {
     public TransferResponse confirmTransfer(String reference,String otp,User user) {
         Transaction tx=ownedHold(reference,user);
         assertLiveHold(tx);
-        Customer customer=tx.getSourceAccount().getCustomer();
+        Customer customer=CustomerService.requireVerified(tx.getSourceAccount().getCustomer());
         boolean device=otp==null || otp.isBlank();
         if(device) {
             if(devices.trustedReleaseDevice(customer.getId())==null) throw new IllegalStateException("Email verification required.");
@@ -270,7 +269,7 @@ public class TransactionService {
             completeFinancialTransfer(tx);
             tx.setReleasedVia(ReleasedVia.AUTO);
             events.audit(tx,"HOLD_AUTO_RELEASED",null,true);
-        } catch(IllegalArgumentException | IllegalStateException ex) {
+        } catch(IllegalArgumentException | IllegalStateException | AccessDeniedException ex) {
             // All business validation precedes any ledger/account mutation.
             fail(tx,ex.getMessage(),"HOLD_AUTO_RELEASE_FAILED",true);
         }
@@ -357,6 +356,7 @@ public class TransactionService {
         validateAmount(amount);
         Account account = getAccountForUpdate(accountId);
         validateActiveAccount(account);
+        CustomerService.requireVerified(account.getCustomer());
         BigDecimal newBalance = account.getBalance().add(amount);
         account.setBalance(newBalance);
         accountRepository.save(account);
@@ -401,6 +401,7 @@ public class TransactionService {
         validateActiveAccount(source);
         if (source.getCustomer() == null || source.getCustomer().getStatus() != CustomerStatus.ACTIVE || source.getCustomer().getUser().getStatus()!=UserStatus.ACTIVE)
             throw new IllegalStateException("Customer account is not active");
+        CustomerService.requireVerified(source.getCustomer());
         if (transaction.getBeneficiary() == null || transaction.getBeneficiary().getStatus() != BeneficiaryStatus.ACTIVE)
             throw new IllegalStateException("Beneficiary is not active");
         BigDecimal amount = transaction.getAmount();
@@ -421,6 +422,7 @@ public class TransactionService {
         }
         if (destination != null) {
             destination = getAccountForUpdate(destination.getId());
+            CustomerService.requireVerified(destination.getCustomer());
             if (destination.getStatus() != AccountStatus.ACTIVE) {
                 throw new IllegalStateException("Beneficiary account is not active");
             }

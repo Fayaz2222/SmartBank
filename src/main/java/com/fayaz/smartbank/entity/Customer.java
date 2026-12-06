@@ -45,13 +45,13 @@ public class Customer {
     )
     private String customerNumber;
 
-    @Column(name = "full_name", nullable = false, length = 100)
+    @Column(name = "full_name", length = 100)
     private String fullName;
 
-    @Column(nullable = false, length = 15)
+    @Column(length = 15)
     private String phone;
 
-    @Column(name = "date_of_birth", nullable = false)
+    @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
 
     @Column(name = "address_line", length = 200)

@@ -123,15 +123,12 @@ public class AuthController {
             @Size(min = 6, max = 100)
             String password,
 
-            @NotBlank
             @Size(max = 100)
             String fullName,
 
-            @NotBlank
             @Size(max = 20)
             String phone,
 
-            @jakarta.validation.constraints.NotNull
             java.time.LocalDate dateOfBirth
     ) {
     }

@@ -44,6 +44,7 @@ public class AccountService {
         if (account.getCustomer() == null || !account.getCustomer().getId().equals(customerId)) {
             throw new org.springframework.security.access.AccessDeniedException("You are not authorized to access this account");
         }
+        CustomerService.requireVerified(account.getCustomer());
         return account;
     }
 
@@ -65,6 +66,7 @@ public class AccountService {
     public Account activateAccount(Long accountId) {
 
         Account account = getAccount(accountId);
+        CustomerService.requireVerified(account.getCustomer());
 
         if (account.getStatus() == AccountStatus.CLOSED) {
             throw new RuntimeException(

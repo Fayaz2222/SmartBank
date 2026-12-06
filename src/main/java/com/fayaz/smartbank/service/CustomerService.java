@@ -54,16 +54,20 @@ public class CustomerService {
         return customerRepository.countByKycStatus(status);
     }
 
-    public Customer updateKyc(Long customerId, KycStatus status) {
-        Customer customer = getCustomer(customerId);
+    public static Customer requireVerified(Customer customer) {
+        if (customer == null || customer.getKycStatus() != KycStatus.VERIFIED
+                || customer.getStatus() != CustomerStatus.ACTIVE) {
+            throw new org.springframework.security.access.AccessDeniedException("KYC approval is required for banking.");
+        }
+        return customer;
+    }
 
-        customer.setKycStatus(status);
-
-        return customerRepository.save(customer);
+    public Customer requireVerified(Long customerId) {
+        return requireVerified(getCustomer(customerId));
     }
 
     public Customer blockCustomer(Long customerId) {
-        Customer customer = getCustomer(customerId);
+        Customer customer = customerRepository.findByIdForUpdate(customerId).orElseThrow(() -> new IllegalArgumentException("Customer not found"));
 
         customer.setStatus(CustomerStatus.BLOCKED);
 
@@ -75,7 +79,7 @@ public class CustomerService {
     }
 
     public Customer activateCustomer(Long customerId) {
-        Customer customer = getCustomer(customerId);
+        Customer customer = customerRepository.findByIdForUpdate(customerId).orElseThrow(() -> new IllegalArgumentException("Customer not found"));
 
         if (customer.getStatus() == CustomerStatus.CLOSED) {
             throw new RuntimeException(
@@ -83,7 +87,7 @@ public class CustomerService {
             );
         }
 
-        customer.setStatus(CustomerStatus.ACTIVE);
+        customer.setStatus(customer.getKycStatus() == KycStatus.VERIFIED ? CustomerStatus.ACTIVE : CustomerStatus.PENDING_KYC);
 
         if (customer.getUser() != null) {
             customer.getUser().setStatus(UserStatus.ACTIVE);
@@ -93,7 +97,7 @@ public class CustomerService {
     }
 
     public Customer closeCustomer(Long customerId) {
-        Customer customer = getCustomer(customerId);
+        Customer customer = customerRepository.findByIdForUpdate(customerId).orElseThrow(() -> new IllegalArgumentException("Customer not found"));
 
         customer.setStatus(CustomerStatus.CLOSED);
 
@@ -104,11 +108,4 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
-    public Customer verifyKyc(Long customerId) {
-        return updateKyc(customerId, KycStatus.VERIFIED);
-    }
-
-    public Customer rejectKyc(Long customerId) {
-        return updateKyc(customerId, KycStatus.REJECTED);
-    }
 }

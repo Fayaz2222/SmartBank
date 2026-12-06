@@ -113,6 +113,7 @@ public class SecurityConfig {
                         // EVERYTHING ELSE
                         // =====================================
 
+                        .requestMatchers("/api/kyc/**").hasRole("CUSTOMER")
                         .anyRequest()
                         .authenticated()
                 )

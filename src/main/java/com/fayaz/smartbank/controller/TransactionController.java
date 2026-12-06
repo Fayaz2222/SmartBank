@@ -29,6 +29,7 @@ public class TransactionController {
     public ResponseEntity<TransferResponse> transfer(@Valid @RequestBody TransferRequest request, Authentication authentication) {
         if (authentication == null || !(authentication.getPrincipal() instanceof User user) || user.getRole() != Role.CUSTOMER || user.getStatus() != UserStatus.ACTIVE)
             throw new org.springframework.security.access.AccessDeniedException("Active customer access required");
+        CustomerService.requireVerified(customerService.getCustomerByUserId(user.getId()));
         return ResponseEntity.ok(transactionService.transfer(request, user));
     }
 
@@ -128,7 +129,7 @@ public class TransactionController {
     private void assertTransactionAccess(Transaction tx, Authentication authentication) {
         if (isOfficer(authentication)) return;
         if (authentication == null || !(authentication.getPrincipal() instanceof User user)) throw new org.springframework.security.access.AccessDeniedException("Authentication required");
-        Long customerId = customerService.getCustomerByUserId(user.getId()).getId();
+        Long customerId = CustomerService.requireVerified(customerService.getCustomerByUserId(user.getId())).getId();
         boolean sourceOwned = tx.getSourceAccount() != null && tx.getSourceAccount().getCustomer() != null && customerId.equals(tx.getSourceAccount().getCustomer().getId());
         boolean destinationOwned = tx.getStatus() == TransactionStatus.COMPLETED && tx.getDestinationAccount() != null && tx.getDestinationAccount().getCustomer() != null && customerId.equals(tx.getDestinationAccount().getCustomer().getId());
         if (!sourceOwned && !destinationOwned) {
@@ -137,7 +138,7 @@ public class TransactionController {
     }
     private Long currentCustomerId(Authentication a) {
         if (a == null || !(a.getPrincipal() instanceof User user)) throw new org.springframework.security.access.AccessDeniedException("Authentication required");
-        return customerService.getCustomerByUserId(user.getId()).getId();
+        return CustomerService.requireVerified(customerService.getCustomerByUserId(user.getId())).getId();
     }
     private boolean isOfficer(Authentication a) {
         return a != null && a.getAuthorities().stream().anyMatch(x -> "ROLE_BANK_OFFICER".equals(x.getAuthority()));
