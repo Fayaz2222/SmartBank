@@ -94,7 +94,7 @@ public class RiskAssessmentService {
 
         if (score >= 70) {
             riskLevel = RiskLevel.HIGH;
-            requiresVerification = false;
+            requiresVerification = true;
         } else if (score >= 40) {
             riskLevel = RiskLevel.MEDIUM;
             requiresVerification = true;

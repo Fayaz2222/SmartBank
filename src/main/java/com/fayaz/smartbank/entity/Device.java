@@ -55,6 +55,8 @@ public class Device {
     )
     private boolean trusted;
 
+    @JsonIgnore @Column(length=64) private String releaseCredentialHash;
+
     @Column(
         name = "last_ip_address",
         length = 45

@@ -98,7 +98,14 @@ public class Transaction {
     @Column(length = 500)
     private String riskCodes;
 
+    // Legacy field retained for additive production schema updates.
     private LocalDateTime releaseAfter;
+    private LocalDateTime holdUntil;
+    @Enumerated(EnumType.STRING) private HoldMode holdMode;
+    @Enumerated(EnumType.STRING) private ReleasedVia releasedVia;
+    @JsonIgnore @Column(length=64, unique=true) private String cancelTokenHash;
+    @JsonIgnore private String cancelNonce;
+    @Column(length=255) private String failureReason;
 
     @JsonIgnore
     private String otpHash;

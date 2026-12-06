@@ -21,6 +21,13 @@ public interface TransactionRepository
     @Query("select t from Transaction t where t.id = :id")
     Optional<Transaction> findForUpdate(@Param("id") Long id);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Transaction t where t.cancelTokenHash = :hash")
+    Optional<Transaction> findCancelForUpdate(@Param("hash") String hash);
+
+    @Query("select t.id from Transaction t where t.status in :statuses and (t.holdUntil <= :now or t.holdUntil is null)")
+    List<Long> findDueHolds(@Param("statuses") List<TransactionStatus> statuses, @Param("now") LocalDateTime now);
+
     boolean existsByBeneficiaryIdAndStatusAndAmountGreaterThanEqual(Long beneficiaryId, TransactionStatus status, java.math.BigDecimal amount);
 
     Optional<Transaction> findByTransactionReference(

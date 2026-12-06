@@ -24,6 +24,7 @@ class TransferPersistenceTest {
     @Autowired TransactionRepository transactions;
     @Autowired CustomerNotificationRepository notices;
     @Autowired TransferAuditRepository audit;
+    @Autowired TransferOtpRepository otps;
     @MockitoBean MailService mail;
 
     @Test
@@ -49,8 +50,13 @@ class TransferPersistenceTest {
         assertTrue(otp.matches("[0-9]{6}"));
         String wrong = otp.equals("000000") ? "111111" : "000000";
         assertThrows(TransactionService.InvalidOtpException.class, () -> transfers.confirmTransfer(held.transactionReference(),wrong,user));
-        assertEquals(1,transactions.findByTransactionReference(held.transactionReference()).orElseThrow().getOtpAttempts());
-        assertEquals("COMPLETED",transfers.confirmTransfer(held.transactionReference(),otp,user).status());
+        assertEquals(1,otps.findFirstByTransactionIdOrderByIdDesc(transactions.findByTransactionReference(held.transactionReference()).orElseThrow().getId()).orElseThrow().getAttempts());
+        try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var start=new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.Callable<Boolean> release=()->{start.await();try{return "COMPLETED".equals(transfers.confirmTransfer(held.transactionReference(),otp,user).status());}catch(IllegalStateException ex){return false;}};
+            var first=pool.submit(release);var second=pool.submit(release);start.countDown();
+            assertNotEquals(first.get(10,java.util.concurrent.TimeUnit.SECONDS),second.get(10,java.util.concurrent.TimeUnit.SECONDS));
+        } catch(Exception ex){throw new AssertionError(ex);}
         assertThrows(IllegalStateException.class, () -> transfers.confirmTransfer(held.transactionReference(),otp,user));
         assertEquals(new BigDecimal("4900.00"),accounts.findById(source.getId()).orElseThrow().getBalance());
         assertTrue(notices.findTop100ByCustomerIdOrderByCreatedAtDesc(customer.getId()).stream().anyMatch(n->n.getTitle().equals("Debit completed")));

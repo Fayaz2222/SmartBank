@@ -251,73 +251,6 @@ function Security({ token, onLogout, onNavigate }) {
   // TRUST DEVICE
   // =========================================================
 
-  const handleTrustDevice = async (deviceId) => {
-
-    setError("");
-    setSuccess("");
-    setActionId(deviceId);
-
-    try {
-
-      const response = await apiFetch(
-        `${API_URL}/api/devices/${deviceId}/trust`,
-        {
-          method: "PUT",
-          headers: authHeaders,
-        }
-      );
-
-      if (
-        response.status === 401 ||
-        response.status === 403
-      ) {
-        onLogout();
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          "Unable to trust this device."
-        );
-      }
-
-      const updated =
-        await response.json();
-
-      setDevices((previous) =>
-        previous.map((device) =>
-          device.id === deviceId
-            ? updated
-            : device
-        )
-      );
-
-      setSuccess(
-        "Device marked as trusted."
-      );
-
-    } catch (err) {
-
-      console.error(
-        "Trust device error:",
-        err
-      );
-
-      setError(
-        err.message ||
-        "Unable to trust device."
-      );
-
-    } finally {
-
-      setActionId(null);
-    }
-  };
-
-  // =========================================================
-  // UNTRUST DEVICE
-  // =========================================================
-
   const handleUntrustDevice = async (deviceId) => {
 
     setError("");
@@ -1077,25 +1010,7 @@ function Security({ token, onLogout, onNavigate }) {
 
                         ) : (
 
-                          <button
-                            className="back-dashboard-button"
-                            disabled={
-                              isProcessing
-                            }
-                            onClick={() =>
-                              handleTrustDevice(
-                                device.id
-                              )
-                            }
-                            style={{
-                              whiteSpace:
-                                "nowrap",
-                            }}
-                          >
-                            {isProcessing
-                              ? "..."
-                              : "Trust Device"}
-                          </button>
+                          <span>Verify a held transfer by email to trust this browser.</span>
 
                         )}
 

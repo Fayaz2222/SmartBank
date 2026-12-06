@@ -14,6 +14,7 @@ public class TransferAudit {
     private String reference;
     @Column(updatable = false)
     private Long actorId;
+    @Column(updatable=false) private String actorName;
     @Column(nullable = false, updatable = false)
     private String actorRole;
     @Column(nullable = false, updatable = false)

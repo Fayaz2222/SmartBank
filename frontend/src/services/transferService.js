@@ -1,3 +1,4 @@
+import {deviceHeaders} from "./holdService";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
 export async function transferMoney(transferData, token) {
@@ -7,6 +8,7 @@ export async function transferMoney(transferData, token) {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
+        ...deviceHeaders(),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(transferData),
@@ -37,6 +39,7 @@ export async function confirmTransfer(reference, otp, token) {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
+        ...deviceHeaders(),
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ otp }),

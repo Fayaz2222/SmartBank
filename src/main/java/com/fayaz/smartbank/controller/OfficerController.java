@@ -211,13 +211,13 @@ public class OfficerController {
     @PutMapping("/transactions/{transactionId}/approve")
     public ResponseEntity<TransactionSummary>
     approve(
-            @PathVariable Long transactionId
+            @PathVariable Long transactionId, @RequestBody(required=false) java.util.Map<String,String> override
     ) {
 
         return ResponseEntity.ok(
                 transactionSummary(
                         officerService.approveTransaction(
-                                transactionId
+                                transactionId, override==null?null:override.get("reason")
                         )
                 )
         );
@@ -495,7 +495,7 @@ public class OfficerController {
 
                 transaction.getRiskScore(),
                 transaction.getRiskReason(),
-                transaction.getCreatedAt()
+                transaction.getCreatedAt(), transaction.getHoldUntil()
         );
     }
 
@@ -550,7 +550,7 @@ public class OfficerController {
             String status,
             Integer riskScore,
             String riskReason,
-            LocalDateTime createdAt
+            LocalDateTime createdAt, LocalDateTime holdUntil
     ) {}
     public record CreateOfficerRequest(
             @NotBlank @Size(min = 4, max = 50) String username,

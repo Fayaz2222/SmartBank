@@ -1,6 +1,6 @@
 import HeldTransfer from "../components/HeldTransfer";
 import { downloadStatementPdf } from "../lib/statementPdf";
-import Notifications from "../components/Notifications";
+import CustomerTopbar from "../components/CustomerTopbar";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { getAccountTransactions } from "../services/transactionService";
@@ -177,7 +177,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
       const matchesStatus =
         filterStatus === "ALL" ||
-        status === filterStatus;
+        status === filterStatus || (filterStatus==="HELD" && ["PENDING","BLOCKED"].includes(status));
 
       const matchesType =
         filterType === "ALL" ||
@@ -399,53 +399,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
         {/* TOPBAR */}
 
-        <header className="topbar">
-
-          <div className="mobile-brand">
-
-            <div className="sidebar-logo">
-              ₹
-            </div>
-
-            <strong>SmartBank</strong>
-
-          </div>
-
-          <div className="topbar-actions">
-
-            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
-              <span aria-hidden="true">↪</span> Sign out
-            </button>
-
-            <Notifications token={token}/>
-
-            <div className="topbar-divider" />
-
-            <div className="user-profile">
-
-              <div className="avatar">
-                {displayName
-                  .charAt(0)
-                  .toUpperCase()}
-              </div>
-
-              <div className="user-info">
-
-                <strong>
-                  {displayName}
-                </strong>
-
-                <span>
-                  Customer
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </header>
+        <CustomerTopbar token={token} onLogout={onLogout} name={displayName}/>
 
         {/* PAGE CONTENT */}
 
@@ -697,6 +651,7 @@ function Transactions({ token, onNavigate, onLogout }) {
                   Completed
                 </option>
 
+                <option value="HELD">On hold</option>
                 <option value="PENDING">
                   Pending
                 </option>
@@ -880,8 +835,9 @@ function Transactions({ token, onNavigate, onLogout }) {
                               >
                                 {status}
                               </span>
+                              {transaction.failureReason && <p>{transaction.failureReason}</p>}
                               {transaction.direction !== "RECEIVED" && ["PENDING","BLOCKED"].includes(status) &&
-                                <HeldTransfer reference={transaction.transactionReference} status={status} releaseAfter={transaction.releaseAfter}
+                                <HeldTransfer reference={transaction.transactionReference} status={status} holdUntil={transaction.holdUntil} holdMode={transaction.holdMode} amount={transaction.amount} payee={transaction.beneficiaryName}
                                   token={token} onLogout={onLogout} onComplete={loadData}/>}
 
                             </td>

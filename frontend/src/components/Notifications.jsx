@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-const API = import.meta.env.VITE_API_URL || "http://localhost:8081";
+import {listNotifications,markNotification} from "../services/holdService";
 export default function Notifications({ token }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
@@ -8,9 +8,7 @@ export default function Notifications({ token }) {
     let active = true;
     const load = async () => {
       try {
-        const res = await fetch(API + "/api/notifications", {headers: {Authorization: "Bearer " + token}});
-        if (!res.ok) throw Error("Unable to load notifications");
-        const data = await res.json();
+        const data = await listNotifications(token);
         if (active) {setItems(data); setError("");}
       } catch (e) { if (active) setError(e.message); }
     };
@@ -20,14 +18,13 @@ export default function Notifications({ token }) {
   }, [token]);
   const markRead = async id => {
     try {
-      const res = await fetch(API + "/api/notifications/" + id + "/read", {method: "POST", headers: {Authorization: "Bearer " + token}});
-      if (!res.ok) throw Error("Unable to mark read");
+      await markNotification(id,token);
       setItems(old => old.map(n => n.id === id ? {...n, readAt: new Date().toISOString()} : n));
     } catch (e) {setError(e.message);}
   };
   const unread = items.filter(n => !n.readAt).length;
   return <div style={{position:"relative"}}>
-    <button type="button" className="notification-button" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={() => setOpen(v => !v)}>🔔{unread > 0 && <span/>}</button>
+    <button type="button" className="notification-button" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={() => setOpen(v => !v)}>🔔{unread > 0 && <sup style={{fontSize:10,color:"inherit"}}>{unread}</sup>}</button>
     {open && <section className="information-card notifications-panel" aria-label="Notifications">
       <div style={{display:"flex",justifyContent:"space-between",gap:12}}><strong>Notifications ({unread} unread)</strong><button type="button" onClick={() => setOpen(false)}>Close</button></div>
       {error && <p role="alert">{error}</p>}

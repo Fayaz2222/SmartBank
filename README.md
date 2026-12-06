@@ -130,7 +130,7 @@ Extra notes and API samples are in `docs/`.
 - Every SmartBank account now exposes the SmartBank IFSC code: `SBNK0000001`.
 - Internal SmartBank transfers credit the recipient account and create an incoming ledger entry.
 - Customer transaction history includes incoming transfers and marks them as `RECEIVED`.
-- HIGH-risk transfers (score >= 70) are officer-review only. Customer password and OTP cannot release them. Other held transfers request a one-time email code (5-minute expiry, five failed attempts, five sends, 60-second resend delay). The code is hashed, tied to one transfer and invalidated on completion or rejection.
+- Held transfers can be released only with a transfer-specific email OTP or an opaque server-issued credential for a previously OTP-verified browser. Passwords cannot release holds. HIGH-risk transfers never auto-release.
 - Customers can use **Forgot password** on the login screen; reset links are delivered to registered email, not displayed in the UI.
 
 
@@ -183,9 +183,13 @@ Vercel hosts the **frontend** (`frontend/`). The Spring Boot API needs a long-ru
 ## Transfer safeguards
 
 - Risk thresholds: LOW below 40, MEDIUM 40–69, HIGH 70 and above. HIGH always blocks; other transfers are held whenever the assessment requires verification. Possible scam wording (urgent, KYC update, refund, lottery, job fee) triggers a warning and verification even at a LOW score; combined with a new beneficiary it increases the score further.
-- A first qualifying transfer to a beneficiary added within 24 hours is held for two hours by default (INR 10,000 or more). Neither officer approval nor OTP can complete it before the deadline. The customer can return to Transactions when cooling-off ends. No automatic debit occurs.
+- MEDIUM risk, verification-required LOW risk, and transfers of INR 10,000 or more to a beneficiary added within 24 hours are held for two hours, then automatically released if account status, balance, beneficiary status and daily limit checks pass. HIGH risk expires after 24 hours without automatic release. Customers can explicitly verify or cancel before expiry.
 - Daily limit: INR 100,000 per source account per Indian calendar day by default. Only actual transfer debits count; the limit is checked again under an account write lock at completion, including officer releases.
-- Configure `SMARTBANK_DAILY_TRANSFER_LIMIT`, `SMARTBANK_COOLING_THRESHOLD`, and `SMARTBANK_COOLING_HOURS` on the backend. Notification emails and OTP use the existing configured mail relay/SMTP; email failures prevent OTP issuance but never reverse a completed debit. Notifications are saved with the transfer, then email delivery retries up to five times.
+- Configure `SMARTBANK_DAILY_TRANSFER_LIMIT` and the `SMARTBANK_HOLD_*` and `SMARTBANK_OTP_*` variables in .env.example on the backend. Notification emails and OTP use the existing configured mail relay/SMTP; email failures prevent OTP issuance but never reverse a completed debit. Notifications are saved with the transfer, then email delivery retries up to five times.
 - Transactions includes CSV/PDF exports of the current filtered view. SmartBot explains held transfers using allowlisted stored reason codes locally; no balances or account data are passed to Gemini. Legacy holds without reason codes get a generic explanation.
 - Transfer audit records are separate from risk reasons; officer-only GET /api/transactions/reference/{reference}/audit shows actor, action, timestamp and request IP (as seen by the server). Existing holds retain their original risk text.
 - This demo records external transfers internally; it does not integrate an actual banking settlement network. Email OTP is step-up verification, not phishing-resistant authentication.
+
+### Timed hold operations
+
+The scheduler runs every minute; a transaction row lock serializes releases, cancels and expiry across instances. Account locks serialize debits. Legacy held transfers are converted to manual expiry using creation time, never automatically debited. An explicit support override requires an audited reason. The email cancel link is generated from a random per-hold nonce and server secret; only its hash is compared, and the raw token is never stored or displayed in the notification feed. Configure a strong JWT secret, HTTPS and the correct frontend URL. Existing client-granted device trust is not recognized for hold releases; OTP verification issues a fresh opaque browser credential. The browser stores it locally, and untrusting the device revokes it. Additive schema changes use Hibernate update for this demo; migrate to Flyway before a production banking rollout.

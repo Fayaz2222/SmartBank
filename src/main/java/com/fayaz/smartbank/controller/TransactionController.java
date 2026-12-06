@@ -50,8 +50,13 @@ public class TransactionController {
     public ResponseEntity<?> requestOtp(@PathVariable String reference, Authentication authentication) {
         if (authentication == null || !(authentication.getPrincipal() instanceof User user))
             throw new org.springframework.security.access.AccessDeniedException("Authentication required");
-        transactionService.requestTransferOtp(reference, user);
-        return ResponseEntity.ok(java.util.Map.of("message", "Verification code sent to your registered email."));
+        return ResponseEntity.ok(java.util.Map.of("method", transactionService.requestTransferOtp(reference,user)));
+    }
+
+    @PostMapping("/reference/{reference}/cancel")
+    public void cancel(@PathVariable String reference, Authentication authentication) {
+        if(authentication==null || !(authentication.getPrincipal() instanceof User user)) throw new org.springframework.security.access.AccessDeniedException("Authentication required");
+        transactionService.cancelHold(reference,user);
     }
 
     @GetMapping("/reference/{reference}/audit")
@@ -93,7 +98,7 @@ public class TransactionController {
                 tx.getId(), tx.getTransactionReference(), tx.getTransactionType(), tx.getAmount(),
                 tx.getDescription(), tx.getStatus(), tx.getRiskScore(), tx.getRiskReason(),
                 tx.getCreatedAt(), received || tx.getTransactionType() == TransactionType.DEPOSIT ? "RECEIVED" : "SENT", counterparty,
-                tx.getBeneficiary() == null ? null : tx.getBeneficiary().getBeneficiaryName(), tx.getReleaseAfter());
+                tx.getBeneficiary() == null ? null : tx.getBeneficiary().getBeneficiaryName(), tx.getHoldUntil(), tx.getHoldUntil(), tx.getHoldMode(), tx.getReleasedVia(), tx.getFailureReason());
     }
 
     @GetMapping("/status/{status}")
@@ -127,7 +132,7 @@ public class TransactionController {
         boolean sourceOwned = tx.getSourceAccount() != null && tx.getSourceAccount().getCustomer() != null && customerId.equals(tx.getSourceAccount().getCustomer().getId());
         boolean destinationOwned = tx.getStatus() == TransactionStatus.COMPLETED && tx.getDestinationAccount() != null && tx.getDestinationAccount().getCustomer() != null && customerId.equals(tx.getDestinationAccount().getCustomer().getId());
         if (!sourceOwned && !destinationOwned) {
-            throw new org.springframework.security.access.AccessDeniedException("You are not authorized to access this transaction");
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Transaction not found");
         }
     }
     private Long currentCustomerId(Authentication a) {
@@ -140,7 +145,7 @@ public class TransactionController {
     public record TransactionView(
             Long id, String transactionReference, TransactionType transactionType, java.math.BigDecimal amount,
             String description, TransactionStatus status, Integer riskScore, String riskReason,
-            java.time.LocalDateTime createdAt, String direction, String counterpartyAccountNumber, String beneficiaryName, java.time.LocalDateTime releaseAfter
+            java.time.LocalDateTime createdAt, String direction, String counterpartyAccountNumber, String beneficiaryName, java.time.LocalDateTime releaseAfter, java.time.LocalDateTime holdUntil, HoldMode holdMode, ReleasedVia releasedVia, String failureReason
     ) {}
 
     public record OtpConfirmationRequest(

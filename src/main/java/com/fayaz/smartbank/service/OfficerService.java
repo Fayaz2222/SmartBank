@@ -40,8 +40,8 @@ public class OfficerService {
                 .build();
         return userRepository.save(officer);
     }
-    public Transaction approveTransaction(Long transactionId) {
-        return transactionService.approvePendingTransaction(transactionId);
+    public Transaction approveTransaction(Long transactionId, String reason) {
+        return transactionService.approvePendingTransaction(transactionId,reason);
     }
     public Transaction rejectTransaction(Long transactionId) {
         return transactionService.rejectPendingTransaction(transactionId, "Rejected by bank officer");

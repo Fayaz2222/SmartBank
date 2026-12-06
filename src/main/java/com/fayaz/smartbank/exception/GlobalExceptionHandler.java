@@ -42,6 +42,9 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<Map<String,Object>> handleStatus(org.springframework.web.server.ResponseStatusException ex){ return build(HttpStatus.valueOf(ex.getStatusCode().value()),ex.getReason()); }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Object>> handleForbidden(AccessDeniedException ex) {
         return build(HttpStatus.FORBIDDEN, "You are not authorized to perform this operation.");

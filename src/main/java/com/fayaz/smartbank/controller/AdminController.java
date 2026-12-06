@@ -388,12 +388,12 @@ public class AdminController {
     @PutMapping("/transactions/{transactionId}/approve")
     public ResponseEntity<Map<String, Object>>
     approveTransaction(
-            @PathVariable Long transactionId
+            @PathVariable Long transactionId, @RequestBody(required=false) java.util.Map<String,String> override
     ) {
 
         Transaction transaction =
                 transactionService.approvePendingTransaction(
-                        transactionId
+                        transactionId, override==null?null:override.get("reason")
                 );
 
         return ResponseEntity.ok(
@@ -711,7 +711,11 @@ public class AdminController {
                 "riskReason",
                 transaction.getRiskReason()
         );
-        data.put("releaseAfter", transaction.getReleaseAfter());
+        data.put("releaseAfter", transaction.getHoldUntil());
+        data.put("holdUntil", transaction.getHoldUntil());
+        data.put("holdMode", transaction.getHoldMode());
+        data.put("releasedVia", transaction.getReleasedVia());
+        data.put("failureReason", transaction.getFailureReason());
 
         data.put(
                 "createdAt",

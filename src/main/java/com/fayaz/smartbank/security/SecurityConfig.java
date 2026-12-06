@@ -61,7 +61,7 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 "/api/auth/**",
-                                "/actuator/**"
+                                "/actuator/**", "/api/public/cancel-hold"
                         ).permitAll()
 
                         // =====================================
@@ -149,7 +149,7 @@ public class SecurityConfig {
         configuration.setAllowedHeaders(
                 List.of(
                         "Authorization",
-                        "Content-Type"
+                        "Content-Type", "X-SmartBank-Device"
                 )
         );
 

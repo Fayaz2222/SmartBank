@@ -501,6 +501,8 @@ function OfficerDashboard({ token, onLogout }) {
     action
   ) => {
 
+    const reason=window.prompt(action==="approve"?"Support override reason (required):":"Rejection reason (required):");
+    if(!reason?.trim()) return;
     try {
 
       setActionLoading(
@@ -512,13 +514,7 @@ function OfficerDashboard({ token, onLogout }) {
           `/api/admin/transactions/${transactionId}/${action}`,
           {
             method: "PUT",
-            body:
-              action === "reject"
-                ? JSON.stringify({
-                    reason:
-                      "Rejected by bank officer",
-                  })
-                : undefined,
+            body: JSON.stringify({reason:reason.trim()}),
           }
         );
 
@@ -1419,7 +1415,7 @@ function OfficerDashboard({ token, onLogout }) {
                     <span>
                       {transaction.sourceAccountNumber}
                     </span>
-                    {transaction.releaseAfter && <span>Cooling until {transaction.releaseAfter.replace("T"," ")} (server time)</span>}
+                    {transaction.releaseAfter && <span>Hold ends {transaction.releaseAfter.replace("T"," ")} (server time)</span>}
                     <button type="button" className="back-dashboard-button" onClick={() => showAudit(transaction.transactionReference)}>Audit history</button>
 
                   </div>
@@ -1491,7 +1487,7 @@ function OfficerDashboard({ token, onLogout }) {
                           )
                         }
                       >
-                        Approve
+                        Support override
                       </button>
 
                       <button
@@ -2107,7 +2103,7 @@ function OfficerDashboard({ token, onLogout }) {
         {audit && <section className="information-card" role="dialog" aria-label="Transfer audit log" style={{margin:16}}>
           <div className="section-header"><h2>Audit: {audit.reference}</h2><button type="button" className="back-dashboard-button" onClick={() => setAudit(null)}>Close</button></div>
           {audit.entries.length === 0 ? <p>No audit entries for this transfer.</p> : audit.entries.map(entry => <article key={entry.id} style={{padding:"10px 0",borderBottom:"1px solid #8885"}}>
-            <strong>{entry.action}</strong><p>{entry.actorRole}{entry.actorId != null ? ` #${entry.actorId}` : ""} · {entry.occurredAt?.replace("T"," ")} · IP {entry.ip || "not captured"}</p>
+            <strong>{entry.action}</strong><p>{entry.actorName || entry.actorRole}{entry.actorId != null ? ` #${entry.actorId}` : ""} · {entry.occurredAt?.replace("T"," ")} · IP {entry.ip || "not captured"}</p>
             {entry.details && <p>{entry.details}</p>}
           </article>)}
         </section>}

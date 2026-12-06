@@ -84,6 +84,6 @@ class RiskAssessmentServiceTest {
         var high = service.calculateRisk(false,true,false,false,true,false,true,true);
         assertEquals(70,high.score());
         assertEquals(RiskLevel.HIGH,high.riskLevel());
-        assertFalse(high.requiresVerification());
+        assertTrue(high.requiresVerification());
     }
 }

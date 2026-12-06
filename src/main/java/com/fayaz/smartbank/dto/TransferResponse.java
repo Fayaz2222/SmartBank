@@ -16,6 +16,10 @@ public record TransferResponse(
 
         java.time.LocalDateTime releaseAfter,
 
+        java.time.LocalDateTime holdUntil,
+        String holdMode,
+        String releasedVia,
+        String deviceCredential,
         BigDecimal balance
 ) {
 }

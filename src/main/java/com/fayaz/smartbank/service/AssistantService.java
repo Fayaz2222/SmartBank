@@ -102,7 +102,7 @@ public class AssistantService {
                 .filter(labels::containsKey).map(labels::get).toList();
         return "Your transfer is held" + (reasons.isEmpty() ? "." : " because of " + String.join(", ", reasons) + ".")
                 + (status == com.fayaz.smartbank.entity.TransactionStatus.BLOCKED
-                ? " A bank officer must review it." : " Use Transactions to request an email OTP once any cooling-off period ends.")
+                ? " High-risk holds never release automatically; verify securely or cancel before expiry." : " Use Transactions to verify or cancel it before automatic release.")
                 + " If you suspect a scam, use Safety Center to report it. Never share an OTP.";
     }
 

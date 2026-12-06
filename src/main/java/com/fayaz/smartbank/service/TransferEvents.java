@@ -21,7 +21,7 @@ public class TransferEvents {
         audits.save(TransferAudit.builder().reference(tx.getTransactionReference())
                 .actorId(actor == null ? null : actor.getId())
                 .actorRole(actor == null ? "SYSTEM" : actor.getRole().name())
-                .action(action).details(details == null ? null : details.substring(0, Math.min(details.length(), 500)))
+                .actorName(actor==null?null:actor.getUsername()).action(action).details(details == null ? null : details.substring(0, Math.min(details.length(), 500)))
                 .ip(ip).occurredAt(LocalDateTime.now()).build());
     }
 

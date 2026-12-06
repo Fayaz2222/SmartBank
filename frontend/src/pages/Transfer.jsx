@@ -1,9 +1,9 @@
-import { apiFetch, displayName, displayInitial } from "../lib/api";
+import { apiFetch, displayName } from "../lib/api";
 import { useEffect, useState } from "react";
 import { transferMoney } from "../services/transferService";
 import "../styles/transfer.css";
 import HeldTransfer from "../components/HeldTransfer";
-import Notifications from "../components/Notifications";
+import CustomerTopbar from "../components/CustomerTopbar";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
 
@@ -492,53 +492,7 @@ function Transfer({ token, onNavigate, onLogout }) {
 
       <main className="main-area">
 
-        <header className="topbar">
-
-          <div className="mobile-brand">
-
-            <div className="sidebar-logo">
-              ₹
-            </div>
-
-            <strong>
-              SmartBank
-            </strong>
-
-          </div>
-
-          <div className="topbar-actions">
-
-            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
-              <span aria-hidden="true">↪</span> Sign out
-            </button>
-
-            <Notifications token={token}/>
-
-            <div className="topbar-divider" />
-
-            <div className="user-profile">
-
-              <div className="avatar">
-                {displayInitial()}
-              </div>
-
-              <div className="user-info">
-
-                <strong>
-                  {displayName()}
-                </strong>
-
-                <span>
-                  Customer
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </header>
+        <CustomerTopbar token={token} onLogout={onLogout} name={displayName()}/>
 
         <div className="page-content">
 
@@ -599,14 +553,14 @@ function Transfer({ token, onNavigate, onLogout }) {
                     {success.response?.status === "COMPLETED"
                       ? "Your transfer has been processed successfully."
                       : success.response?.status === "PENDING_VERIFICATION"
-                        ? "Your transfer is held until additional email verification and any cooling-off period are complete."
-                        : "Your transfer was blocked by the SmartBank risk engine."}
+                        ? "Your transfer is held. Verify now or wait until the hold expires."
+                        : success.response?.status==="FAILED" ? "Your transfer was cancelled. No money moved." : "Your transfer was blocked by the SmartBank risk engine."}
                   </p>
 
                 </div>
 
                 <span className="verified-badge">
-                  {success.response?.status === "COMPLETED" ? "✓ Completed" : success.response?.status === "PENDING_VERIFICATION" ? "! Pending Review" : "! Blocked"}
+                  {success.response?.status === "COMPLETED" ? "✓ Completed" : success.response?.status === "PENDING_VERIFICATION" ? "! Pending Review" : success.response?.status==="FAILED"?"Cancelled":"! Blocked"}
                 </span>
 
               </div>
@@ -661,10 +615,10 @@ function Transfer({ token, onNavigate, onLogout }) {
 
               </div>
 
-              {success.response?.status !== "COMPLETED" && <>
+              {["PENDING_VERIFICATION","PENDING","BLOCKED"].includes(success.response?.status) && <>
                 <p>{success.response.riskReason}</p>
                 <HeldTransfer key={success.response.transactionReference} reference={success.response.transactionReference}
-                  status={success.response.status} releaseAfter={success.response.releaseAfter} token={token}
+                  status={success.response.status} holdUntil={success.response.holdUntil} holdMode={success.response.holdMode} token={token} amount={success.amount} payee={success.beneficiary}
                   onLogout={onLogout} onComplete={response => {setSuccess(current => ({...current,response})); loadTransferData();}}/>
               </>}
 

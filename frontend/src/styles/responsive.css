@@ -39,7 +39,7 @@ img, svg, video { max-width: 100%; height: auto; }
   button, .nav-link, .password-toggle { min-height: 44px; }
   .topbar-actions { gap: 8px; }
   .topbar-signout { padding: 8px 12px; font-size: 14px; }
-  .notification-button { display: none; }
+  .notification-button { display: inline-flex; }
   .page-content { padding-left: 14px; padding-right: 14px; }
   .login-page { padding: 12px; }
   .login-form-panel { padding: 30px 20px; }

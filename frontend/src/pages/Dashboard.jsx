@@ -1,4 +1,5 @@
-import Notifications from "../components/Notifications";
+import HeldTransfer from "../components/HeldTransfer";
+import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
 import { apiFetch } from "../lib/api";
@@ -387,55 +388,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
             TOP BAR
         ================================================= */}
 
-        <header className="topbar">
-
-          <div className="mobile-brand">
-
-            <div className="sidebar-logo">
-              ₹
-            </div>
-
-            <strong>
-              SmartBank
-            </strong>
-
-          </div>
-
-          <div className="topbar-actions">
-
-            <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out">
-              <span aria-hidden="true">↪</span> Sign out
-            </button>
-
-            <Notifications token={token}/>
-
-            <div className="topbar-divider" />
-
-            <div className="user-profile">
-
-              <div className="avatar">
-                {displayName
-                  .charAt(0)
-                  .toUpperCase()}
-              </div>
-
-              <div className="user-info">
-
-                <strong>
-                  {displayName}
-                </strong>
-
-                <span>
-                  Customer
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </header>
+        <CustomerTopbar token={token} onLogout={onLogout} name={displayName}/>
 
         {/* =================================================
             PAGE CONTENT
@@ -732,6 +685,10 @@ function Dashboard({ token, onLogout, onNavigate }) {
               ================================================= */}
 
               <SpendingOverview transactions={transactions} />
+              <section className="information-card"><h2>Held transfers</h2>
+                {transactions.filter(t=>t.direction!=="RECEIVED"&&["PENDING","BLOCKED"].includes(t.status)).length===0&&<p>No held transfers.</p>}
+                {transactions.filter(t=>t.direction!=="RECEIVED"&&["PENDING","BLOCKED"].includes(t.status)).map(t=><HeldTransfer key={t.transactionReference} reference={t.transactionReference} status={t.status} holdUntil={t.holdUntil} holdMode={t.holdMode} amount={t.amount} payee={t.beneficiaryName} reason={t.riskReason} token={token} onLogout={onLogout} onComplete={loadDashboard}/>)}
+              </section>
 
               <section className="transactions-card">
 

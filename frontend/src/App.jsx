@@ -1,3 +1,4 @@
+import CancelHold from "./pages/CancelHold";
 import { Suspense, lazy, useEffect, useState } from "react";
 
 import Login from "./pages/Login";
@@ -41,7 +42,7 @@ function Loading() {
 
 function App() {
   const [path, navigate] = usePath();
-  useEffect(() => { loadAnalytics(); }, []);
+  useEffect(() => { if(path !== "/cancel-hold") loadAnalytics(); }, [path]);
 
   const [token, setToken] = useState(
     localStorage.getItem("smartbank_token")
@@ -110,6 +111,7 @@ function App() {
   );
 
   // Public pages (available signed in or out)
+  if (path === "/cancel-hold") return <CancelHold onNavigate={navigate}/>;
   if (path === "/privacy") return withChrome(<Privacy onNavigate={navigate} />);
   if (path === "/terms") return withChrome(<Terms onNavigate={navigate} />);
   if (!KNOWN_PATHS.includes(path)) return withChrome(<NotFound onNavigate={navigate} />);
