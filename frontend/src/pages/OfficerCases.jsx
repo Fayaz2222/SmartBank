@@ -84,7 +84,7 @@ export default function OfficerCases({ token, onLogout }) {
           <h1>Customer fraud reports</h1>
           <p>{count("OPEN")} open · {count("INVESTIGATING")} investigating · {cases.length} total</p>
         </div>
-        <button type="button" className="refresh-button" onClick={load}>↻ Refresh</button>
+        <button type="button" className="refresh-button" onClick={load}>Refresh</button>
       <BankArt kind="safety"/>
         </div>
 
@@ -120,7 +120,7 @@ export default function OfficerCases({ token, onLogout }) {
 
                   <div className="case-ai">
                     <button type="button" className="case-btn" disabled={busy === `ai-${c.id}`} onClick={() => summarize(c)}>
-                      {busy === `ai-${c.id}` ? "Summarising…" : "✦ AI summary"}
+                      {busy === `ai-${c.id}` ? "Summarising…" : "AI summary"}
                     </button>
                     {ai?.text && <div className="case-summary"><small>AI suggestion. Review before acting.</small><div className="case-summary-text"><Formatted text={ai.text} /></div></div>}
                     {ai?.error && <p className="case-err">{ai.error}</p>}

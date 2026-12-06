@@ -7,7 +7,7 @@
 .case-head { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 16px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
 .case-head small { flex-basis: 100%; opacity: .7; }
 .case-id { font-weight: 700; color: #0b5f58; }
-.case-status { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; }
+.case-status { font-size: 0.6875rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; }
 .s-open { background: #fff4e0; color: #8a5200; } .s-investigating { background: #e6f0ff; color: #0b3d91; }
 .s-resolved { background: #e3f6ee; color: #0b5f3a; } .s-rejected { background: #eceff1; color: #37474f; }
 .case-body { padding: 0 16px 16px; border-top: 1px solid var(--ui-border, #e6ecee); }
@@ -23,7 +23,7 @@
 .case-summary-text p { margin: 0 0 6px; line-height: 1.5; }
 .case-summary-text ul, .case-summary-text ol { margin: 0 0 6px; padding-left: 20px; }
 .case-thread { margin: 14px 0 6px; padding: 12px; border: 1px solid var(--ui-border, #dde5e8); border-radius: 12px; }
-.case-thread h3 { margin: 0 0 8px; font-size: 15px; }
+.case-thread h3 { margin: 0 0 8px; font-size: 0.9375rem; }
 .case-thread .case-btn { margin-top: 10px; }
 .case-muted { opacity: .7; margin: 0 0 8px; }
 .case-reply { background: #eef7f5; border-left: 4px solid #0b5f58; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }

@@ -147,12 +147,12 @@ function Login({ onLogin, onNavigate = () => {} }) {
           <p className="brand-tagline">Banking made simple, secure and smarter.</p></div>
           <BankArt kind="banking" priority className="login-hero-art"/>
           <div className="login-features">
-            <div><span>✓</span> Secure digital banking</div>
-            <div><span>✓</span> Real-time account monitoring</div>
-            <div><span>✓</span> Fast and secure transfers</div>
+            <div>Secure digital banking</div>
+            <div>Real-time account monitoring</div>
+            <div>Fast and secure transfers</div>
           </div>
           {mode === "login" && (
-            <button type="button" className="brand-cta" onClick={switchMode}>Open your free account <span aria-hidden="true">→</span></button>
+            <button type="button" className="brand-cta" onClick={switchMode}>Open your free account</button>
           )}
         </div>
         <div className="login-form-panel">
@@ -166,15 +166,15 @@ function Login({ onLogin, onNavigate = () => {} }) {
             {(mode === "login" || mode === "register" || mode === "forgot") && (
               <div className="form-group">
                 <label htmlFor="username">{mode === "forgot" ? "Username or Email" : "Username"}</label>
-                <div className="input-wrapper"><span className="input-icon">◉</span><input id="username" value={username} onChange={e => { setUsername(e.target.value); resetMessages(); }} placeholder={mode === "forgot" ? "Enter username or email" : "Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={60} disabled={loading} /></div>
+                <div className="input-wrapper"><input id="username" value={username} onChange={e => { setUsername(e.target.value); resetMessages(); }} placeholder={mode === "forgot" ? "Enter username or email" : "Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={60} disabled={loading} /></div>
               </div>
             )}
             {mode === "register" && <div className="form-group"><label htmlFor="email">Email</label><div className="input-wrapper"><span className="input-icon">@</span><input id="email" type="email" value={email} onChange={e => { setEmail(e.target.value); resetMessages(); }} placeholder="name@gmail.com" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={120} disabled={loading} /></div></div>}
             {mode === "verify" && <div className="form-group"><label htmlFor="verificationOtp">Email Verification Code</label><div className="input-wrapper"><span className="input-icon">#</span><input id="verificationOtp" inputMode="numeric" maxLength={6} value={verificationOtp} onChange={e => { setVerificationOtp(e.target.value.replace(/\D/g, "")); resetMessages(); }} placeholder="Enter 6-digit code" autoComplete="one-time-code" disabled={loading} /></div></div>}
             {mode === "reset" && <div className="form-group"><label htmlFor="resetToken">Reset Token</label><div className="input-wrapper"><span className="input-icon">#</span><input id="resetToken" value={resetToken} onChange={e => setResetToken(e.target.value)} placeholder="Secure token from your email link" disabled={loading} readOnly={Boolean(new URLSearchParams(window.location.search).get("resetToken"))} /></div></div>}
-            {(mode === "login" || mode === "register" || mode === "reset") && <div className="form-group"><label htmlFor="password">{mode === "reset" ? "New Password" : "Password"}</label><div className="input-wrapper"><span className="input-icon">●</span><input id="password" type={showPassword ? "text" : "password"} value={password} onChange={e => { setPassword(e.target.value); resetMessages(); }} placeholder={mode === "reset" ? "Enter new password" : "Enter your password"} autoComplete={mode === "login" ? "current-password" : "new-password"} disabled={loading} /><button type="button" className="password-toggle" aria-pressed={showPassword} aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)} disabled={loading}>{showPassword ? "Hide" : "Show"}</button></div></div>}
-            {(mode === "register" || mode === "reset") && <div className="form-group"><label htmlFor="confirmPassword">Confirm Password</label><div className="input-wrapper"><span className="input-icon">●</span><input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); resetMessages(); }} placeholder="Confirm password" autoComplete="new-password" disabled={loading} /></div></div>}
-            {message && <div className="login-success" role="status">✓ {message}</div>}
+            {(mode === "login" || mode === "register" || mode === "reset") && <div className="form-group"><label htmlFor="password">{mode === "reset" ? "New Password" : "Password"}</label><div className="input-wrapper"><input id="password" type={showPassword ? "text" : "password"} value={password} onChange={e => { setPassword(e.target.value); resetMessages(); }} placeholder={mode === "reset" ? "Enter new password" : "Enter your password"} autoComplete={mode === "login" ? "current-password" : "new-password"} disabled={loading} /><button type="button" className="password-toggle" aria-pressed={showPassword} aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)} disabled={loading}>{showPassword ? "Hide" : "Show"}</button></div></div>}
+            {(mode === "register" || mode === "reset") && <div className="form-group"><label htmlFor="confirmPassword">Confirm Password</label><div className="input-wrapper"><input id="confirmPassword" type={showPassword ? "text" : "password"} value={confirmPassword} onChange={e => { setConfirmPassword(e.target.value); resetMessages(); }} placeholder="Confirm password" autoComplete="new-password" disabled={loading} /></div></div>}
+            {message && <div className="login-success" role="status">{message}</div>}
             {error && <div className="login-error" role="alert"><span>!</span>{error}</div>}
             <button type="submit" className="login-button" disabled={loading}>
               {loading ? (
@@ -183,13 +183,13 @@ function Login({ onLogin, onNavigate = () => {} }) {
                 </>
               ) : (
                 <>
-                  {submitLabel}<span>→</span>
+                  {submitLabel}
                 </>
               )}
             </button>
           </form>
 
-          {mode === "login" && <button type="button" onClick={() => { setMode("forgot"); resetMessages(); }} disabled={loading} style={{ marginTop: 12, width: "100%", border: 0, background: "transparent", cursor: "pointer", fontWeight: 600, color: "#0b5f58" }}>Forgot your password?</button>}
+          {mode === "login" && <button type="button" onClick={() => { setMode("forgot"); resetMessages(); }} disabled={loading} className="link-button">Forgot your password?</button>}
           {mode === "login" || mode === "register" ? (
             <button type="button" className="switch-mode" onClick={switchMode} disabled={loading} style={{ marginTop: 8, width: "100%", border: 0, background: "transparent", cursor: "pointer", fontWeight: 600, color: "#0b5f58" }}>
               {mode === "login" ? "New to SmartBank? Create an account" : "Already have an account? Sign in"}
@@ -199,7 +199,7 @@ function Login({ onLogin, onNavigate = () => {} }) {
               Back to sign in
             </button>
           )}
-          <div className="login-footer"><span aria-hidden="true">🔒</span>Your connection is protected by secure authentication.</div>
+          <div className="login-footer">Your connection is protected by secure authentication.</div>
           <SiteFooter onNavigate={onNavigate} />
         </div>
       </section>

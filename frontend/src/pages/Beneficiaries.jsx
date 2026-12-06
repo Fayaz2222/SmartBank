@@ -582,7 +582,6 @@ function Beneficiaries({
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
             Dashboard
           </button>
 
@@ -592,7 +591,6 @@ function Beneficiaries({
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
             Transfer Money
           </button>
 
@@ -602,7 +600,6 @@ function Beneficiaries({
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -612,7 +609,6 @@ function Beneficiaries({
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
             Transactions
           </button>
 
@@ -630,7 +626,6 @@ function Beneficiaries({
               onNavigate("security")
             }
           >
-            <span>◇</span>
             Security
           </button>
 
@@ -640,7 +635,6 @@ function Beneficiaries({
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
             Safety Center
           </button>
 
@@ -650,7 +644,6 @@ function Beneficiaries({
               onNavigate("profile")
             }
           >
-            <span>◯</span>
             My Profile
           </button>
 
@@ -680,7 +673,6 @@ function Beneficiaries({
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
             Logout
           </button>
 
@@ -721,7 +713,7 @@ function Beneficiaries({
                 onNavigate("dashboard")
               }
             >
-              ← Back to Dashboard
+              Back to Dashboard
             </button>
 
           <BankArt kind="identity"/>
@@ -754,7 +746,7 @@ function Beneficiaries({
                 fontWeight: "600",
               }}
             >
-              ✓ {success}
+              {success}
             </div>
           )}
 
@@ -786,7 +778,7 @@ function Beneficiaries({
                     setSuccess("");
                   }}
                 >
-                  + Add Beneficiary
+                  Add Beneficiary
                 </button>
               )}
 
@@ -976,7 +968,7 @@ function Beneficiaries({
                   >
                     {saving
                       ? "Adding..."
-                      : "✓ Add Beneficiary"}
+                      : "Add Beneficiary"}
                   </button>
 
                   <button
@@ -1028,7 +1020,7 @@ function Beneficiaries({
                   loadBeneficiaries
                 }
               >
-                ↻ Refresh
+                Refresh
               </button>
 
             </div>
@@ -1043,7 +1035,6 @@ function Beneficiaries({
               >
 
                 <div>
-                  ♙
                 </div>
 
                 <h3>
@@ -1066,7 +1057,7 @@ function Beneficiaries({
                     setSuccess("");
                   }}
                 >
-                  + Add Beneficiary
+                  Add Beneficiary
                 </button>
 
               </div>
@@ -1109,7 +1100,6 @@ function Beneficiaries({
                           <div
                             className="transaction-icon"
                           >
-                            ♙
                           </div>
 
                           <div>
@@ -1263,7 +1253,7 @@ function Beneficiaries({
               </div>
 
               <span className="verified-badge">
-                ✓ Secure
+                Secure
               </span>
 
             </div>

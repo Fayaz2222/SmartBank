@@ -1,0 +1,192 @@
+/* =========================================================
+   SmartBank design system (loaded last).
+   One button system, fluid type that follows screen size,
+   and scroll containers that behave on touch and desktop.
+   No icons, glyphs or decoration on controls: text labels only.
+   ========================================================= */
+:root {
+  --btn-h: max(2.75rem, 44px);   /* never below a 44px touch target */
+  --btn-radius: 0.5rem;
+  --btn-on-primary: #ffffff;
+  --btn-border: #b9c8d2;
+  --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.35);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-h1: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  --fs-h2: clamp(1.2rem, 1.05rem + 0.7vw, 1.6rem);
+  --fs-h3: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+  --gap-ctl: clamp(0.5rem, 0.4rem + 0.5vw, 0.875rem);
+}
+:root[data-theme="dark"] {
+  --btn-on-primary: #04201d;
+  --btn-border: #3b5a61;
+  --focus-ring: 0 0 0 3px rgba(94, 234, 212, 0.45);
+}
+
+/* ---------- Fluid type: everything is rem, the root scales with the screen ---------- */
+html { font-size: clamp(15px, 0.86rem + 0.3vw, 17.5px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { font-size: var(--fs-body); line-height: 1.55; }
+h1 { font-size: var(--fs-h1); line-height: 1.2; }
+h2 { font-size: var(--fs-h2); line-height: 1.25; }
+h3 { font-size: var(--fs-h3); line-height: 1.3; }
+h1, h2, h3, h4 { text-wrap: balance; overflow-wrap: break-word; }
+p, li, dd { text-wrap: pretty; overflow-wrap: break-word; }
+small, .eyebrow { font-size: var(--fs-small); }
+.legal-content p, .legal-content li { max-width: 72ch; }
+input, select, textarea { font-size: 1rem; min-height: var(--btn-h); }   /* 16px+ stops iOS zoom on focus */
+label { font-size: var(--fs-small); }
+
+/* ---------- Buttons: one shape, one height, two weights ---------- */
+button, .btn, input[type="button"], input[type="submit"] {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  white-space: normal;
+  min-height: var(--btn-h);
+  padding: 0.625rem 1.125rem;
+  border-radius: var(--btn-radius);
+  box-shadow: none;
+  background-image: none;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid transparent; box-shadow: var(--focus-ring);
+}
+button:disabled, button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+/* Page stylesheets size some buttons on their own; this pins every named button to the same scale */
+body button:is(.primary-action-button, .transfer-submit-button, .login-button, .pe-save, .case-btn, .cookie-btn,
+  .back-dashboard-button, .refresh-button, .csv-button, .view-all-button, .secondary-button, .logout-button,
+  .link-button, .brand-cta) {
+  font-size: .9375rem; font-weight: 600; line-height: 1.25; min-height: var(--btn-h);
+  padding: .625rem 1.125rem; border-radius: var(--btn-radius); letter-spacing: 0; text-transform: none;
+}
+
+/* Primary: the one main action in a view */
+.primary-action-button, .transfer-submit-button, .login-button, .pe-save, .case-btn.primary,
+.cookie-btn.primary, .btn-primary {
+  background: var(--ui-primary); color: var(--btn-on-primary);
+  border: 1px solid var(--ui-primary);
+}
+.primary-action-button:hover:not(:disabled), .transfer-submit-button:hover:not(:disabled), .login-button:hover:not(:disabled),
+.pe-save:hover:not(:disabled), .case-btn.primary:hover:not(:disabled), .cookie-btn.primary:hover:not(:disabled) {
+  background: var(--ui-primary-strong); border-color: var(--ui-primary-strong);
+}
+.login-button, .transfer-submit-button { width: 100%; }
+
+/* Secondary: everything else that is a button */
+.back-dashboard-button, .refresh-button, .csv-button, .view-all-button, .secondary-button, .case-btn,
+.cookie-btn.secondary, .logout-button, .topbar-signout, .drawer-close, .theme-toggle,
+.notification-button, .mobile-menu-btn, .topbar-tool, .smartbot-close, .btn-secondary {
+  background: var(--ui-surface); color: var(--ui-text);
+  border: 1px solid var(--btn-border);
+}
+.back-dashboard-button:hover:not(:disabled), .refresh-button:hover:not(:disabled), .csv-button:hover:not(:disabled),
+.view-all-button:hover:not(:disabled), .secondary-button:hover:not(:disabled), .case-btn:not(.primary):hover:not(:disabled),
+.cookie-btn.secondary:hover:not(:disabled), .topbar-signout:hover, .theme-toggle:hover, .notification-button:hover,
+.mobile-menu-btn:hover, .topbar-tool:hover, .smartbot-close:hover, .drawer-close:hover {
+  background: var(--ui-primary-soft); border-color: var(--ui-primary); color: var(--ui-primary-strong);
+}
+.sidebar .logout-button { width: 100%; }
+
+/* Text-link style button (forgot password etc.) */
+.link-button { background: transparent; border: 0; min-height: var(--btn-h); width: 100%; margin-top: .5rem;
+  color: var(--ui-primary-strong); text-decoration: underline; text-underline-offset: 3px; }
+.link-button:hover { background: transparent; color: var(--ui-primary); }
+
+/* The call-to-action on the dark login panel */
+.brand-cta { background: transparent; color: #fff;
+  border: 1px solid rgba(255,255,255,.7); }
+.brand-cta:hover { background: rgba(255,255,255,.12); }
+
+/* Count on the alerts button is a plain number, no bubble art */
+.count-badge { display: inline-block; min-width: 1.25rem; padding: 0 .35rem; margin-left: .5rem; border-radius: 999px;
+  background: var(--ui-primary); color: var(--btn-on-primary); font-size: .75rem; line-height: 1.25rem; font-weight: 700; }
+.notification-button span:not(.count-badge) { all: unset; }
+
+/* Icon-free navigation */
+.nav-link { min-height: var(--btn-h); padding: .625rem .875rem; font-size: .9375rem; font-weight: 600; justify-content: flex-start; gap: 0; }
+.nav-link > span:empty, .nav-link span { display: none; }
+.bottom-nav button { font-size: .75rem; line-height: 1.2; }
+/* Top bar controls: same size and type at every width, labels never wrap */
+.shared-topbar :is(.topbar-tool, .theme-toggle, .notification-button, .topbar-signout, .mobile-menu-btn) {
+  width: auto; height: auto; min-width: 0; padding: .5rem 1rem; font-size: .875rem; font-weight: 600; white-space: nowrap;
+}
+@media (max-width: 47.99rem) {
+  .shared-topbar .topbar-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; gap: .5rem; }
+  .shared-topbar .notification-control { display: contents; }
+  .shared-topbar :is(.topbar-tool, .theme-toggle, .notification-button, .topbar-signout, .mobile-menu-btn) { width: auto; flex: 1 1 auto; }
+  .shared-topbar .mobile-menu-btn { flex: 0 0 auto; }
+}
+
+/* Quick actions are plain labelled buttons */
+.quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--gap-ctl); }
+.quick-actions > button { display: grid; gap: .25rem; justify-items: start; text-align: left; padding: .875rem 1rem;
+  background: var(--ui-surface); color: var(--ui-text); border: 1px solid var(--btn-border); }
+.quick-actions > button:hover { background: var(--ui-primary-soft); border-color: var(--ui-primary); }
+
+/* Empty icon boxes left by removed glyphs take no space */
+:is(.stat-icon, .transaction-icon, .transaction-stat-icon, .transaction-account-icon, .quick-action-icon,
+    .smartbot-avatar, .input-icon, .security-icon, .beneficiary-avatar-icon):empty { display: none; }
+.input-wrapper input { padding-left: 1rem; }
+
+/* Groups of buttons wrap instead of overflowing; stack full width on phones */
+.topbar-actions, .kyc-actions, .form-actions, .dialog-heading, .case-actions, .button-row,
+.transaction-filters, .toolbar-actions, .header-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-ctl);
+}
+.dialog-heading { justify-content: space-between; }
+@media (max-width: 30rem) {
+  .kyc-actions > button, .form-actions > button, .case-actions > button, .button-row > button,
+  .dialog-content button, .held-transfer button { flex: 1 1 100%; width: 100%; }
+  .page-heading, .section-header { align-items: stretch; }
+  .page-heading > button, .section-header > button, .card-heading > button { width: 100%; }
+}
+
+/* ---------- Scroll containers ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--btn-border) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--btn-border); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+.transaction-table-wrapper, .table-wrapper, .table-container, .transactions-table-wrap, .scroll-x {
+  max-width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain; scrollbar-gutter: stable;
+  border: 1px solid var(--ui-border); border-radius: var(--btn-radius);
+}
+.transaction-table { width: 100%; min-width: 40rem; border-collapse: collapse; }
+.transaction-table th { font-size: var(--fs-small); text-align: left; white-space: nowrap; }
+.transaction-table td { font-size: .9375rem; vertical-align: top; }
+
+.smartbot-body, .safety-chat, .notifications-dialog .dialog-content, .responsive-dialog .dialog-content,
+.notifications-panel, .scroll-y {
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+}
+.smartbot-body { scroll-padding-bottom: 1rem; }
+/* Long dashboard lists scroll inside their card on large screens; on phones the page itself scrolls */
+@media (min-width: 64rem) {
+  .transactions-card:not(.full-transactions-card) .transaction-list { max-height: min(60vh, 34rem); overflow-y: auto; overscroll-behavior: contain; padding-right: .25rem; }
+}
+.sidebar { overscroll-behavior: contain; }
+.main-area, .page-content { min-width: 0; }
+:is(.card, article, section) > * { min-width: 0; }
+
+/* Tablet and phone table-to-card behaviour already lives in adaptive.css; keep cards readable */
+@media (max-width: 47.99rem) {
+  .transaction-table { min-width: 0; }
+  .transaction-table-wrapper { border: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; animation: none !important; }
+}
+
+/* Floating theme switch on public pages: a normal labelled button, not a circle */
+.theme-toggle { width: auto; height: auto; white-space: nowrap; border-radius: var(--btn-radius); padding: .5rem 1rem; font-size: .875rem; }
+.public-tools .theme-toggle { width: auto; height: auto; min-width: var(--btn-h); }

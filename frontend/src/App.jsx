@@ -41,6 +41,7 @@ import "./styles/safety.css";
 import "./styles/adaptive.css";
 import "./styles/kyc.css";
 import "./styles/illustrations.css";
+import "./styles/design.css";
 
 function Loading() {
   return (

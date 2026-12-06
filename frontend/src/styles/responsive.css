@@ -20,7 +20,7 @@ img, svg, video { max-width: 100%; height: auto; }
 /* Single primary call to action on the landing/login screen */
 .brand-cta {
   margin-top: 28px; min-height: 48px; padding: 12px 22px; border: 0; border-radius: 14px;
-  background: #d9a441; color: #0d2b30; font-weight: 800; font-size: 16px; cursor: pointer;
+  background: #d9a441; color: #0d2b30; font-weight: 800; font-size: 1rem; cursor: pointer;
 }
 .brand-cta:hover { background: #e8b64f; }
 .switch-mode { min-height: 44px; }
@@ -35,10 +35,10 @@ img, svg, video { max-width: 100%; height: auto; }
 
 @media (max-width: 800px) {
   /* 16px inputs stop iOS from zooming on focus; comfortable touch targets */
-  input, select, textarea { font-size: 16px !important; }
+  input, select, textarea { font-size: 1rem !important; }
   button, .nav-link, .password-toggle { min-height: 44px; }
   .topbar-actions { gap: 8px; }
-  .topbar-signout { padding: 8px 12px; font-size: 14px; }
+  .topbar-signout { padding: 8px 12px; font-size: 0.875rem; }
   .notification-button { display: inline-flex; }
   .page-content { padding-left: 14px; padding-right: 14px; }
   .login-page { padding: 12px; }
@@ -48,7 +48,7 @@ img, svg, video { max-width: 100%; height: auto; }
 }
 @media (max-width: 400px) {
   .topbar-signout span { display: none; }
-  .login-heading h2 { font-size: 24px; }
+  .login-heading h2 { font-size: 1.5rem; }
 }
 @supports (padding: max(0px)) {
   .sidebar { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
@@ -83,7 +83,7 @@ img, svg, video { max-width: 100%; height: auto; }
   .transaction-table td:last-child { border-bottom: 0; }
   .transaction-table td::before {
     content: attr(data-label); flex: 0 0 auto; text-align: left;
-    font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ui-muted);
+    font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ui-muted);
   }
   .transaction-table td:first-child { display: block; text-align: left; border-bottom: 1px solid var(--ui-border); padding-bottom: 12px; }
   .transaction-table td:first-child::before { display: none; }

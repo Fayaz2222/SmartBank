@@ -15,7 +15,7 @@ function LegalShell({ title, description, onNavigate, children }) {
         <a href="/" className="legal-brand" onClick={home} aria-label="SmartBank home">
           <span className="legal-logo" aria-hidden="true">₹</span> SmartBank
         </a>
-        <a href="/" className="legal-back" onClick={home}>← Back to SmartBank</a>
+        <a href="/" className="legal-back" onClick={home}>Back to SmartBank</a>
       </header>
       <main className="legal-content" id="main">
         <div className="legal-intro illustrated-heading"><div><span className="eyebrow">SMARTBANK INFORMATION</span><h1>{title}</h1><p>Last updated: {UPDATED}</p></div><BankArt kind="safety"/></div>

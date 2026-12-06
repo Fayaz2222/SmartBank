@@ -117,7 +117,6 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
             Dashboard
           </button>
 
@@ -127,7 +126,6 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
             Transfer Money
           </button>
 
@@ -137,7 +135,6 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -147,7 +144,6 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
             Transactions
           </button>
 
@@ -165,7 +161,6 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("security")
             }
           >
-            <span>◇</span>
             Security
           </button>
 
@@ -175,7 +170,6 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
             Safety Center
           </button>
 
@@ -185,7 +179,6 @@ function Profile({ token, onLogout, onNavigate }) {
               onNavigate("profile")
             }
           >
-            <span>◯</span>
             My Profile
           </button>
 
@@ -213,7 +206,6 @@ function Profile({ token, onLogout, onNavigate }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
             Logout
           </button>
 
@@ -268,7 +260,7 @@ function Profile({ token, onLogout, onNavigate }) {
               className="refresh-button"
               onClick={loadProfile}
             >
-              ↻ Refresh
+              Refresh
             </button>
 
           <BankArt kind="identity"/>
@@ -317,7 +309,7 @@ function Profile({ token, onLogout, onNavigate }) {
               </div>
 
               <span className="verified-badge">
-                ✓ {customer?.status || "ACTIVE"}
+                {customer?.status || "ACTIVE"}
               </span>
 
             </div>
@@ -411,7 +403,7 @@ function Profile({ token, onLogout, onNavigate }) {
               </div>
 
               <span className="verified-badge">
-                ✓ Verified
+                Verified
               </span>
 
             </div>
@@ -529,7 +521,7 @@ function Profile({ token, onLogout, onNavigate }) {
                 onNavigate("dashboard")
               }
             >
-              ← Back to Dashboard
+              Back to Dashboard
             </button>
 
           </div>

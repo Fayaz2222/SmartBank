@@ -659,7 +659,6 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card balance-card">
             <div className="stat-top">
               <span>Customers</span>
-              <div className="stat-icon">♙</div>
             </div>
 
             <strong>
@@ -674,7 +673,6 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>Accounts</span>
-              <div className="stat-icon">▣</div>
             </div>
 
             <strong>
@@ -719,7 +717,6 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>Pending</span>
-              <div className="stat-icon">◷</div>
             </div>
 
             <strong>
@@ -734,7 +731,6 @@ function OfficerDashboard({ token, onLogout }) {
           <article className="stat-card">
             <div className="stat-top">
               <span>KYC</span>
-              <div className="stat-icon">✓</div>
             </div>
 
             <strong>
@@ -872,7 +868,7 @@ function OfficerDashboard({ token, onLogout }) {
           className="back-dashboard-button"
           onClick={loadCustomers}
         >
-          ↻ Refresh
+          Refresh
         </button>
 
       <BankArt kind="identity"/>
@@ -942,7 +938,6 @@ function OfficerDashboard({ token, onLogout }) {
                 <div className="transaction-main">
 
                   <div className="transaction-icon">
-                    ♙
                   </div>
 
                   <div>
@@ -1086,7 +1081,7 @@ function OfficerDashboard({ token, onLogout }) {
           className="back-dashboard-button"
           onClick={loadAccounts}
         >
-          ↻ Refresh
+          Refresh
         </button>
 
       <BankArt kind="banking"/>
@@ -1479,7 +1474,7 @@ function OfficerDashboard({ token, onLogout }) {
           className="back-dashboard-button"
           onClick={loadRiskAlerts}
         >
-          ↻ Refresh
+          Refresh
         </button>
 
       <BankArt kind="safety"/>
@@ -1628,7 +1623,7 @@ function OfficerDashboard({ token, onLogout }) {
           </div>
 
           <span className="verified-badge">
-            ✓ SECURE
+            SECURE
           </span>
 
         </div>
@@ -1685,7 +1680,7 @@ function OfficerDashboard({ token, onLogout }) {
             maxWidth: "200px",
           }}
         >
-          ↪ Logout
+          Logout
         </button>
 
       </section>
@@ -1734,7 +1729,6 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("dashboard")
             }
           >
-            <span>⌂</span>
             Dashboard
           </button>
 
@@ -1748,7 +1742,6 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("customers")
             }
           >
-            <span>♙</span>
             Customers
           </button>
 
@@ -1762,7 +1755,6 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("accounts")
             }
           >
-            <span>▣</span>
             Accounts
           </button>
 
@@ -1776,7 +1768,6 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("transactions")
             }
           >
-            <span>▤</span>
             Transactions
           </button>
 
@@ -1804,7 +1795,6 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("cases")
             }
           >
-            <span>⚑</span>
             Fraud Cases
           </button>
 
@@ -1818,7 +1808,6 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("kyc")
             }
           >
-            <span>✓</span>
             KYC Verification
           </button>
 
@@ -1840,7 +1829,6 @@ function OfficerDashboard({ token, onLogout }) {
               navigate("settings")
             }
           >
-            <span>⚙</span>
             Settings
           </button>
 
@@ -1870,7 +1858,6 @@ function OfficerDashboard({ token, onLogout }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
             Logout
           </button>
 

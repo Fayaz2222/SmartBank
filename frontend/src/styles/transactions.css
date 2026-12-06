@@ -42,7 +42,7 @@
   );
 
   color: #ffffff;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
 }
 
@@ -54,21 +54,21 @@
 
 .transaction-account-info span,
 .transaction-account-balance span {
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: #8a9aa1;
 }
 
 .transaction-account-info strong {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: #10222a;
   letter-spacing: 0.03em;
 }
 
 .transaction-account-info small {
   color: #5b6b73;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .transaction-account-balance {
@@ -82,7 +82,7 @@
 
 .transaction-account-balance strong {
   color: #10222a;
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 
 /* =========================================================
@@ -122,7 +122,7 @@
   border-radius: 12px;
 
   font-weight: 700;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .transaction-stat-icon.total {
@@ -153,12 +153,12 @@
 
 .transaction-stat-card span {
   color: #5b6b73;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .transaction-stat-card strong {
   color: #10222a;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 /* =========================================================
@@ -177,7 +177,7 @@
   background: #eef4f2;
   color: #5b6b73;
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -216,7 +216,7 @@
 
 .transaction-search span {
   color: #8a9aa1;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 
 .transaction-search input {
@@ -228,7 +228,7 @@
   background: transparent;
 
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #10222a;
 }
 
@@ -250,7 +250,7 @@
   color: #4a5c63;
 
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   outline: none;
   cursor: pointer;
@@ -283,7 +283,7 @@
 
   color: #5b6b73;
 
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
 
   letter-spacing: 0.08em;
@@ -338,7 +338,7 @@
 
   color: #4a5c63;
 
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 
@@ -350,12 +350,12 @@
 
 .transaction-main strong {
   color: #1e293b;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .transaction-main span {
   color: #8a9aa1;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 /* =========================================================
@@ -365,7 +365,7 @@
 .reference-cell strong {
   color: #4a5c63;
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 
   font-family: monospace;
@@ -377,7 +377,7 @@
 
 .transaction-amount {
   color: #10222a;
-  font-size: 13px;
+  font-size: 0.8125rem;
   white-space: nowrap;
 }
 
@@ -393,7 +393,7 @@
 
   border-radius: 20px;
 
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
 
   letter-spacing: 0.03em;
@@ -436,7 +436,7 @@
 
   border-radius: 7px;
 
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
 }
 
@@ -461,7 +461,7 @@
 
 .transaction-date {
   color: #5b6b73;
-  font-size: 12px;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
@@ -491,21 +491,21 @@
 
   color: #5b6b73;
 
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .empty-state h3 {
   margin: 0 0 7px;
 
   color: #2c3e45;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .empty-state p {
   margin: 0;
 
   color: #8a9aa1;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 /* =========================================================
@@ -558,6 +558,6 @@
   }
 
   .transaction-account-balance strong {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }

@@ -52,18 +52,18 @@ textarea { resize: vertical; }
 .shared-topbar .topbar-actions { flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; }
 .shared-topbar .user-profile { flex: 0 1 auto; max-width: 230px; }
 .shared-topbar .user-info { display: block; min-width: 0; }
-.shared-topbar .user-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.shared-topbar .user-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8125rem; }
 .shared-topbar .avatar { flex: 0 0 40px; width: 40px; height: 40px; }
 .shared-topbar :is(.topbar-tool,.theme-toggle,.notification-button,.topbar-signout,.mobile-menu-btn) {
   position: static; min-height: 44px; height: auto; width: auto; min-width: 44px;
   flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: 10px;
-  background: var(--ui-surface); color: var(--ui-text); box-shadow: none; font-size: 14px; font-weight: 700;
+  background: var(--ui-surface); color: var(--ui-text); box-shadow: none; font-size: 0.875rem; font-weight: 700;
 }
-.shared-topbar .theme-toggle { font-size: 20px; padding: 8px; }
-.shared-topbar .notification-button { font-size: 17px; padding: 8px; }
+.shared-topbar .theme-toggle { font-size: 1.25rem; padding: 8px; }
+.shared-topbar .notification-button { font-size: 1.0625rem; padding: 8px; }
 .notification-control { flex: 0 0 auto; }
-.shared-topbar .mobile-menu-btn { display: none; font-size: 21px; padding: 8px; }
+.shared-topbar .mobile-menu-btn { display: none; font-size: 1.3125rem; padding: 8px; }
 .shared-topbar .topbar-signout { order: 0; color: var(--ui-primary-strong); border-color: var(--ui-border); }
 .shared-topbar :is(.topbar-tool,.theme-toggle,.notification-button,.topbar-signout,.mobile-menu-btn):hover {
   background: var(--ui-primary-soft); color: var(--ui-primary-strong);
@@ -189,7 +189,7 @@ textarea { resize: vertical; }
   .transaction-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .transaction-table tr { padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-surface); }
   .transaction-table td { text-align: left; padding: 10px 0; border: 0; border-bottom: 1px dashed var(--ui-border); }
-  .transaction-table td::before { display: block; content: attr(data-label); color: var(--ui-muted); font-size: 11px; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
+  .transaction-table td::before { display: block; content: attr(data-label); color: var(--ui-muted); font-size: 0.6875rem; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; }
   .transaction-table td:first-child::before { display: none; }
   .transaction-table td:last-child { border-bottom: 0; }
   .transaction-table td .held-transfer { max-width: none; }
@@ -216,7 +216,7 @@ textarea { resize: vertical; }
   .sidebar-brand { display: flex; }
   .sidebar-section-title, .sidebar-bottom { display: block; }
   .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
-  .sidebar .nav-link { width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px; font-size: 15px; }
+  .sidebar .nav-link { width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 12px; font-size: 0.9375rem; }
   .drawer-overlay { display: block; position: fixed; inset: 0; z-index: 110; background: rgba(8,20,24,.5); opacity: 0; visibility: hidden; pointer-events:none; }
   body.nav-open .drawer-overlay { opacity: 1; visibility: visible; pointer-events:auto; }
   body.nav-open { overflow: hidden; }
@@ -230,8 +230,8 @@ textarea { resize: vertical; }
   .shared-topbar .topbar-actions { gap: 8px; }
   .shared-topbar .user-profile { max-width: 150px; }
   .bottom-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); position: fixed; bottom: 0; left: 0; right:0; z-index:80; background:var(--ui-surface); border-top:1px solid var(--ui-border); padding:6px max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px)); }
-  .bottom-nav button { min-width: 0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; min-height:54px; padding:4px 2px; border:0; border-radius:10px; background:transparent; color:var(--ui-muted); font:inherit; font-size:11px; font-weight:700; }
-  .bottom-nav button .ico { font-size:19px; line-height:1; }
+  .bottom-nav button { min-width: 0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; min-height:54px; padding:4px 2px; border:0; border-radius:10px; background:transparent; color:var(--ui-muted); font:inherit; font-size:0.6875rem; font-weight:700; }
+  .bottom-nav button .ico { font-size:1.1875rem; line-height:1; }
   .bottom-nav button[aria-current="page"] { background:var(--ui-primary-soft); color:var(--ui-primary-strong); }
   html { scroll-padding-bottom: var(--tabbar-height); }
 }
@@ -243,7 +243,7 @@ textarea { resize: vertical; }
   .shared-topbar :is(.topbar-tool,.topbar-signout,.theme-toggle,.notification-button) { min-width: 44px; width: 44px; height: 44px; padding: 6px; }
   .shared-topbar .topbar-brand { gap: 8px; }
   .shared-topbar .mobile-brand .sidebar-logo { width: 30px; height: 30px; flex-shrink: 0; }
-  .shared-topbar .mobile-brand strong { font-size: 14px; }
+  .shared-topbar .mobile-brand strong { font-size: 0.875rem; }
   .shared-topbar .mobile-menu-btn { min-width: 44px; width:44px; }
   .cookie-banner .cookie-actions { flex: 1 1 100%; }
   .login-container { grid-template-columns: minmax(0,1fr); min-height: 0; }
@@ -264,12 +264,12 @@ textarea { resize: vertical; }
 }
 @media (max-height: 480px) and (max-width: 1000px) {
   .bottom-nav button { min-height: 44px; flex-direction: row; gap: 4px; }
-  .bottom-nav button .ico { font-size: 16px; }
+  .bottom-nav button .ico { font-size: 1rem; }
   .smartbot-panel.responsive-dialog { height: calc(100dvh - 16px); }
   .login-page { align-items: flex-start; }
 }
 @media (pointer: coarse) {
-  :is(input,select,textarea) { font-size: 16px; }
+  :is(input,select,textarea) { font-size: 1rem; }
   :is(.back-dashboard-button,.transfer-submit-button,.csv-button,.nav-link,.topbar-tool,.topbar-signout) { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {

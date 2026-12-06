@@ -384,7 +384,6 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("dashboard")
             }
           >
-            <span>⌂</span>
             Dashboard
           </button>
 
@@ -394,7 +393,6 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("transfer")
             }
           >
-            <span>↗</span>
             Transfer Money
           </button>
 
@@ -404,7 +402,6 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("beneficiaries")
             }
           >
-            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -414,7 +411,6 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("transactions")
             }
           >
-            <span>▤</span>
             Transactions
           </button>
 
@@ -432,7 +428,6 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("security")
             }
           >
-            <span>◇</span>
             Security
           </button>
 
@@ -442,7 +437,6 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("safety")
             }
           >
-            <span>🛡</span>
             Safety Center
           </button>
 
@@ -452,7 +446,6 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("profile")
             }
           >
-            <span>◯</span>
             My Profile
           </button>
 
@@ -482,7 +475,6 @@ function Transfer({ token, onNavigate, onLogout }) {
             className="logout-button"
             onClick={onLogout}
           >
-            <span>↪</span>
             Logout
           </button>
 
@@ -523,7 +515,7 @@ function Transfer({ token, onNavigate, onLogout }) {
                 onNavigate("dashboard")
               }
             >
-              ← Back to Dashboard
+              Back to Dashboard
             </button>
 
           <BankArt kind="banking"/>
@@ -563,7 +555,7 @@ function Transfer({ token, onNavigate, onLogout }) {
                 </div>
 
                 <span className="verified-badge">
-                  {success.response?.status === "COMPLETED" ? "✓ Completed" : success.response?.status === "PENDING_VERIFICATION" ? "! Pending Review" : success.response?.status==="FAILED"?"Cancelled":"! Blocked"}
+                  {success.response?.status === "COMPLETED" ? "Completed" : success.response?.status === "PENDING_VERIFICATION" ? "! Pending Review" : success.response?.status==="FAILED"?"Cancelled":"! Blocked"}
                 </span>
 
               </div>
@@ -864,7 +856,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               </div>
 
               <span className="verified-badge">
-                ✓ Protected
+                Protected
               </span>
 
             </div>

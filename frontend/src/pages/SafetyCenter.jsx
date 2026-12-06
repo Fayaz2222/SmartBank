@@ -69,7 +69,6 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
 
   const navBtn = (page, icon, label, active) => (
     <button className={`nav-link${active ? " active" : ""}`} onClick={() => onNavigate(page)}>
-      <span>{icon}</span>
       {label}
     </button>
   );
@@ -84,19 +83,19 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
         </div>
         <div className="sidebar-section-title">MAIN MENU</div>
         <nav className="sidebar-nav">
-          {navBtn("dashboard", "⌂", "Dashboard")}
-          {navBtn("transfer", "↗", "Transfer Money")}
-          {navBtn("beneficiaries", "♙", "Beneficiaries")}
-          {navBtn("transactions", "▤", "Transactions")}
+          {navBtn("dashboard", "", "Dashboard")}
+          {navBtn("transfer", "", "Transfer Money")}
+          {navBtn("beneficiaries", "", "Beneficiaries")}
+          {navBtn("transactions", "", "Transactions")}
         </nav>
         <div className="sidebar-section-title">SECURITY</div>
         <nav className="sidebar-nav">
-          {navBtn("safety", "🛡", "Safety Center", true)}
-          {navBtn("security", "◇", "Security")}
-          {navBtn("profile", "◯", "My Profile")}
+          {navBtn("safety", "", "Safety Center", true)}
+          {navBtn("security", "", "Security")}
+          {navBtn("profile", "", "My Profile")}
         </nav>
         <div className="sidebar-bottom">
-          <button className="logout-button" onClick={onLogout}><span>↪</span>Logout</button>
+          <button className="logout-button" onClick={onLogout}>Logout</button>
         </div>
       </aside>
 
@@ -110,7 +109,7 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
               <h1>Report fraud &amp; get safety help</h1>
               <p>Tell us about suspicious activity or ask for general safety guidance.</p>
             </div>
-            <button className="back-dashboard-button" onClick={() => onNavigate("dashboard")}>← Back to Dashboard</button>
+            <button className="back-dashboard-button" onClick={() => onNavigate("dashboard")}>Back to Dashboard</button>
           <BankArt kind="safety"/>
         </div>
 

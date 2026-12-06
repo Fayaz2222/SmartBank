@@ -84,13 +84,13 @@
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 800;
 }
 
 .login-brand-panel h1 {
   margin: 0;
-  font-size: 44px;
+  font-size: 2.75rem;
   letter-spacing: -1.5px;
 }
 
@@ -111,7 +111,7 @@
   align-items: center;
   gap: 12px;
   color: rgba(255, 255, 255, 0.88);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .login-features span {
@@ -123,7 +123,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.14);
   color: #9ff5d7;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .login-form-panel {
@@ -144,14 +144,14 @@
 .login-heading h2 {
   margin: 0 0 10px;
   color: #10222a;
-  font-size: 34px;
+  font-size: 2.125rem;
   letter-spacing: -1px;
 }
 
 .login-heading p {
   margin: 0;
   color: #7b8497;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .form-group {
@@ -162,7 +162,7 @@
   display: block;
   margin-bottom: 9px;
   color: #1f4549;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -176,7 +176,7 @@
   position: absolute;
   left: 15px;
   color: #8993a8;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .input-wrapper input {
@@ -207,7 +207,7 @@
   border: 0;
   background: transparent;
   color: #0f766e;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -221,7 +221,7 @@
   border-radius: 10px;
   background: #fff5f5;
   color: #c53030;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .login-error span {
@@ -234,7 +234,7 @@
   background: #c53030;
   color: white;
   font-weight: 800;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .login-button {
@@ -278,7 +278,7 @@
   gap: 7px;
   margin-top: 28px;
   color: #8fa3a3;
-  font-size: 11px;
+  font-size: 0.6875rem;
   text-align: center;
 }
 
@@ -310,11 +310,11 @@
     display: block;
     margin-bottom: 18px;
     color: #0f766e;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 800;
   }
 
   .login-heading h2 {
-    font-size: 29px;
+    font-size: 1.8125rem;
   }
 }

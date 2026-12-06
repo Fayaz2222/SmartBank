@@ -65,7 +65,7 @@ form:has(> .transfer-form-group) { display: flex; flex-direction: column; gap: 1
 
 /* Transaction extra filters + CSV */
 .transaction-filters-extra { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 12px; }
-.transaction-filters-extra label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; flex: 1 1 130px; min-width: 0; }
+.transaction-filters-extra label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; font-weight: 600; flex: 1 1 130px; min-width: 0; }
 .transaction-filters-extra input { min-height: 44px; padding: 0 12px; border: 1px solid var(--ui-border, #c7d3d8); border-radius: 10px; font: inherit; width: 100%; box-sizing: border-box; background: var(--ui-surface, #fff); color: inherit; }
 .csv-button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #0b5f58; background: #fff; color: #0b5f58; font: inherit; font-weight: 700; cursor: pointer; }
 .csv-button:disabled { opacity: .5; cursor: default; }

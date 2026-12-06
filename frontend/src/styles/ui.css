@@ -214,7 +214,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 .transaction-row { border-color: var(--ui-border); }
 .information-grid { border-color: var(--ui-border); }
 .transaction-table-wrapper { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: 14px; box-shadow: none; }
-.transaction-table th { background: var(--ui-surface-2); color: var(--ui-muted); border-color: var(--ui-border); text-transform: uppercase; letter-spacing: 0.04em; font-size: 12px; }
+.transaction-table th { background: var(--ui-surface-2); color: var(--ui-muted); border-color: var(--ui-border); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; }
 .transaction-table td { border-color: var(--ui-border); color: var(--ui-text); }
 .transaction-table tbody tr:hover { background: var(--ui-surface-2); }
 .beneficiary-alert { border: 1px solid var(--ui-border); border-radius: 14px; box-shadow: none; background: var(--ui-surface); }
@@ -250,15 +250,15 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 /* ---------- Spending overview ---------- */
 .spending-card { margin-top: 18px; padding: 24px; }
 .spending-card .section-header { align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-.spending-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--ui-muted); }
+.spending-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.8125rem; font-weight: 700; color: var(--ui-muted); }
 .spending-legend span { display: inline-flex; align-items: center; gap: 8px; }
 .spending-legend span::before { content: ""; width: 12px; height: 12px; border-radius: 3px; }
 .spending-legend .in::before { background: var(--ui-in); }
 .spending-legend .out::before { background: var(--ui-out); }
 .spending-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 20px; }
 .spending-totals > div { padding: 14px 16px; border-radius: 14px; background: var(--ui-surface-2); border: 1px solid var(--ui-border); }
-.spending-totals span { display: block; font-size: 13px; color: var(--ui-muted); }
-.spending-totals strong { display: block; margin-top: 4px; font-size: 20px; letter-spacing: -0.02em; }
+.spending-totals span { display: block; font-size: 0.8125rem; color: var(--ui-muted); }
+.spending-totals strong { display: block; margin-top: 4px; font-size: 1.25rem; letter-spacing: -0.02em; }
 .spending-totals strong.in { color: var(--ui-in); }
 .spending-totals strong.out { color: var(--ui-out); }
 .spending-chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; height: 200px; padding: 16px 14px 10px; border-radius: 14px; background: var(--ui-surface-2); border: 1px solid var(--ui-border); box-shadow: none; }
@@ -267,8 +267,8 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 .spending-bar { width: 38%; max-width: 22px; border-radius: 6px 6px 2px 2px; box-shadow: none; }
 .spending-bar.in { background: var(--ui-in); }
 .spending-bar.out { background: var(--ui-out); }
-.spending-month > span { font-size: 12px; font-weight: 700; color: var(--ui-muted); }
-.spending-empty { margin: 18px 0 4px; padding: 20px; border-radius: 14px; background: var(--ui-surface-2); border: 1px dashed var(--ui-border); color: var(--ui-muted); font-size: 14px; line-height: 1.6; }
+.spending-month > span { font-size: 0.75rem; font-weight: 700; color: var(--ui-muted); }
+.spending-empty { margin: 18px 0 4px; padding: 20px; border-radius: 14px; background: var(--ui-surface-2); border: 1px dashed var(--ui-border); color: var(--ui-muted); font-size: 0.875rem; line-height: 1.6; }
 
 /* ---------- Theme toggle ---------- */
 .theme-toggle {
@@ -277,7 +277,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
   display: grid; place-items: center;
   background: var(--ui-surface); color: var(--ui-primary-strong);
   border: 1px solid var(--ui-border); box-shadow: var(--ui-shadow);
-  font-size: 20px; line-height: 1; cursor: pointer;
+  font-size: 1.25rem; line-height: 1; cursor: pointer;
 }
 .theme-toggle:hover { border-color: var(--ui-primary); }
 
@@ -305,7 +305,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
   .sidebar-brand { display: flex; }
   .sidebar-bottom { display: block; margin-top: auto; }
   .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
-  .nav-link { width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 14px; font-size: 15px; white-space: normal; }
+  .nav-link { width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 13px 14px; font-size: 0.9375rem; white-space: normal; }
   .nav-link.active::before { display: block; left: -16px; }
   .drawer-overlay { display: block; position: fixed; inset: 0; z-index: 110; background: rgba(8, 20, 24, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   body.nav-open .drawer-overlay { opacity: 1; pointer-events: auto; }
@@ -316,7 +316,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
     position: fixed; top: 10px; left: 10px; z-index: 70;
     width: 46px; height: 46px; border-radius: 12px;
     background: var(--ui-surface); color: var(--ui-text);
-    border: 1px solid var(--ui-border); font-size: 22px; cursor: pointer;
+    border: 1px solid var(--ui-border); font-size: 1.375rem; cursor: pointer;
   }
   .topbar { padding-left: 66px; padding-right: 12px; height: 66px; }
   .topbar .mobile-brand { margin-left: 0; }
@@ -332,9 +332,9 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     min-height: 54px; padding: 4px 2px; border: 0; border-radius: 12px;
     background: transparent; color: var(--ui-muted);
-    font-size: 11px; font-weight: 700; cursor: pointer;
+    font-size: 0.6875rem; font-weight: 700; cursor: pointer;
   }
-  .bottom-nav button span.ico { font-size: 19px; line-height: 1; }
+  .bottom-nav button span.ico { font-size: 1.1875rem; line-height: 1; }
   .bottom-nav button[aria-current="page"] { background: var(--ui-primary-soft); color: var(--ui-primary-strong); }
 
   .theme-toggle { bottom: 92px; right: 12px; width: 42px; height: 42px; }

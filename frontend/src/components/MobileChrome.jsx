@@ -2,10 +2,10 @@ import { useEffect, useContext, useRef } from "react";
 import { NavigationContext } from "../lib/navigation";
 
 const ITEMS = [
-  ["dashboard", "⌂", "Home"],
-  ["transfer", "↗", "Transfer"],
-  ["beneficiaries", "♙", "Payees"],
-  ["transactions", "▤", "Activity"],
+  ["dashboard", "", "Home"],
+  ["transfer", "", "Transfer"],
+  ["beneficiaries", "", "Payees"],
+  ["transactions", "", "Activity"],
 ];
 
 // Phone/tablet navigation: a menu button that opens the sidebar as a drawer,
@@ -60,19 +60,17 @@ export default function MobileChrome({ role, activePage, onNavigate }) {
       <div className="drawer-overlay" onClick={() => setOpen(false)} aria-hidden="true" />
       {!isOfficer && (
         <nav className="bottom-nav" aria-label="Main navigation">
-          {ITEMS.map(([page, icon, label]) => (
+          {ITEMS.map(([page, , label]) => (
             <button
               key={page}
               type="button"
               aria-current={activePage === page ? "page" : undefined}
               onClick={() => onNavigate(page)}
             >
-              <span className="ico" aria-hidden="true">{icon}</span>
               {label}
             </button>
           ))}
           <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}>
-            <span className="ico" aria-hidden="true">☰</span>
             More
           </button>
         </nav>

@@ -10,7 +10,7 @@ export default function CustomerTopbar({ token, onLogout, name = "Customer", off
       <div className="topbar-brand">
         <button type="button" className="mobile-menu-btn" aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open} aria-controls="banking-navigation" onClick={() => setOpen(!open)}>
-          <span aria-hidden="true">☰</span>
+          Menu
         </button>
         <div className="mobile-brand"><div className="sidebar-logo" aria-hidden="true">₹</div><strong>SmartBank</strong></div>
       </div>
@@ -20,7 +20,7 @@ export default function CustomerTopbar({ token, onLogout, name = "Customer", off
         </div>
         {!officer && <Notifications token={token}/>}
         <ThemeToggle/>
-        <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out"><span aria-hidden="true">↪</span><span className="signout-label">Sign out</span></button>
+        <button type="button" className="topbar-signout" onClick={onLogout} aria-label="Sign out"><span className="signout-label">Sign out</span></button>
       </div>
     </header>
   );

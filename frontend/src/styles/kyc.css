@@ -13,7 +13,7 @@
 .kyc-card .kyc-check {display:flex;gap:10px;align-items:flex-start;font-weight:500;}
 .kyc-check input {width:20px;height:20px;min-height:20px;flex-shrink:0;margin:3px 0 0;}
 .kyc-steps {list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin:20px 0;}
-.kyc-steps li {padding:10px;border-radius:8px;border:1px solid var(--ui-border);font-size:13px;color:var(--ui-muted);}
+.kyc-steps li {padding:10px;border-radius:8px;border:1px solid var(--ui-border);font-size:0.8125rem;color:var(--ui-muted);}
 .kyc-steps .done {background:var(--ui-primary-soft);color:var(--ui-primary-strong);}
 .kyc-steps li[aria-current=step] {border:2px solid var(--ui-primary-strong);font-weight:700;}
 .kyc-image {display:block;width:100%;max-height:420px;object-fit:contain;border-radius:10px;border:1px solid var(--ui-border);background:var(--ui-surface-2);margin-top:8px;}
