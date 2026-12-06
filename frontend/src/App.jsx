@@ -40,6 +40,7 @@ import "./styles/cases.css";
 import "./styles/safety.css";
 import "./styles/adaptive.css";
 import "./styles/kyc.css";
+import "./styles/illustrations.css";
 
 function Loading() {
   return (

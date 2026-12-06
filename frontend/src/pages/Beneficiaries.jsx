@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
@@ -695,7 +696,7 @@ function Beneficiaries({
 
         <div className="page-content">
 
-          <div className="page-heading">
+          <div className="page-heading illustrated-heading">
 
             <div>
 
@@ -723,7 +724,8 @@ function Beneficiaries({
               ← Back to Dashboard
             </button>
 
-          </div>
+          <BankArt kind="identity"/>
+        </div>
 
           {error && (
             <div

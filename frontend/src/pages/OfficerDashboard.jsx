@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import ResponsiveDialog from "../components/ResponsiveDialog";
 import CustomerTopbar from "../components/CustomerTopbar";
@@ -629,7 +630,7 @@ function OfficerDashboard({ token, onLogout }) {
   const DashboardHome = () => (
 
     <>
-      <div className="page-heading">
+      <div className="page-heading illustrated-heading">
 
         <div>
 
@@ -648,7 +649,8 @@ function OfficerDashboard({ token, onLogout }) {
 
         </div>
 
-      </div>
+      <BankArt kind="banking"/>
+        </div>
 
       {dashboard && (
 
@@ -850,7 +852,7 @@ function OfficerDashboard({ token, onLogout }) {
   const CustomersPage = () => (
 
     <>
-      <div className="page-heading">
+      <div className="page-heading illustrated-heading">
 
         <div>
           <span className="eyebrow">
@@ -873,7 +875,8 @@ function OfficerDashboard({ token, onLogout }) {
           ↻ Refresh
         </button>
 
-      </div>
+      <BankArt kind="identity"/>
+        </div>
 
       <section className="transactions-card">
 
@@ -1063,7 +1066,7 @@ function OfficerDashboard({ token, onLogout }) {
   const AccountsPage = () => (
 
     <>
-      <div className="page-heading">
+      <div className="page-heading illustrated-heading">
 
         <div>
           <span className="eyebrow">
@@ -1086,7 +1089,8 @@ function OfficerDashboard({ token, onLogout }) {
           ↻ Refresh
         </button>
 
-      </div>
+      <BankArt kind="banking"/>
+        </div>
 
       <section className="transactions-card">
 
@@ -1233,7 +1237,7 @@ function OfficerDashboard({ token, onLogout }) {
   const TransactionsPage = () => (
 
     <>
-      <div className="page-heading">
+      <div className="page-heading illustrated-heading">
 
         <div>
           <span className="eyebrow">
@@ -1289,7 +1293,8 @@ function OfficerDashboard({ token, onLogout }) {
 
         </select>
 
-      </div>
+      <BankArt kind="banking"/>
+        </div>
 
       <section className="transactions-card">
 
@@ -1454,7 +1459,7 @@ function OfficerDashboard({ token, onLogout }) {
   const RiskPage = () => (
 
     <>
-      <div className="page-heading">
+      <div className="page-heading illustrated-heading">
 
         <div>
           <span className="eyebrow">
@@ -1477,7 +1482,8 @@ function OfficerDashboard({ token, onLogout }) {
           ↻ Refresh
         </button>
 
-      </div>
+      <BankArt kind="safety"/>
+        </div>
 
       <section className="transactions-card">
 
@@ -1588,7 +1594,7 @@ function OfficerDashboard({ token, onLogout }) {
   const SettingsPage = () => (
 
     <>
-      <div className="page-heading">
+      <div className="page-heading illustrated-heading">
 
         <div>
           <span className="eyebrow">
@@ -1604,7 +1610,8 @@ function OfficerDashboard({ token, onLogout }) {
           </p>
         </div>
 
-      </div>
+      <BankArt kind="safety"/>
+        </div>
 
       <section className="information-card">
 

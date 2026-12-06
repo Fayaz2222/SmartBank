@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import { useEffect, useState, useCallback } from "react";
 const API=import.meta.env.VITE_API_URL || "http://localhost:8081";
 const api=async(token,path,options={})=>{
@@ -41,7 +42,8 @@ export default function OfficerKyc({token}){
     try{const r=await api(token,"/api/admin/kyc/queue");setItems(await r.json());}catch(e){setError(e.message);}
   },[token]);
   useEffect(()=>{let active=true;api(token,"/api/admin/kyc/queue").then(r=>r.json()).then(data=>{if(active)setItems(data);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[token]);
-  return <><div className="page-heading"><div><span className="eyebrow">COMPLIANCE</span><h1>KYC Verification</h1><p>Review submitted identity documents and selfies.</p></div><button className="back-dashboard-button" onClick={()=>{setSelected(null);load();}}>↻ Refresh queue</button></div>
+  return <><div className="page-heading illustrated-heading"><div><span className="eyebrow">COMPLIANCE</span><h1>KYC Verification</h1><p>Review submitted identity documents and selfies.</p></div><button className="back-dashboard-button" onClick={()=>{setSelected(null);load();}}>↻ Refresh queue</button><BankArt kind="identity"/>
+        </div>
     {error&&<p className="dashboard-error" role="alert">{error}</p>}
     {selected?<Review key={selected.id} item={selected} token={token} onClose={()=>setSelected(null)} onDone={()=>{setSelected(null);load();}}/>:<section className="transactions-card"><h2>Awaiting review</h2>{!items?<p>Loading submissions…</p>:items.length===0?<p>No pending KYC submissions.</p>:items.map(item=><article className="kyc-queue-row" key={item.id}><div><strong>{item.fullName}</strong><p>Customer #{item.customerId} · {item.documentType?.replaceAll("_"," ")}</p><small>{new Date(item.submittedAt).toLocaleString()}</small></div><button className="primary-action-button" onClick={()=>setSelected(item)}>Review documents</button></article>)}</section>}
   </>;

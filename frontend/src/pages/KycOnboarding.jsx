@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import { useEffect, useRef, useState } from "react";
 
 const API=import.meta.env.VITE_API_URL || "http://localhost:8081";
@@ -120,9 +121,9 @@ export default function KycOnboarding({token,status,onStatus,onLogout}) {
   return <main className="kyc-shell">
     <div className="kyc-brand"><strong>SmartBank</strong><button type="button" className="back-dashboard-button" onClick={onLogout}>Sign out</button></div>
     <section className="kyc-card">
-      <span className="eyebrow">IDENTITY VERIFICATION</span>
+      <div className="kyc-intro illustrated-heading"><div><span className="eyebrow">IDENTITY VERIFICATION</span>
       <h1>{submitted?"Your KYC is under review":locked?"Banking access restricted":"Complete your KYC"}</h1>
-      <p>{submitted?"A bank officer will review your submitted identity and selfie. Your account will be available after approval.":locked?"Contact bank support to resolve your account status.":"Verify your identity before your savings account and banking features are enabled."}</p>
+      <p>{submitted?"A bank officer will review your submitted identity and selfie. Your account will be available after approval.":locked?"Contact bank support to resolve your account status.":"Verify your identity before your savings account and banking features are enabled."}</p></div><BankArt kind="identity"/></div>
       {error&&<p className="dashboard-error" role="alert">{error}</p>}
       {(submitted||locked)?<div className="kyc-stack"><span className="status-pill">{locked?lastStatus.customerStatus:"Submitted · awaiting review"}</span>{lastStatus.submittedAt&&<p>Submitted: {new Date(lastStatus.submittedAt).toLocaleString()}</p>}<button className="primary-action-button" type="button" onClick={refresh} disabled={busy}>{busy?"Checking…":"Refresh status"}</button></div>:<>
         {lastStatus.kycStatus==="REJECTED"&&<div className="dashboard-error"><strong>Changes required</strong><p>{lastStatus.rejectionReason}</p><p>Correct the details and submit a new PDF and live selfie.</p></div>}

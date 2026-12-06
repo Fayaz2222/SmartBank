@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import HeldTransfer from "../components/HeldTransfer";
 import CustomerTopbar from "../components/CustomerTopbar";
@@ -411,7 +412,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
           {activePage === "dashboard" && (
             <>
 
-              <div className="page-heading">
+              <div className="page-heading illustrated-heading">
 
                 <div>
 
@@ -437,7 +438,8 @@ function Dashboard({ token, onLogout, onNavigate }) {
                   ↻ Refresh
                 </button>
 
-              </div>
+              <BankArt kind="banking"/>
+        </div>
 
               {/* =================================================
                   STAT CARDS

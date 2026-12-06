@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import { useCallback, useEffect, useState } from "react";
 import Formatted from "../components/Formatted";
 
@@ -77,14 +78,15 @@ export default function OfficerCases({ token, onLogout }) {
 
   return (
     <div className="cases-page">
-      <div className="page-heading">
+      <div className="page-heading illustrated-heading">
         <div>
           <span className="eyebrow">FRAUD CASES</span>
           <h1>Customer fraud reports</h1>
           <p>{count("OPEN")} open · {count("INVESTIGATING")} investigating · {cases.length} total</p>
         </div>
         <button type="button" className="refresh-button" onClick={load}>↻ Refresh</button>
-      </div>
+      <BankArt kind="safety"/>
+        </div>
 
       <div className="cases-tabs" role="tablist">
         {["ALL", ...STATUSES].map((s) => (

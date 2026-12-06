@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import { useEffect, useRef, useState } from "react";
 import SiteFooter from "../components/SiteFooter";
 import "../styles/login.css";
@@ -141,9 +142,10 @@ function Login({ onLogin, onNavigate = () => {} }) {
       <div className="login-background-shape shape-two" />
       <section className="login-container">
         <div className="login-brand-panel">
-          <div className="brand-mark">₹</div>
+          <div className="login-brand-copy"><div className="brand-mark" aria-hidden="true">₹</div>
           <h1>SmartBank</h1>
-          <p className="brand-tagline">Banking made simple, secure and smarter.</p>
+          <p className="brand-tagline">Banking made simple, secure and smarter.</p></div>
+          <BankArt kind="banking" priority className="login-hero-art"/>
           <div className="login-features">
             <div><span>✓</span> Secure digital banking</div>
             <div><span>✓</span> Real-time account monitoring</div>

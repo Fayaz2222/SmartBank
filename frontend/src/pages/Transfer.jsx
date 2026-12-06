@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import { apiFetch, displayName } from "../lib/api";
 import { useEffect, useState } from "react";
@@ -497,7 +498,7 @@ function Transfer({ token, onNavigate, onLogout }) {
 
         <div className="page-content">
 
-          <div className="page-heading">
+          <div className="page-heading illustrated-heading">
 
             <div>
 
@@ -525,7 +526,8 @@ function Transfer({ token, onNavigate, onLogout }) {
               ← Back to Dashboard
             </button>
 
-          </div>
+          <BankArt kind="banking"/>
+        </div>
 
           {error && (
             <div className="dashboard-error">

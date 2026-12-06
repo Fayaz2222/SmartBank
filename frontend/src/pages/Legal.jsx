@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import { useDocumentMeta } from "../lib/seo";
 import SiteFooter from "../components/SiteFooter";
 import "../styles/legal.css";
@@ -17,8 +18,7 @@ function LegalShell({ title, description, onNavigate, children }) {
         <a href="/" className="legal-back" onClick={home}>← Back to SmartBank</a>
       </header>
       <main className="legal-content" id="main">
-        <h1>{title}</h1>
-        <p className="legal-updated">Last updated: {UPDATED}</p>
+        <div className="legal-intro illustrated-heading"><div><span className="eyebrow">SMARTBANK INFORMATION</span><h1>{title}</h1><p>Last updated: {UPDATED}</p></div><BankArt kind="safety"/></div>
         {children}
       </main>
       <SiteFooter onNavigate={onNavigate} />

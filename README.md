@@ -203,3 +203,9 @@ The scheduler runs every minute; a transaction row lock serializes releases, can
 - ID PDFs are validated by content and flattened with PDFBox; selfies are decoded and bounded to 5 MiB and 16 megapixels. Both are re-encoded as JPEG without original metadata, randomly named and encrypted using AES-GCM inside a private database table. File views, submissions and decisions record actor, action, time and IP. Images are never sent to SmartBot. The browser requires live camera capture (no file picker); this is not biometric liveness or anti-spoofing verification.
 - Set a stable `SMARTBANK_KYC_STORAGE_KEY` (32+ characters) before storing documents; when omitted, the existing JWT secret is used as a fallback. Do not rotate the storage key without migrating ciphertext.
 - This is a demonstration, not automated identity or liveness verification. Use synthetic/redacted sample documents only. Production deployment would require formal retention/deletion, identity/liveness controls and security/compliance review.
+
+### Responsive visual assets
+
+SmartBank uses three original generated illustrations (banking, identity and safety) in the sign-in screen and customer/officer page headers. The local WebP assets in `frontend/public/art/` have 360px and 720px responsive variants, reserved intrinsic aspect ratios, and decorative alternative text. No external image service or tracking request is used. The banking forms and controls remain separate from the artwork.
+
+Run the visual viewport smoke check with the Vite development server running, using Python Playwright and Chromium: `python frontend/tests/illustration_smoke.py`.

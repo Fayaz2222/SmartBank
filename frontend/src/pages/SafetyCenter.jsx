@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import CustomerTopbar from "../components/CustomerTopbar";
 import { useCallback, useEffect, useState } from "react";
@@ -103,14 +104,15 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
         <CustomerTopbar token={token} onLogout={onLogout} name={displayName()}/>
 
         <div className="page-content">
-          <div className="page-heading">
+          <div className="page-heading illustrated-heading">
             <div>
               <span className="eyebrow">SAFETY CENTER</span>
               <h1>Report fraud &amp; get safety help</h1>
               <p>Tell us about suspicious activity or ask for general safety guidance.</p>
             </div>
             <button className="back-dashboard-button" onClick={() => onNavigate("dashboard")}>← Back to Dashboard</button>
-          </div>
+          <BankArt kind="safety"/>
+        </div>
 
           <div className="safety-grid">
         <section className="safety-card">

@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import HeldTransfer from "../components/HeldTransfer";
 import { downloadStatementPdf } from "../lib/statementPdf";
@@ -415,7 +416,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
           {/* PAGE HEADING */}
 
-          <div className="page-heading">
+          <div className="page-heading illustrated-heading">
 
             <div>
 
@@ -441,7 +442,8 @@ function Transactions({ token, onNavigate, onLogout }) {
               ↻ Refresh
             </button>
 
-          </div>
+          <BankArt kind="banking"/>
+        </div>
 
           {/* ACCOUNT SUMMARY */}
 

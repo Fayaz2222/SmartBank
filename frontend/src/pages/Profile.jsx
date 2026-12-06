@@ -1,3 +1,4 @@
+import BankArt from "../components/BankArt";
 import DrawerClose from "../components/DrawerClose";
 import CustomerTopbar from "../components/CustomerTopbar";
 import { useEffect, useState } from "react";
@@ -244,7 +245,7 @@ function Profile({ token, onLogout, onNavigate }) {
             </div>
           )}
 
-          <div className="page-heading">
+          <div className="page-heading illustrated-heading">
 
             <div>
 
@@ -270,7 +271,8 @@ function Profile({ token, onLogout, onNavigate }) {
               ↻ Refresh
             </button>
 
-          </div>
+          <BankArt kind="identity"/>
+        </div>
 
           {/* PROFILE HEADER */}
 
