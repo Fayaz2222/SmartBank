@@ -1,8 +1,10 @@
 package com.fayaz.smartbank.controller;
 
 import com.fayaz.smartbank.entity.FraudReport;
+import com.fayaz.smartbank.entity.FraudReportMessage;
 import com.fayaz.smartbank.entity.Role;
 import com.fayaz.smartbank.entity.User;
+import com.fayaz.smartbank.repository.FraudReportMessageRepository;
 import com.fayaz.smartbank.repository.FraudReportRepository;
 import com.fayaz.smartbank.repository.UserRepository;
 import com.fayaz.smartbank.service.AssistantService;
@@ -35,6 +37,7 @@ public class FraudReportController {
     static final Set<String> STATUSES = Set.of("OPEN", "INVESTIGATING", "RESOLVED", "REJECTED");
 
     private final FraudReportRepository repository;
+    private final FraudReportMessageRepository messageRepository;
     private final UserRepository userRepository;
     private final MailService mailService;
     private final AssistantService assistantService;
@@ -66,8 +69,12 @@ public class FraudReportController {
     }
 
     @GetMapping("/mine")
-    public ResponseEntity<List<FraudReport>> mine(Authentication authentication) {
-        return ResponseEntity.ok(repository.findByReporterUserIdOrderByCreatedAtDesc(currentUser(authentication).getId()));
+    public ResponseEntity<List<Map<String, Object>>> mine(Authentication authentication) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (FraudReport r : repository.findByReporterUserIdOrderByCreatedAtDesc(currentUser(authentication).getId())) {
+            out.add(toCustomerView(r));
+        }
+        return ResponseEntity.ok(out);
     }
 
     @GetMapping("/all")
@@ -105,6 +112,28 @@ public class FraudReportController {
         return ResponseEntity.ok(toOfficerView(repository.save(report)));
     }
 
+    /** Officer replies to the customer. The customer sees it under their report. Internal notes stay private. */
+    @PostMapping("/{id}/reply")
+    public ResponseEntity<Map<String, Object>> reply(@PathVariable Long id, @RequestBody Map<String, String> body,
+                                                     Authentication authentication) {
+        User officer = requireOfficer(authentication);
+        FraudReport report = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
+        String text = body.getOrDefault("message", "").trim();
+        if (text.length() < 2 || text.length() > 2000) {
+            throw new IllegalArgumentException("Reply must be 2-2000 characters.");
+        }
+        messageRepository.save(FraudReportMessage.builder()
+                .reportId(report.getId())
+                .authorRole("OFFICER")
+                .authorName("SmartBank Support")
+                .message(text)
+                .build());
+        report.setReviewedBy(officer.getUsername());
+        repository.save(report);
+        notifyCustomerOfReply(report);
+        return ResponseEntity.ok(toOfficerView(report));
+    }
+
     /** AI-written summary for an officer to review. It is a suggestion only and changes nothing. */
     @PostMapping("/{id}/summary")
     public ResponseEntity<Map<String, Object>> summary(@PathVariable Long id, Authentication authentication) {
@@ -112,6 +141,50 @@ public class FraudReportController {
         FraudReport r = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
         String text = assistantService.summarizeCase(r.getCategory(), r.getTransactionReference(), r.getDescription());
         return ResponseEntity.ok(Map.of("summary", text));
+    }
+
+    private List<Map<String, Object>> repliesOf(FraudReport r) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (FraudReportMessage m : messageRepository.findByReportIdOrderByCreatedAtAsc(r.getId())) {
+            Map<String, Object> x = new LinkedHashMap<>();
+            x.put("id", m.getId());
+            x.put("from", m.getAuthorName());
+            x.put("message", m.getMessage());
+            x.put("createdAt", m.getCreatedAt());
+            out.add(x);
+        }
+        return out;
+    }
+
+    /** What a customer may see: their report, its status and officer replies, but never internal notes. */
+    private Map<String, Object> toCustomerView(FraudReport r) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", r.getId());
+        m.put("category", r.getCategory());
+        m.put("transactionReference", r.getTransactionReference());
+        m.put("description", r.getDescription());
+        m.put("status", r.getStatus());
+        m.put("createdAt", r.getCreatedAt());
+        m.put("updatedAt", r.getUpdatedAt());
+        m.put("replies", repliesOf(r));
+        return m;
+    }
+
+    private void notifyCustomerOfReply(FraudReport report) {
+        CompletableFuture.runAsync(() -> {
+            try {
+                userRepository.findById(report.getReporterUserId()).ifPresent(u -> {
+                    if (u.getEmail() != null && !u.getEmail().isBlank()) {
+                        mailService.send(u.getEmail(), "SmartBank: reply to your fraud report #" + report.getId(),
+                                "Hello " + u.getUsername() + ",\n\nOur team replied to your fraud report #" + report.getId()
+                                        + ". Sign in to SmartBank and open the Safety Center to read it.\n\n"
+                                        + "SmartBank will never ask for your password, PIN or OTP.\n\n- SmartBank");
+                    }
+                });
+            } catch (Exception e) {
+                log.warn("Reply notification failed: {}", e.getMessage());
+            }
+        });
     }
 
     private Map<String, Object> toOfficerView(FraudReport r) {
@@ -125,6 +198,7 @@ public class FraudReportController {
         m.put("reviewedBy", r.getReviewedBy());
         m.put("createdAt", r.getCreatedAt());
         m.put("updatedAt", r.getUpdatedAt());
+        m.put("replies", repliesOf(r));
         m.put("reporter", userRepository.findById(r.getReporterUserId()).map(User::getUsername).orElse("unknown"));
         return m;
     }

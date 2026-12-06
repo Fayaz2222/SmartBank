@@ -22,3 +22,10 @@
 .case-summary { white-space: normal; }
 .case-summary-text p { margin: 0 0 6px; line-height: 1.5; }
 .case-summary-text ul, .case-summary-text ol { margin: 0 0 6px; padding-left: 20px; }
+.case-thread { margin: 14px 0 6px; padding: 12px; border: 1px solid var(--ui-border, #dde5e8); border-radius: 12px; }
+.case-thread h3 { margin: 0 0 8px; font-size: 15px; }
+.case-thread .case-btn { margin-top: 10px; }
+.case-muted { opacity: .7; margin: 0 0 8px; }
+.case-reply { background: #eef7f5; border-left: 4px solid #0b5f58; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.case-reply p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.case-reply small { opacity: .7; }

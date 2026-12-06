@@ -23,6 +23,7 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState(null);
   const [reports, setReports] = useState([]);
+  const [openReport, setOpenReport] = useState(null);
 
 
   const call = useCallback(async (path, options = {}) => {
@@ -147,14 +148,32 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
               <h2>Your reports</h2>
               {reports.length === 0 ? <p className="safety-hint">No reports yet.</p> : (
                 <ul className="safety-list">
-                  {reports.map((r) => (
-                    <li key={r.id}>
+              {reports.map((r) => {
+                const isOpen = openReport === r.id;
+                const replies = r.replies || [];
+                return (
+                  <li key={r.id} className="safety-report">
+                    <button type="button" className="safety-report-head" aria-expanded={isOpen} onClick={() => setOpenReport(isOpen ? null : r.id)}>
                       <strong>{CATEGORIES.find(([v]) => v === r.category)?.[1] || r.category}</strong>
                       <span className="safety-chip">{r.status}</span>
+                      {replies.length > 0 && <span className="safety-chip reply">{replies.length} {replies.length === 1 ? "reply" : "replies"}</span>}
                       <small>{new Date(r.createdAt).toLocaleString()}</small>
-                    </li>
-                  ))}
-                </ul>
+                    </button>
+                    {isOpen && (
+                      <div className="safety-report-body">
+                        <p className="safety-you">{r.description}</p>
+                        {replies.length === 0 ? <p className="safety-hint">No reply from SmartBank yet. We will update you here.</p> : replies.map((m) => (
+                          <div key={m.id} className="safety-reply">
+                            <p>{m.message}</p>
+                            <small>{m.from} · {new Date(m.createdAt).toLocaleString()}</small>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
               )}
             </section>
 

@@ -19,6 +19,7 @@ export default function OfficerCases({ token, onLogout }) {
   const [drafts, setDrafts] = useState({});
   const [summaries, setSummaries] = useState({});
   const [busy, setBusy] = useState(null);
+  const [replyDrafts, setReplyDrafts] = useState({});
 
   const call = useCallback(async (path, options = {}) => {
     const res = await fetch(`${API_URL}${path}`, { ...options, headers });
@@ -47,6 +48,18 @@ export default function OfficerCases({ token, onLogout }) {
       const updated = await call(`/api/fraud-reports/${c.id}`, { method: "PATCH", body: JSON.stringify({ status: d.status, notes: d.notes }) });
       setCases((list) => list.map((x) => (x.id === c.id ? updated : x)));
       setDrafts((all) => { const n = { ...all }; delete n[c.id]; return n; });
+    } catch (e) { setError(e.message); }
+    finally { setBusy(null); }
+  };
+
+  const sendReply = async (c) => {
+    const text = (replyDrafts[c.id] || "").trim();
+    if (text.length < 2) return;
+    setBusy(`reply-${c.id}`); setError("");
+    try {
+      const updated = await call(`/api/fraud-reports/${c.id}/reply`, { method: "POST", body: JSON.stringify({ message: text }) });
+      setCases((list) => list.map((x) => (x.id === c.id ? updated : x)));
+      setReplyDrafts((d) => ({ ...d, [c.id]: "" }));
     } catch (e) { setError(e.message); }
     finally { setBusy(null); }
   };
@@ -112,11 +125,28 @@ export default function OfficerCases({ token, onLogout }) {
                     {ai?.error && <p className="case-err">{ai.error}</p>}
                   </div>
 
+                  <div className="case-thread">
+                    <h3>Conversation with customer</h3>
+                    {(c.replies || []).length === 0 && <p className="case-muted">No reply sent yet.</p>}
+                    {(c.replies || []).map((r) => (
+                      <div key={r.id} className="case-reply">
+                        <p>{r.message}</p>
+                        <small>{r.from} · {new Date(r.createdAt).toLocaleString()}</small>
+                      </div>
+                    ))}
+                    <label htmlFor={`rp-${c.id}`}>Reply to customer (they will see this)</label>
+                    <textarea id={`rp-${c.id}`} rows={3} maxLength={2000} value={replyDrafts[c.id] || ""}
+                      onChange={(e) => setReplyDrafts((d) => ({ ...d, [c.id]: e.target.value }))} />
+                    <button type="button" className="case-btn primary" disabled={busy === `reply-${c.id}` || (replyDrafts[c.id] || "").trim().length < 2} onClick={() => sendReply(c)}>
+                      {busy === `reply-${c.id}` ? "Sending…" : "Send reply"}
+                    </button>
+                  </div>
+
                   <label htmlFor={`st-${c.id}`}>Status</label>
                   <select id={`st-${c.id}`} value={d.status} onChange={(e) => setDraft(c, { status: e.target.value })}>
                     {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
-                  <label htmlFor={`nt-${c.id}`}>Officer notes</label>
+                  <label htmlFor={`nt-${c.id}`}>Internal notes (customer cannot see)</label>
                   <textarea id={`nt-${c.id}`} rows={3} maxLength={2000} value={d.notes} onChange={(e) => setDraft(c, { notes: e.target.value })} />
                   <div className="case-actions">
                     <button type="button" className="case-btn primary" disabled={busy === `save-${c.id}`} onClick={() => save(c)}>
