@@ -92,12 +92,12 @@ export default function SmartBot({ token, onLogout }) {
       {open && (
         <ResponsiveDialog className="smartbot-panel" label="SmartBot chat" onClose={() => setOpen(false)}>
           <header className="smartbot-head">
-            
+            <div className="smartbot-avatar" aria-hidden="true">✦</div>
             <div>
               <strong>SmartBot</strong>
               <span>SmartBank safety assistant</span>
             </div>
-            <button type="button" className="smartbot-close" onClick={() => setOpen(false)} aria-label="Close chat">Close</button>
+            <button type="button" className="smartbot-close" onClick={() => setOpen(false)} aria-label="Close chat">✕</button>
           </header>
 
           <div className="smartbot-body" aria-live="polite">
@@ -132,7 +132,7 @@ export default function SmartBot({ token, onLogout }) {
               disabled={available === false}
               onChange={(e) => setInput(e.target.value)}
             />
-            <button type="submit" disabled={busy || !input.trim() || available === false} aria-label="Send">Send</button>
+            <button type="submit" disabled={busy || !input.trim() || available === false} aria-label="Send">➤</button>
           </form>
         </ResponsiveDialog>
       )}

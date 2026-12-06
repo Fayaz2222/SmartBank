@@ -409,6 +409,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("dashboard")
             }
           >
+            <span>⌂</span>
             Dashboard
           </button>
 
@@ -418,6 +419,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("transfer")
             }
           >
+            <span>↗</span>
             Transfer Money
           </button>
 
@@ -427,6 +429,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("beneficiaries")
             }
           >
+            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -436,6 +439,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("transactions")
             }
           >
+            <span>▤</span>
             Transactions
           </button>
 
@@ -453,6 +457,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("security")
             }
           >
+            <span>◇</span>
             Security
           </button>
 
@@ -462,6 +467,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("safety")
             }
           >
+            <span>🛡</span>
             Safety Center
           </button>
 
@@ -471,6 +477,7 @@ function Security({ token, onLogout, onNavigate }) {
               onNavigate("profile")
             }
           >
+            <span>◯</span>
             My Profile
           </button>
 
@@ -502,6 +509,7 @@ function Security({ token, onLogout, onNavigate }) {
             className="logout-button"
             onClick={onLogout}
           >
+            <span>↪</span>
             Logout
           </button>
 
@@ -823,6 +831,7 @@ function Security({ token, onLogout, onNavigate }) {
               >
 
                 <div>
+                  📱
                 </div>
 
                 <h3>
@@ -866,6 +875,7 @@ function Security({ token, onLogout, onNavigate }) {
                         <div
                           className="transaction-icon"
                         >
+                          📱
                         </div>
 
                         <div>

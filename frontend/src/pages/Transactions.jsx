@@ -292,6 +292,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("dashboard")
             }
           >
+            <span>⌂</span>
             Dashboard
           </button>
 
@@ -301,6 +302,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("transfer")
             }
           >
+            <span>↗</span>
             Transfer Money
           </button>
 
@@ -310,6 +312,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("beneficiaries")
             }
           >
+            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -319,6 +322,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("transactions")
             }
           >
+            <span>▤</span>
             Transactions
           </button>
 
@@ -336,6 +340,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("security")
             }
           >
+            <span>◇</span>
             Security
           </button>
 
@@ -345,6 +350,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("safety")
             }
           >
+            <span>🛡</span>
             Safety Center
           </button>
 
@@ -354,6 +360,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               onNavigate("profile")
             }
           >
+            <span>◯</span>
             My Profile
           </button>
 
@@ -380,6 +387,7 @@ function Transactions({ token, onNavigate, onLogout }) {
             className="logout-button"
             onClick={onLogout}
           >
+            <span>↪</span>
             Logout
           </button>
 
@@ -487,6 +495,7 @@ function Transactions({ token, onNavigate, onLogout }) {
             <article className="transaction-stat-card">
 
               <div className="transaction-stat-icon total">
+                ▤
               </div>
 
               <div>
@@ -504,6 +513,7 @@ function Transactions({ token, onNavigate, onLogout }) {
             <article className="transaction-stat-card">
 
               <div className="transaction-stat-icon completed">
+                ✓
               </div>
 
               <div>
@@ -521,6 +531,7 @@ function Transactions({ token, onNavigate, onLogout }) {
             <article className="transaction-stat-card">
 
               <div className="transaction-stat-icon pending">
+                ◷
               </div>
 
               <div>
@@ -587,6 +598,7 @@ function Transactions({ token, onNavigate, onLogout }) {
 
               <div className="transaction-search">
 
+                <span>⌕</span>
 
                 <input
                   type="text"
@@ -687,6 +699,7 @@ function Transactions({ token, onNavigate, onLogout }) {
               <div className="empty-state">
 
                 <div>
+                  ▤
                 </div>
 
                 <h3>
@@ -768,13 +781,13 @@ function Transactions({ token, onNavigate, onLogout }) {
                                 <div className="transaction-icon">
                                   {type ===
                                   "TRANSFER"
-                                    ? ""
+                                    ? "↗"
                                     : type ===
                                       "DEPOSIT"
-                                    ? ""
+                                    ? "↓"
                                     : type ===
                                       "WITHDRAWAL"
-                                    ? ""
+                                    ? "↑"
                                     : "₹"}
                                 </div>
 

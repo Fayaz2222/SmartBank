@@ -384,6 +384,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("dashboard")
             }
           >
+            <span>⌂</span>
             Dashboard
           </button>
 
@@ -393,6 +394,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("transfer")
             }
           >
+            <span>↗</span>
             Transfer Money
           </button>
 
@@ -402,6 +404,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("beneficiaries")
             }
           >
+            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -411,6 +414,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("transactions")
             }
           >
+            <span>▤</span>
             Transactions
           </button>
 
@@ -428,6 +432,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("security")
             }
           >
+            <span>◇</span>
             Security
           </button>
 
@@ -437,6 +442,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("safety")
             }
           >
+            <span>🛡</span>
             Safety Center
           </button>
 
@@ -446,6 +452,7 @@ function Transfer({ token, onNavigate, onLogout }) {
               onNavigate("profile")
             }
           >
+            <span>◯</span>
             My Profile
           </button>
 
@@ -475,6 +482,7 @@ function Transfer({ token, onNavigate, onLogout }) {
             className="logout-button"
             onClick={onLogout}
           >
+            <span>↪</span>
             Logout
           </button>
 

@@ -37,7 +37,7 @@ function ThemeToggle() {
       aria-pressed={isDark}
       title={isDark ? "Light mode" : "Dark mode"}
     >
-      {isDark ? "Light" : "Dark"}
+      <span aria-hidden="true">{isDark ? "☀" : "☾"}</span>
     </button>
   );
 }

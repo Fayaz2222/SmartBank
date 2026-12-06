@@ -69,6 +69,7 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
 
   const navBtn = (page, icon, label, active) => (
     <button className={`nav-link${active ? " active" : ""}`} onClick={() => onNavigate(page)}>
+      <span>{icon}</span>
       {label}
     </button>
   );
@@ -83,19 +84,19 @@ export default function SafetyCenter({ token, onLogout, onNavigate }) {
         </div>
         <div className="sidebar-section-title">MAIN MENU</div>
         <nav className="sidebar-nav">
-          {navBtn("dashboard", "", "Dashboard")}
-          {navBtn("transfer", "", "Transfer Money")}
-          {navBtn("beneficiaries", "", "Beneficiaries")}
-          {navBtn("transactions", "", "Transactions")}
+          {navBtn("dashboard", "⌂", "Dashboard")}
+          {navBtn("transfer", "↗", "Transfer Money")}
+          {navBtn("beneficiaries", "♙", "Beneficiaries")}
+          {navBtn("transactions", "▤", "Transactions")}
         </nav>
         <div className="sidebar-section-title">SECURITY</div>
         <nav className="sidebar-nav">
-          {navBtn("safety", "", "Safety Center", true)}
-          {navBtn("security", "", "Security")}
-          {navBtn("profile", "", "My Profile")}
+          {navBtn("safety", "🛡", "Safety Center", true)}
+          {navBtn("security", "◇", "Security")}
+          {navBtn("profile", "◯", "My Profile")}
         </nav>
         <div className="sidebar-bottom">
-          <button className="logout-button" onClick={onLogout}>Logout</button>
+          <button className="logout-button" onClick={onLogout}><span>↪</span>Logout</button>
         </div>
       </aside>
 

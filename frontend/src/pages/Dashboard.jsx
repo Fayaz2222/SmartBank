@@ -177,9 +177,9 @@ function Dashboard({ token, onLogout, onNavigate }) {
   // =====================================================
 
   const getTransactionIcon = (type) => {
-    if (type === "TRANSFER") return "";
-    if (type === "DEPOSIT") return "";
-    if (type === "WITHDRAWAL") return "";
+    if (type === "TRANSFER") return "↗";
+    if (type === "DEPOSIT") return "↓";
+    if (type === "WITHDRAWAL") return "↑";
 
     return "₹";
   };
@@ -276,6 +276,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("dashboard")
             }
           >
+            <span>⌂</span>
             Dashboard
           </button>
 
@@ -285,6 +286,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("transfer")
             }
           >
+            <span>↗</span>
             Transfer Money
           </button>
 
@@ -294,6 +296,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("beneficiaries")
             }
           >
+            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -303,6 +306,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("transactions")
             }
           >
+            <span>▤</span>
             Transactions
           </button>
 
@@ -320,6 +324,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("security")
             }
           >
+            <span>◇</span>
             Security
           </button>
 
@@ -329,6 +334,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("safety")
             }
           >
+            <span>🛡</span>
             Safety Center
           </button>
 
@@ -338,6 +344,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
               handleNavigation("profile")
             }
           >
+            <span>◯</span>
             My Profile
           </button>
 
@@ -365,6 +372,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
             className="logout-button"
             onClick={onLogout}
           >
+            <span>↪</span>
             Logout
           </button>
 
@@ -499,6 +507,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                     </span>
 
                     <div className="stat-icon green">
+                      ✓
                     </div>
 
                   </div>
@@ -618,6 +627,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                         handleNavigation("transfer")
                       }
                     >
+                      <span>↗</span>
 
                       <strong>
                         Transfer
@@ -636,6 +646,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                         )
                       }
                     >
+                      <span>♙</span>
 
                       <strong>
                         Beneficiaries
@@ -654,6 +665,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                         )
                       }
                     >
+                      <span>▤</span>
 
                       <strong>
                         Transactions
@@ -715,6 +727,7 @@ function Dashboard({ token, onLogout, onNavigate }) {
                   <div className="empty-state">
 
                     <div>
+                      ▤
                     </div>
 
                     <h3>
@@ -913,13 +926,13 @@ function Dashboard({ token, onLogout, onNavigate }) {
               <div className="placeholder-icon">
 
                 {activePage === "beneficiaries" &&
-                  ""}
+                  "♙"}
 
                 {activePage === "security" &&
-                  ""}
+                  "◇"}
 
                 {activePage === "profile" &&
-                  ""}
+                  "◯"}
 
               </div>
 

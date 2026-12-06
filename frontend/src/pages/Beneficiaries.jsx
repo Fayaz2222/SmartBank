@@ -582,6 +582,7 @@ function Beneficiaries({
               onNavigate("dashboard")
             }
           >
+            <span>⌂</span>
             Dashboard
           </button>
 
@@ -591,6 +592,7 @@ function Beneficiaries({
               onNavigate("transfer")
             }
           >
+            <span>↗</span>
             Transfer Money
           </button>
 
@@ -600,6 +602,7 @@ function Beneficiaries({
               onNavigate("beneficiaries")
             }
           >
+            <span>♙</span>
             Beneficiaries
           </button>
 
@@ -609,6 +612,7 @@ function Beneficiaries({
               onNavigate("transactions")
             }
           >
+            <span>▤</span>
             Transactions
           </button>
 
@@ -626,6 +630,7 @@ function Beneficiaries({
               onNavigate("security")
             }
           >
+            <span>◇</span>
             Security
           </button>
 
@@ -635,6 +640,7 @@ function Beneficiaries({
               onNavigate("safety")
             }
           >
+            <span>🛡</span>
             Safety Center
           </button>
 
@@ -644,6 +650,7 @@ function Beneficiaries({
               onNavigate("profile")
             }
           >
+            <span>◯</span>
             My Profile
           </button>
 
@@ -673,6 +680,7 @@ function Beneficiaries({
             className="logout-button"
             onClick={onLogout}
           >
+            <span>↪</span>
             Logout
           </button>
 
@@ -1035,6 +1043,7 @@ function Beneficiaries({
               >
 
                 <div>
+                  ♙
                 </div>
 
                 <h3>
@@ -1100,6 +1109,7 @@ function Beneficiaries({
                           <div
                             className="transaction-icon"
                           >
+                            ♙
                           </div>
 
                           <div>

@@ -109,21 +109,20 @@ body button:is(.primary-action-button, .transfer-submit-button, .login-button, .
 /* Count on the alerts button is a plain number, no bubble art */
 .count-badge { display: inline-block; min-width: 1.25rem; padding: 0 .35rem; margin-left: .5rem; border-radius: 999px;
   background: var(--ui-primary); color: var(--btn-on-primary); font-size: .75rem; line-height: 1.25rem; font-weight: 700; }
-.notification-button span:not(.count-badge) { all: unset; }
 
-/* Icon-free navigation */
-.nav-link { min-height: var(--btn-h); padding: .625rem .875rem; font-size: .9375rem; font-weight: 600; justify-content: flex-start; gap: 0; }
-.nav-link > span:empty, .nav-link span { display: none; }
+/* Navigation keeps its icons; only decoration on text buttons was removed */
+.nav-link { min-height: var(--btn-h); padding: .625rem .875rem; font-size: .9375rem; font-weight: 600; justify-content: flex-start; }
 .bottom-nav button { font-size: .75rem; line-height: 1.2; }
 /* Top bar controls: same size and type at every width, labels never wrap */
-.shared-topbar :is(.topbar-tool, .theme-toggle, .notification-button, .topbar-signout, .mobile-menu-btn) {
-  width: auto; height: auto; min-width: 0; padding: .5rem 1rem; font-size: .875rem; font-weight: 600; white-space: nowrap;
+.shared-topbar :is(.topbar-tool, .notification-button, .topbar-signout) {
+  width: auto; height: auto; min-width: var(--btn-h); padding: .5rem 1rem; font-size: .875rem; font-weight: 600; white-space: nowrap;
 }
+.shared-topbar :is(.theme-toggle, .mobile-menu-btn) { width: var(--btn-h); height: var(--btn-h); min-width: var(--btn-h); padding: 0; font-size: 1.25rem; }
 @media (max-width: 47.99rem) {
-  .shared-topbar .topbar-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; gap: .5rem; }
+  .shared-topbar .topbar-actions { display: flex; flex-wrap: wrap; width: 100%; gap: .5rem; }
   .shared-topbar .notification-control { display: contents; }
-  .shared-topbar :is(.topbar-tool, .theme-toggle, .notification-button, .topbar-signout, .mobile-menu-btn) { width: auto; flex: 1 1 auto; }
-  .shared-topbar .mobile-menu-btn { flex: 0 0 auto; }
+  .shared-topbar .topbar-signout { flex: 1 1 auto; }
+  .shared-topbar .signout-label { display: inline; }
 }
 
 /* Quick actions are plain labelled buttons */
@@ -135,7 +134,6 @@ body button:is(.primary-action-button, .transfer-submit-button, .login-button, .
 /* Empty icon boxes left by removed glyphs take no space */
 :is(.stat-icon, .transaction-icon, .transaction-stat-icon, .transaction-account-icon, .quick-action-icon,
     .smartbot-avatar, .input-icon, .security-icon, .beneficiary-avatar-icon):empty { display: none; }
-.input-wrapper input { padding-left: 1rem; }
 
 /* Groups of buttons wrap instead of overflowing; stack full width on phones */
 .topbar-actions, .kyc-actions, .form-actions, .dialog-heading, .case-actions, .button-row,
@@ -187,9 +185,10 @@ body button:is(.primary-action-button, .transfer-submit-button, .login-button, .
   * { transition: none !important; scroll-behavior: auto !important; animation: none !important; }
 }
 
-/* Floating theme switch on public pages: a normal labelled button, not a circle */
-.theme-toggle { width: auto; height: auto; white-space: nowrap; border-radius: var(--btn-radius); padding: .5rem 1rem; font-size: .875rem; }
-.public-tools .theme-toggle { width: auto; height: auto; min-width: var(--btn-h); }
+/* Icon-only buttons keep their glyph and a 44px square target */
+.theme-toggle, .smartbot-close, .smartbot-form button[type="submit"] { min-width: var(--btn-h); min-height: var(--btn-h); }
+.theme-toggle { padding: 0; border-radius: 50%; font-size: 1.25rem; }
+.public-tools .theme-toggle { width: var(--btn-h); height: var(--btn-h); }
 .quick-actions > button { align-content: center; min-height: 5rem; }
 .quick-actions > button strong { font-size: .9375rem; }
 .quick-actions > button small { font-size: .8125rem; color: var(--ui-muted); }
