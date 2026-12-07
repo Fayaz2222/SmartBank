@@ -10,7 +10,7 @@
 .safety-notice.success{background:#e3f6ee;color:#0b5f3a}.safety-notice.error{background:#fdecec;color:#9b1c1c}.safety-notice.info{background:#eef3f5}
 .safety-list{list-style:none;margin:0;padding:0}
 .safety-list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--ui-border,#e6ecee)}
-.safety-chip{font-size:.7rem;font-weight:700;background:#e3f2ef;color:#0b5f58;border-radius:99px;padding:2px 8px}
+.safety-chip{font-size:0.8125rem;font-weight:700;background:#e3f2ef;color:#0b5f58;border-radius:99px;padding:2px 8px}
 .safety-chat{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;margin:10px 0}
 .bubble{margin:0;padding:10px 12px;border-radius:12px;max-width:88%;overflow-wrap:anywhere}
 .bubble.you{align-self:flex-end;background:#0b5f58;color:#fff}.bubble.ai{background:#eef3f5;color:#12303a}.bubble.error{background:#fdecec;color:#9b1c1c}

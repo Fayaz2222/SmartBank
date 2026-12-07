@@ -267,7 +267,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
 .spending-bar { width: 38%; max-width: 22px; border-radius: 6px 6px 2px 2px; box-shadow: none; }
 .spending-bar.in { background: var(--ui-in); }
 .spending-bar.out { background: var(--ui-out); }
-.spending-month > span { font-size: 0.75rem; font-weight: 700; color: var(--ui-muted); }
+.spending-month > span { font-size: 0.8125rem; font-weight: 700; color: var(--ui-muted); }
 .spending-empty { margin: 18px 0 4px; padding: 20px; border-radius: 14px; background: var(--ui-surface-2); border: 1px dashed var(--ui-border); color: var(--ui-muted); font-size: 0.875rem; line-height: 1.6; }
 
 /* ---------- Theme toggle ---------- */
@@ -332,7 +332,7 @@ h1, h2, h3, h4, strong { color: var(--ui-text); }
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     min-height: 54px; padding: 4px 2px; border: 0; border-radius: 12px;
     background: transparent; color: var(--ui-muted);
-    font-size: 0.6875rem; font-weight: 700; cursor: pointer;
+    font-size: 0.8125rem; font-weight: 700; cursor: pointer;
   }
   .bottom-nav button span.ico { font-size: 1.1875rem; line-height: 1; }
   .bottom-nav button[aria-current="page"] { background: var(--ui-primary-soft); color: var(--ui-primary-strong); }

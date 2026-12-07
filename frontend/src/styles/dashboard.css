@@ -52,13 +52,13 @@
   display: block;
   margin-top: 2px;
   color: #86a3a4;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
 .sidebar-section-title {
   padding: 18px 12px 10px;
   color: #6a8c8d;
-  font-size: 0.5625rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 1.2px;
 }
@@ -129,7 +129,7 @@
   border-radius: 8px;
   background: rgba(15, 118, 110, 0.2);
   color: #8ea5ff;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -140,13 +140,13 @@
 
 .support-card strong {
   color: white;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .support-card span {
   margin-top: 3px;
   color: #7a9899;
-  font-size: 0.5625rem;
+  font-size: 0.8125rem;
   line-height: 1.4;
 }
 
@@ -245,13 +245,13 @@
 
 .user-info strong {
   color: #17383d;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .user-info span {
   margin-top: 2px;
   color: #8993a7;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
 .page-content {
@@ -278,7 +278,7 @@
   display: block;
   margin-bottom: 7px;
   color: #0f766e;
-  font-size: 0.5625rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 1.4px;
 }
@@ -294,7 +294,7 @@
 .page-heading p {
   margin: 6px 0 0;
   color: #8a94a8;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .refresh-button,
@@ -303,7 +303,7 @@
   border-radius: 9px;
   background: white;
   color: #5a7a7b;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -344,7 +344,7 @@
   align-items: center;
   justify-content: space-between;
   color: #818ca1;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -392,7 +392,7 @@
   display: block;
   margin-top: 5px;
   color: #a0a8b7;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
 /* DASHBOARD GRID */
@@ -428,7 +428,7 @@
 .bank-card-header span,
 .bank-card-footer span {
   color: rgba(255, 255, 255, 0.55);
-  font-size: 0.5rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 1px;
 }
@@ -447,7 +447,7 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.1);
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -467,7 +467,7 @@
 .bank-card-footer strong {
   display: block;
   margin-top: 5px;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 /* QUICK ACTIONS */
@@ -501,7 +501,7 @@
 .section-header p {
   margin: 4px 0 0;
   color: #929bad;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
 .quick-actions {
@@ -545,13 +545,13 @@
 
 .quick-actions strong {
   color: #1f4549;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
 .quick-actions small {
   margin-top: 4px;
   color: #8fa3a3;
-  font-size: 0.5625rem;
+  font-size: 0.8125rem;
 }
 
 /* TRANSACTIONS */
@@ -607,24 +607,24 @@
 
 .transaction-main strong {
   color: #303a50;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .transaction-main span {
   margin-top: 3px;
   color: #8fa3a3;
-  font-size: 0.5625rem;
+  font-size: 0.8125rem;
 }
 
 .transaction-reference span {
   color: #a1a9b8;
-  font-size: 0.5rem;
+  font-size: 0.8125rem;
 }
 
 .transaction-reference strong {
   margin-top: 3px;
   color: #5a7a7b;
-  font-size: 0.5625rem;
+  font-size: 0.8125rem;
 }
 
 .transaction-status {
@@ -637,7 +637,7 @@
   border-radius: 20px;
   background: #f0f2f6;
   color: #707b90;
-  font-size: 0.5rem;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -660,7 +660,7 @@
 
 .transaction-amount {
   color: #17383d;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   text-align: right;
 }
 
@@ -676,7 +676,7 @@
   border-radius: 20px;
   background: #e8faf2;
   color: #13936c;
-  font-size: 0.5rem;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -696,13 +696,13 @@
 
 .information-grid span {
   color: #8fa3a3;
-  font-size: 0.5625rem;
+  font-size: 0.8125rem;
 }
 
 .information-grid strong {
   margin-top: 5px;
   color: #3a455b;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 /* EMPTY */
@@ -733,7 +733,7 @@
 .empty-state p {
   margin-top: 5px;
   color: #8fa3a3;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
 /* ERROR */
@@ -748,7 +748,7 @@
   border-radius: 10px;
   background: #fff5f5;
   color: #c53030;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
 }
 
 .dashboard-error span {
@@ -794,7 +794,7 @@
 .placeholder-page p {
   margin: 0 0 22px;
   color: #9099aa;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .back-dashboard-button {
@@ -803,7 +803,7 @@
   border-radius: 9px;
   background: #0f766e;
   color: white;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -850,7 +850,7 @@
 .loading-screen p {
   margin: 0;
   color: #98a1b1;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
 }
 
 @keyframes spin {

@@ -123,7 +123,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.14);
   color: #9ff5d7;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .login-form-panel {
@@ -207,7 +207,7 @@
   border: 0;
   background: transparent;
   color: #0f766e;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -234,7 +234,7 @@
   background: #c53030;
   color: white;
   font-weight: 800;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .login-button {
@@ -278,7 +278,7 @@
   gap: 7px;
   margin-top: 28px;
   color: #8fa3a3;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   text-align: center;
 }
 

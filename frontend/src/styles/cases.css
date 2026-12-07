@@ -7,7 +7,7 @@
 .case-head { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 16px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 56px; }
 .case-head small { flex-basis: 100%; opacity: .7; }
 .case-id { font-weight: 700; color: #0b5f58; }
-.case-status { font-size: 0.6875rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; }
+.case-status { font-size: 0.8125rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; }
 .s-open { background: #fff4e0; color: #8a5200; } .s-investigating { background: #e6f0ff; color: #0b3d91; }
 .s-resolved { background: #e3f6ee; color: #0b5f3a; } .s-rejected { background: #eceff1; color: #37474f; }
 .case-body { padding: 0 16px 16px; border-top: 1px solid var(--ui-border, #e6ecee); }

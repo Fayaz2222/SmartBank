@@ -38,7 +38,7 @@
 .illustrated-heading:not(:has(> :is(button,select,a))) { grid-template-areas: "copy art"; }
 .illustrated-heading :is(h1,h2) { color: #fff; line-height: 1.18; margin: 8px 0; letter-spacing: -.025em; }
 .illustrated-heading p { color: #d7e9e4; margin: 0; line-height: 1.55; }
-.illustrated-heading .eyebrow { color: var(--art-gold); letter-spacing: .13em; font-size: 0.6875rem; }
+.illustrated-heading .eyebrow { color: var(--art-gold); letter-spacing: .13em; font-size: 0.8125rem; }
 .illustrated-heading > button { color: #f4fbf8; background: #1d5758; border: 1px solid #72a9a2; border-radius: 10px; min-height: 44px; }
 .illustrated-heading > button:hover { background: #28696a; color: #fff; }
 .illustrated-heading > select { background: var(--ui-surface); color: var(--ui-text); min-height: 44px; }
@@ -96,7 +96,7 @@
   .illustrated-heading:not(:has(> :is(button,select,a))) { grid-template-areas: "copy art"; }
   .illustrated-heading h1 { font-size: clamp(20px,5vw,26px); }
   .illustrated-heading p { font-size: 0.8125rem; }
-  .illustrated-heading .eyebrow { font-size: 0.625rem; letter-spacing: .08em; }
+  .illustrated-heading .eyebrow { font-size: 0.8125rem; letter-spacing: .08em; }
   .illustrated-heading > :is(button,select) { justify-self: stretch; width: 100%; }
   .illustrated-heading .bank-art { border-radius: 10px; }
 }

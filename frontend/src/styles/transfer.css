@@ -37,7 +37,7 @@
 
 .transfer-heading .eyebrow {
   display: inline-block;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 1.5px;
   color: #6b7280;
@@ -201,7 +201,7 @@
 }
 
 .transfer-account-info-left span {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: #5b6b73;
   text-transform: uppercase;
   letter-spacing: 0.7px;
@@ -219,7 +219,7 @@
 
 .transfer-account-balance span {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   color: #5b6b73;
   margin-bottom: 4px;
 }
@@ -348,7 +348,7 @@
 
 .security-info span {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: #66767d;
 }
@@ -378,12 +378,12 @@
 }
 
 .transfer-rule span {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: #5b6b73;
 }
 
 .transfer-rule strong {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: #2c3e45;
   text-align: right;
 }
@@ -455,7 +455,7 @@
 
 .transfer-success-details span {
   display: block;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: #5b6b73;

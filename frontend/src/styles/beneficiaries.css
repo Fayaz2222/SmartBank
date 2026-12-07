@@ -233,7 +233,7 @@
   flex-wrap: wrap;
   gap: 15px;
   color: #8a92a1;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .status-badge {
@@ -241,7 +241,7 @@
   align-items: center;
   padding: 4px 8px;
   border-radius: 20px;
-  font-size: 0.625rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.3px;
 }
@@ -268,7 +268,7 @@
 .activate-button {
   border-radius: 9px;
   padding: 9px 13px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }

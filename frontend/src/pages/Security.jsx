@@ -776,7 +776,7 @@ function Security({ token, onLogout, onNavigate }) {
               >
                 {changingPassword
                   ? "Changing Password..."
-                  : "🔐 Change Password"}
+                  : "Change Password"}
               </button>
 
             </form>

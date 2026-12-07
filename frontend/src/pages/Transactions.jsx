@@ -675,9 +675,9 @@ function Transactions({ token, onNavigate, onLogout }) {
                 <input type="number" inputMode="decimal" min="0" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} />
               </label>
               <button type="button" className="csv-button" onClick={exportCsv} disabled={filteredTransactions.length === 0}>
-                ⬇ Export CSV
+                Export CSV
               </button>
-              <button type="button" className="csv-button" disabled={!filteredTransactions.length} onClick={() => downloadStatementPdf(filteredTransactions)}>⬇ Export PDF</button>
+              <button type="button" className="csv-button" disabled={!filteredTransactions.length} onClick={() => downloadStatementPdf(filteredTransactions)}>Export PDF</button>
             </div>
 
             {/* EMPTY */}
