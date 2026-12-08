@@ -45,6 +45,27 @@ function Fields({ specs, submit, button="Save", busy }) {
 }
 const policyFields=[["minAmount","number",1],["maxAmount","number",50000],["dailyLimit","number",100000],["highAmount","number",25000],["mediumScore","number",40],["highScore","number",70],["holdMinutes","number",120],["dualApproval","checkbox",true],["aiEnabled","checkbox",true]];
 const employeeFields=[["username","text"],["email","email"],["password","password"],["role","select"]];
+function FloatingPolicyAssistant({request}) {
+  const [open,setOpen]=useState(false),[question,setQuestion]=useState(""),[answer,setAnswer]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
+  async function ask(event){
+    event.preventDefault();
+    if(!question.trim()||busy)return;
+    setBusy(true);setError("");setAnswer(null);
+    try{setAnswer(await request("/knowledge/ask","POST",{question:question.trim()}));}
+    catch(e){setError(e.message);}finally{setBusy(false);}
+  }
+  return <div className="enterprise-assistant">
+    {open&&<section className="enterprise-assistant-panel" aria-label="Policy assistant">
+      <header><div><strong>SmartBot</strong><small>Institution policy evidence</small></div><button type="button" aria-label="Close assistant" onClick={()=>setOpen(false)}>×</button></header>
+      <form onSubmit={ask}><label htmlFor="enterprise-question">Ask about an authorized policy</label><textarea id="enterprise-question" rows={3} maxLength={500} required value={question} onChange={e=>setQuestion(e.target.value)} placeholder="How are held transfers reviewed?"/><button disabled={busy||!question.trim()} type="submit">{busy?"Retrieving…":"Ask SmartBot"}</button></form>
+      {error&&<p role="alert">{error}</p>}
+      {answer&&<div aria-live="polite"><p>{answer.answer}</p>{answer.sources?.map((source,i)=><article key={i}><strong>{source.title} · v{source.version} · p. {source.page}</strong><p>{source.passage}</p></article>)}</div>}
+      <small>Advisory only. Never enter passwords, account numbers or private customer information.</small>
+    </section>}
+    <button type="button" className="enterprise-assistant-toggle" aria-label={open?"Hide SmartBot":"Open SmartBot"} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><BankIcon name="bot"/></button>
+  </div>;
+}
+
 export default function EnterprisePortal({token,session,onLogout,onLegacy}) {
   const platform=session.role==="PLATFORM_ADMIN",admin=session.role==="BANK_ADMIN",operator=admin||session.role==="BANK_OFFICER";
   const visible=platform?[["organizations","Institutions","home"],["health","System health","info"]]:tabs.filter(([key])=>admin||!adminTabs.has(key));
@@ -101,5 +122,6 @@ export default function EnterprisePortal({token,session,onLogout,onLegacy}) {
       </>}
       {result&&<section className="enterprise-panel" aria-live="polite"><h2>Operation result</h2>{result.answer?<><p>{result.answer}</p>{result.sources?.map((s,i)=><article className="enterprise-source" key={i}><strong>{s.title} · v{s.version} · page {s.page}</strong><p>{s.passage}</p></article>)}</>:<pre>{JSON.stringify(result,null,2)}</pre>}</section>}
     </section>
+    {!platform&&<FloatingPolicyAssistant request={request}/>}
   </main>;
 }
