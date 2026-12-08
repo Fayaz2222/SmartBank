@@ -25,6 +25,7 @@ public class OfficerService {
 
     @Transactional
     public User createOfficer(String username, String email, String password) {
+        if(!com.fayaz.smartbank.enterprise.EnterpriseAccess.DEFAULT.equals(com.fayaz.smartbank.enterprise.TenantContext.current()))throw new org.springframework.security.access.AccessDeniedException("Use institution administrator maker-checker onboarding.");
         String cleanUsername = username == null ? "" : username.trim();
         String cleanEmail = email == null ? "" : email.trim().toLowerCase();
         if (userRepository.existsByUsername(cleanUsername)) {

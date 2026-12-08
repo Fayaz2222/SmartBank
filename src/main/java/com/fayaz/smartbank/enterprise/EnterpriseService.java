@@ -71,6 +71,13 @@ public class EnterpriseService {
         lock(code);db.update("UPDATE sb_organization SET active=? WHERE code=?",active,code);
         audit(new EnterpriseAccess.Scope(code,actor,PLATFORM_ADMIN),"ORGANIZATION_STATUS",code);
     }
+    public Map<String,Object> branding(String tenant){return one("SELECT code,name,color,email,address FROM sb_organization WHERE code=?",tenant);}
+    @Transactional public void updateBranding(EnterpriseAccess.Scope s,Organization r){
+        s.require(PLATFORM_ADMIN,BANK_ADMIN);lock(s.tenant());
+        if(r.color()==null||!r.color().matches("#[0-9a-fA-F]{6}"))throw new IllegalArgumentException("Invalid branding color.");
+        db.update("UPDATE sb_organization SET name=?,color=?,email=?,address=? WHERE code=?",text(r.name(),120),r.color(),text(r.email(),120),text(r.address(),240),s.tenant());
+        audit(s,"ORGANIZATION_BRANDING",s.tenant());
+    }
     public record Employee(String username,String email,String password,Role role){}
     @Transactional public void createEmployee(EnterpriseAccess.Scope s,Employee e){
         s.require(PLATFORM_ADMIN,BANK_ADMIN);
@@ -85,12 +92,25 @@ public class EnterpriseService {
                 e.password()==null || e.password().length()<16 || e.password().getBytes(StandardCharsets.UTF_8).length>72)
             throw new IllegalArgumentException("Valid username, email and 16–72 byte password required.");
         if(users.existsByUsername(username)||users.existsByEmail(email))throw new IllegalArgumentException("Username/email already in use.");
-        User user=users.saveAndFlush(User.builder().username(username).email(email).password(passwords.encode(e.password())).role(e.role()).status(UserStatus.ACTIVE).build());
+        User user=users.saveAndFlush(User.builder().username(username).email(email).password(passwords.encode(e.password())).role(e.role()).status(s.role()==PLATFORM_ADMIN?UserStatus.ACTIVE:UserStatus.LOCKED).build());
         db.update("INSERT INTO sb_membership(user_id,tenant) VALUES(?,?)",user.getId(),s.tenant());
         audit(s,"EMPLOYEE_CREATED",Long.toString(user.getId()));
+        if(s.role()==BANK_ADMIN)approval(s,"EMPLOYEE_GRANT",Long.toString(user.getId()));
     }
     public List<Map<String,Object>> employees(EnterpriseAccess.Scope s){
-        s.require(BANK_ADMIN);return db.queryForList("SELECT u.id,u.username,u.role,u.status FROM users u JOIN sb_membership m ON u.id=m.user_id WHERE m.tenant=? ORDER BY u.username LIMIT 200",s.tenant());
+        s.require(BANK_ADMIN);return db.queryForList("SELECT u.id,u.username,u.role,u.status FROM users u JOIN sb_membership m ON u.id=m.user_id WHERE m.tenant=? AND u.role IN ('BANK_ADMIN','BANK_OFFICER','RISK_ANALYST') ORDER BY u.username LIMIT 200",s.tenant());
+    }
+    private Map<String,Object> employee(EnterpriseAccess.Scope s,long userId){
+        return one("SELECT u.id,u.role,u.status FROM users u JOIN sb_membership m ON m.user_id=u.id WHERE m.tenant=? AND u.id=? AND u.role IN ('BANK_ADMIN','BANK_OFFICER','RISK_ANALYST')",s.tenant(),userId);
+    }
+    public record EmployeeChange(Role role,UserStatus status){}
+    @Transactional public String requestEmployeeChange(EnterpriseAccess.Scope s,long userId,EmployeeChange r){
+        s.require(BANK_ADMIN);lock(s.tenant());
+        if(userId==s.actor()||r.role()==null||!Set.of(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST).contains(r.role())||r.status()==null)throw new AccessDeniedException("Invalid employee change.");
+        var old=employee(s,userId);
+        if(old.get("role").equals(r.role().name())&&old.get("status").equals(r.status().name()))throw new IllegalArgumentException("No employee change requested.");
+        if(count("SELECT COUNT(*) FROM sb_approval WHERE tenant=? AND status='PENDING' AND ((kind='EMPLOYEE_GRANT' AND target=?) OR (kind='EMPLOYEE_CHANGE' AND target LIKE ?))",s.tenant(),Long.toString(userId),userId+":%")>0)throw new IllegalStateException("An employee request is already pending.");
+        return approval(s,"EMPLOYEE_CHANGE",userId+":"+r.role().name()+":"+r.status().name()+":"+id().substring(0,8));
     }
     public List<Map<String,Object>> policies(EnterpriseAccess.Scope s){
         return db.queryForList("SELECT * FROM sb_policy WHERE tenant=? ORDER BY version DESC LIMIT 200",s.tenant());
@@ -131,6 +151,20 @@ public class EnterpriseService {
             if(!"PENDING".equals(one("SELECT status FROM sb_policy WHERE tenant=? AND version=?",s.tenant(),version).get("status")))throw new IllegalStateException("Policy is not pending.");
             if(decision.approve()) db.update("UPDATE sb_policy SET status='RETIRED' WHERE tenant=? AND status='ACTIVE'",s.tenant());
             db.update("UPDATE sb_policy SET status=?,activated_at="+(decision.approve()?"CURRENT_TIMESTAMP":"NULL")+" WHERE tenant=? AND version=?",decision.approve()?"ACTIVE":"REJECTED",s.tenant(),version);
+        }else if("EMPLOYEE_GRANT".equals(a.get("kind"))||"EMPLOYEE_CHANGE".equals(a.get("kind"))){
+            s.require(BANK_ADMIN);
+            boolean grant="EMPLOYEE_GRANT".equals(a.get("kind"));
+            String[] change=target.split(":");long userId=Long.parseLong(change[0]);
+            if(userId==s.actor())throw new AccessDeniedException("Cannot approve changes to your own privileges.");
+            var old=employee(s,userId);
+            if(decision.approve()){
+                if(grant&&!"LOCKED".equals(old.get("status")))throw new IllegalStateException("Employee grant is no longer pending.");
+                String role=grant?(String)old.get("role"):change[1],status=grant?"ACTIVE":change[2];
+                if("BANK_ADMIN".equals(old.get("role"))&&"ACTIVE".equals(old.get("status"))&&(!"BANK_ADMIN".equals(role)||!"ACTIVE".equals(status))&&count("SELECT COUNT(*) FROM users u JOIN sb_membership m ON m.user_id=u.id WHERE m.tenant=? AND u.role='BANK_ADMIN' AND u.status='ACTIVE'",s.tenant())<=1)
+                    throw new IllegalStateException("At least one active institution administrator is required.");
+                db.update("UPDATE users SET role=?,status=? WHERE id=?",role,status,userId);
+                audit(s,"EMPLOYEE_PRIVILEGES_CHANGED",Long.toString(userId));
+            }
         }else if("TRANSFER".equals(a.get("kind"))){
             demo(s);int updated=db.update("UPDATE sb_demo_transfer SET status=? WHERE tenant=? AND id=? AND status='HELD'",decision.approve()?"READY":"REJECTED",s.tenant(),target);
             if(updated!=1)throw new IllegalStateException("Transfer is no longer held.");

@@ -15,7 +15,7 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | 4 Multi-tenancy | Partial, tested slice | TenantId on legacy banking records, membership and scoped SQL; CI verifies isolation and regional KYC. Production migration not run. |
 | 5 Role authorization | Partial, tested slice | Platform, bank administrator, officer, risk analyst and customer role boundaries; dynamic permission editing remains absent; customer registration resolves institution from OTP binding. |
 | 6 Policy engine | Partial, tested slice | Validation, active version, draft and snapshot applied to simulated and banking transfers. |
-| 7 Maker-checker | Partial, tested slice | Separate actor and approval locks for policy, simulated transfer, KYC and officer-reviewed banking releases. Employee grants/adjustments remain incomplete. |
+| 7 Maker-checker | Partial, tested slice | Separate actor and approval locks for policy, simulated transfer, KYC and officer-reviewed banking releases. Staff grants and role/status changes require separate admin approval; account adjustments remain incomplete. |
 | 8 Integrations | Partial, tested slice | CORE/PAYMENT/IDENTITY/CRM simulations and callback signature; existing email preserved, not a complete adapter framework or provider sandbox. |
 | 9 Copilot | Partial | Existing customer assistant retained, officer guidance and stored evidence, no automated action. External provider not tested. |
 | 10 RAG | Partial, tested slice | Scoped lexical retrieval, TXT/PDF chunks, version and audience; opt-in public-source Gemini grounding with local fallback. |

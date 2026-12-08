@@ -3,8 +3,8 @@
 This branch is an enterprise implementation candidate, not a production-ready banking platform.
 
 - Customer registration, accounts, KYC, transfers, ledgers and notifications use institution-scoped persistence. Existing records default to SMARTBANK. No real financial institution data has been migrated.
-- Active policy versions apply to banking transfers; institution dual approvals apply to KYC and held transfers. The default institution retains its prior single-officer policy until a newer policy is activated. Employee grants and adjustments do not yet have complete maker-checker coverage.
-- Institution branding and staff lifecycle are partial. Role definitions are fixed, not fully dynamic.
+- Active policy versions apply to banking transfers; institution dual approvals apply to KYC and held transfers. The default institution retains its prior single-officer policy until a newer policy is activated. Employee grants and role/status changes use separate administrator approval; account balance adjustments do not yet have complete maker-checker coverage.
+- Institution branding and staff grants/role/status changes are available. Role definitions are fixed, not fully dynamic; default legacy officer creation remains separately administered.
 - Payment, core banking, identity and CRM adapters are simulations, not verified external-provider sandbox integrations. Non-default institutions cannot send to an unverified external beneficiary.
 - Knowledge retrieval is lexical with document/page citations. Gemini generation is limited to explicitly approved public sources and public vocabulary; internal documents stay local. Actual provider accuracy, availability, and model performance have not been independently evaluated.
 - Migration supports synthetic customer CSV/JSON/XLSX input; historical account/ledger data ingestion, full mapping and recovery beyond unused synthetic imports remain incomplete. No migration may change balances outside authorized accounting.

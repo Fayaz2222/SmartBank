@@ -38,6 +38,29 @@ class EnterpriseWorkflowTest {
         u.setRole(PLATFORM_ADMIN);
         assertThrows(AccessDeniedException.class,()->access.tenant(a));
     }
+    @Test void employeeGrantAndRoleChangesRequireIndependentAdmin(){
+        String name="staff-grant-"+UUID.randomUUID().toString().substring(0,8);
+        core.createEmployee(MAKER,new EnterpriseService.Employee(name,name+"@example.invalid","SyntheticPassword123!",BANK_OFFICER));
+        var employee=core.employees(MAKER).stream().filter(e->name.equals(e.get("username"))).findFirst().orElseThrow();
+        long staff=((Number)employee.get("id")).longValue();
+        assertEquals("LOCKED",employee.get("status"));
+        assertTrue(core.employees(OTHER).stream().noneMatch(e->name.equals(e.get("username"))));
+        var grant=core.approvals(MAKER).stream().filter(a->"EMPLOYEE_GRANT".equals(a.get("kind"))&&Long.toString(staff).equals(a.get("target"))).findFirst().orElseThrow();
+        assertThrows(AccessDeniedException.class,()->core.decide(MAKER,(String)grant.get("id"),new EnterpriseService.Decision(true,"self")));
+        core.decide(CHECKER,(String)grant.get("id"),new EnterpriseService.Decision(true,"Approved grant"));
+        assertEquals("ACTIVE",db.queryForObject("SELECT status FROM users WHERE id=?",String.class,staff));
+        String change=core.requestEmployeeChange(MAKER,staff,new EnterpriseService.EmployeeChange(RISK_ANALYST,UserStatus.SUSPENDED));
+        core.decide(CHECKER,change,new EnterpriseService.Decision(true,"Change responsibilities"));
+        assertEquals("RISK_ANALYST",db.queryForObject("SELECT role FROM users WHERE id=?",String.class,staff));
+        assertEquals("SUSPENDED",db.queryForObject("SELECT status FROM users WHERE id=?",String.class,staff));
+        assertThrows(IllegalArgumentException.class,()->core.requestEmployeeChange(OTHER,staff,new EnterpriseService.EmployeeChange(BANK_OFFICER,UserStatus.ACTIVE)));
+    }
+    @Test void brandingIsInstitutionScoped(){
+        String old=(String)core.branding("DIGITAL").get("name");
+        core.updateBranding(MAKER,new EnterpriseService.Organization("DIGITAL","Regional Synthetic","#136660","contact@example.invalid","Synthetic address"));
+        assertEquals("Regional Synthetic",core.branding("REGIONAL").get("name"));
+        assertEquals(old,core.branding("DIGITAL").get("name"));
+    }
     @Test void draftVersionAndSeparateChecker(){
         int v=core.draft(MAKER,policy());String id=core.requestPolicy(MAKER,v);
         assertThrows(AccessDeniedException.class,()->core.decide(MAKER,id,new EnterpriseService.Decision(true,"self")));

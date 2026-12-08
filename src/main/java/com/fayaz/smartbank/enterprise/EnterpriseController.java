@@ -21,12 +21,16 @@ public class EnterpriseController {
     }
     private EnterpriseAccess.Scope scope(Authentication a){return access.tenant(a);}
     private User platform(Authentication a){User u=access.user(a);if(u.getRole()!=PLATFORM_ADMIN)throw new org.springframework.security.access.AccessDeniedException("Platform administrator required.");return u;}
-    @GetMapping("/session") public Map<String,Object> session(Authentication a){User u=access.user(a);return Map.of("role",u.getRole(),"username",u.getUsername(),"tenant",u.getRole()==PLATFORM_ADMIN?"PLATFORM":scope(a).tenant());}
+    @GetMapping("/session") public Map<String,Object> session(Authentication a){User u=access.user(a);if(u.getRole()==PLATFORM_ADMIN)return Map.of("role",u.getRole(),"username",u.getUsername(),"tenant","PLATFORM");var tenant=scope(a).tenant();var brand=core.branding(tenant);return Map.of("role",u.getRole(),"username",u.getUsername(),"tenant",tenant,"institutionName",brand.get("name"),"institutionColor",brand.get("color"));}
     @GetMapping("/organizations") public List<Map<String,Object>> organizations(Authentication a){platform(a);return core.organizations();}
     @PostMapping("/organizations") public void organization(Authentication a,@RequestBody EnterpriseService.Organization r){core.createOrganization(platform(a).getId(),r);}
+    @PatchMapping("/organizations/{code}/branding") public void updateOrganization(Authentication a,@PathVariable String code,@RequestBody EnterpriseService.Organization r){core.updateBranding(new EnterpriseAccess.Scope(code,platform(a).getId(),PLATFORM_ADMIN),r);}
     @PatchMapping("/organizations/{code}") public void status(Authentication a,@PathVariable String code,@RequestParam boolean active){core.setActive(platform(a).getId(),code,active);}
     @PostMapping("/organizations/{code}/administrators") public void admin(Authentication a,@PathVariable String code,@RequestBody EnterpriseService.Employee r){core.createEmployee(new EnterpriseAccess.Scope(code,platform(a).getId(),PLATFORM_ADMIN),r);}
     @GetMapping("/dashboard") public Map<String,Object> dashboard(Authentication a){return core.dashboard(scope(a));}
+    @GetMapping("/branding") public Object branding(Authentication a){var s=scope(a);s.require(BANK_ADMIN);return core.branding(s.tenant());}
+    @PatchMapping("/branding") public void branding(Authentication a,@RequestBody EnterpriseService.Organization r){core.updateBranding(scope(a),r);}
+    @PostMapping("/employees/{id}/change") public Object employeeChange(Authentication a,@PathVariable long id,@RequestBody EnterpriseService.EmployeeChange r){return Map.of("id",core.requestEmployeeChange(scope(a),id,r));}
     @GetMapping("/employees") public List<Map<String,Object>> employees(Authentication a){return core.employees(scope(a));}
     @PostMapping("/employees") public void employee(Authentication a,@RequestBody EnterpriseService.Employee r){core.createEmployee(scope(a),r);}
     @GetMapping("/policies") public List<Map<String,Object>> policies(Authentication a){return core.policies(scope(a));}
