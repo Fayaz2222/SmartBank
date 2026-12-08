@@ -247,6 +247,7 @@ public class TransactionService {
         }
         completeFinancialTransfer(tx);
         tx.setReleasedVia(device?ReleasedVia.DEVICE:ReleasedVia.OTP);
+        if(bankReviews!=null)bankReviews.supersede("TRANSFER",tx.getId());
         String credential=device?null:devices.grantReleaseTrust(customer);
         events.audit(tx,device?"CUSTOMER_DEVICE_VERIFIED":"CUSTOMER_OTP_VERIFIED",null,false);
         return response(tx,tx.getSourceAccount(),credential);
@@ -285,6 +286,7 @@ public class TransactionService {
         try {
             completeFinancialTransfer(tx);
             tx.setReleasedVia(ReleasedVia.AUTO);
+            if(bankReviews!=null)bankReviews.supersede("TRANSFER",tx.getId());
             events.audit(tx,"HOLD_AUTO_RELEASED",null,true);
         } catch(IllegalArgumentException | IllegalStateException | AccessDeniedException ex) {
             // All business validation precedes any ledger/account mutation.
@@ -318,6 +320,7 @@ public class TransactionService {
         if(tx.getId()!=null) otps.findFirstByTransactionIdOrderByIdDesc(tx.getId()).ifPresent(o->{o.setUsed(true);otps.save(o);});
     }
     private void fail(Transaction tx,String reason,String action,boolean system) {
+        if(bankReviews!=null)bankReviews.supersede("TRANSFER",tx.getId());
         tx.setStatus(TransactionStatus.FAILED); tx.setFailureReason(reason.substring(0,Math.min(reason.length(),255)));
         clearOtp(tx); transactionRepository.save(tx);
         events.audit(tx,action,reason,system);
@@ -325,7 +328,7 @@ public class TransactionService {
     }
     private TransferResponse response(Transaction tx,Account source) {return response(tx,source,null);}
     private TransferResponse response(Transaction tx,Account source,String credential) {
-        String level=tx.getRiskScore()>=HIGH_RISK_THRESHOLD?"HIGH":tx.getRiskScore()>=40?"MEDIUM":"LOW";
+        String level=riskAssessmentRepository.findByTransactionId(tx.getId()).map(r->r.getRiskLevel().name()).orElseGet(()->tx.getRiskScore()>=HIGH_RISK_THRESHOLD?"HIGH":tx.getRiskScore()>=40?"MEDIUM":"LOW");
         return new TransferResponse(tx.getTransactionReference(),tx.getStatus()==TransactionStatus.PENDING?"PENDING_VERIFICATION":tx.getStatus().name(),
             tx.getRiskScore(),level,tx.getRiskReason(),tx.getHoldUntil(),tx.getHoldUntil(),tx.getHoldMode()==null?null:tx.getHoldMode().name(),
             tx.getReleasedVia()==null?"NONE":tx.getReleasedVia().name(),credential,source.getBalance());

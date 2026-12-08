@@ -4,7 +4,7 @@
 Enterprise implementation candidate in [pull request #1](https://github.com/s70525261-lgtm/smartbank/pull/1), based on the existing production main commit cbc5f20945b6fe01b061e2084dfd272ede185bc5. Existing customer and officer banking, registration/KYC, ledger, OTP transfer holds, notifications, fraud reporting, images and responsive design are retained. This is not a completed production multi-bank rollout. No live customer records were modified and no real payment was initiated.
 
 ## Issues addressed
-Default JWT and officer-password fallbacks removed; failed registration OTP attempts now persist under rejection; privileged new institution roles receive separate email step-up challenges; new institution employees are barred from legacy unscoped endpoints and legacy officer recipient queries; user password hashes excluded from JSON. Existing legacy officer login remains compatible; a full rollout must migrate its MFA and scopes.
+Default JWT and officer-password fallbacks removed; failed registration OTP attempts now persist under rejection; privileged new institution roles receive separate email step-up challenges; new institution employees are scoped for authorized banking endpoints and officer recipient queries; user password hashes excluded from JSON. Existing legacy officer login remains compatible; a full rollout must migrate its MFA.
 
 ## Acceptance checklist
 Verified means the particular implemented slice has test or CI evidence; partial is not the full requested requirement. The broader requirements listed below are not implicitly completed by adding screens or tables.
@@ -12,17 +12,17 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | Attachment section | Result | Evidence or limitation |
 |---|---|---|
 | 1–3 Objective, compatibility, technology | Partial | Existing monolith retained; enterprise additions use Spring/JPA/JDBC and React, MySQL, existing integrations. |
-| 4 Multi-tenancy | Partial, tested slice | Separate synthetic tenant workspace, membership and scoped SQL; legacy real account/customer/ledger not migrated. |
-| 5 Role authorization | Partial, tested slice | Platform, bank administrator, officer, risk analyst and customer role boundaries; dynamic permission editing and full customer multi-tenancy absent. |
-| 6 Policy engine | Partial, tested slice | Validation, active version, draft and snapshot for simulator; legacy thresholds remain separate. |
-| 7 Maker-checker | Partial, tested slice | Separate actor and approval locks for policy and simulated transfer. Legacy employee/KYC/adjustments not dual-approved. |
+| 4 Multi-tenancy | Partial, tested slice | TenantId on legacy banking records, membership and scoped SQL; CI verifies isolation and regional KYC. Production migration not run. |
+| 5 Role authorization | Partial, tested slice | Platform, bank administrator, officer, risk analyst and customer role boundaries; dynamic permission editing remains absent; customer registration resolves institution from OTP binding. |
+| 6 Policy engine | Partial, tested slice | Validation, active version, draft and snapshot applied to simulated and banking transfers. |
+| 7 Maker-checker | Partial, tested slice | Separate actor and approval locks for policy, simulated transfer, KYC and officer-reviewed banking releases. Employee grants/adjustments remain incomplete. |
 | 8 Integrations | Partial, tested slice | CORE/PAYMENT/IDENTITY/CRM simulations and callback signature; existing email preserved, not a complete adapter framework or provider sandbox. |
 | 9 Copilot | Partial | Existing customer assistant retained, officer guidance and stored evidence, no automated action. External provider not tested. |
-| 10 RAG | Partial, tested slice | Scoped lexical retrieval, TXT/PDF chunks, versions and audience; not generative RAG. |
+| 10 RAG | Partial, tested slice | Scoped lexical retrieval, TXT/PDF chunks, version and audience; opt-in public-source Gemini grounding with local fallback. |
 | 11 AI safety/evaluation | Partial | Retrieval redaction and source control tested; 50 synthetic prompt checks passed in run 20. No Gemini accuracy/hallucination guarantee. |
 | 12 Migration | Partial, tested slice | Synthetic customer CSV/JSON dry-run and atomic import; 1,000 unique IDs generated. No real account/ledger import or Excel. |
 | 13 Investigation | Partial, tested slice | Case assignment, note, priority/status, deadline, linked risk evidence; not full customer notification/report export integration. |
-| 14 Analytics | Partial | Basic risk, operations and AI counts. Full BI, historical trends and measured business results pending. |
+| 14 Analytics | Partial | Banking metrics, risk distribution, 30-day counts and CSV exports; measured business results pending. |
 | 15 Existing banking | Preserved, test-verified subset | Existing KYC/transaction/security tests pass; manual real-email/KYC/transfer end-to-end not verified. |
 | 16 Security | Partial, tested slice | JWT, MFA checks, scope, input rules, redaction and callback signature. No penetration test or formal security claim. |
 | 17 Audits | Partial | Chained enterprise events; no external anchoring or comprehensive legacy event migration. |
@@ -33,7 +33,7 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | 22 Tests | Partial | CI backend 57 tests passed in run 20; frontend lint/build and four mocked browser checks passed; performance and manual production end-to-end not run. |
 | 23 CI/CD | Implemented and verified for candidate | GitHub Actions backend and frontend check both succeeded; no deployment gate bypassed. |
 | 24 Railway/Vercel | Blocked for new release | Existing Railway frontend/backend successful. No backup configured, manual backup rejected; no Vercel migration performed. |
-| 25 Institution scenarios | Partial | Three synthetic organizations with distinct policies; full tenant customer lifecycle not available. |
+| 25 Institution scenarios | Partial | Three synthetic organizations with distinct policies; regional registration, KYC and account creation covered by CI. |
 | 26 FDE lifecycle | Partial | Discovery, requirements, architecture, UAT scripts and feedback records; no actual customer/stakeholder UAT or measured impact. |
 | 27 Documentation | Implemented | See docs index in README, API samples and design files. |
 | 28 Portfolio demonstration | Partial | Case study and synthetic workflow scripts, not a complete recorded real customer demo. |

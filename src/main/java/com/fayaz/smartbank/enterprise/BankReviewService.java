@@ -32,6 +32,9 @@ public class BankReviewService {
         core.audit(scope,"BANK_REVIEW_FINALIZED",kind+":"+target);
         return true;
     }
+    public void supersede(String kind,long target){
+        db.update("UPDATE sb_bank_review SET status='SUPERSEDED',decided_at=CURRENT_TIMESTAMP WHERE tenant=? AND kind=? AND target_id=? AND status='PENDING'",TenantContext.current(),kind,target);
+    }
     public List<Map<String,Object>> pending(EnterpriseAccess.Scope scope){
         scope.require(Role.BANK_ADMIN,Role.BANK_OFFICER,Role.RISK_ANALYST);
         return db.queryForList("SELECT kind,target_id,maker,maker_decision,maker_reason,status,created_at FROM sb_bank_review WHERE tenant=? AND status='PENDING' ORDER BY created_at LIMIT 200",scope.tenant());

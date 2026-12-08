@@ -103,6 +103,32 @@ class KycFlowTest {
         assertEquals(1,regionalAccounts.size());
         assertTrue(accounts.findById(regionalAccounts.getFirst().getId()).isEmpty());
         mvc.perform(get("/api/officer/customers/"+own.getId()+"/accounts").header("Authorization",other)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        User recipient=users.save(User.builder().username("payee_"+suffix).email("payee_"+suffix+"@example.invalid").password("synthetic").role(Role.CUSTOMER).status(UserStatus.ACTIVE).build());
+        tenants.enroll(recipient.getId(),"REGIONAL");
+
+        var recipientAccount=com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->{
+            Customer payee=customers.save(Customer.builder().user(recipient).customerNumber("SYN-"+suffix).fullName("Synthetic recipient").status(CustomerStatus.ACTIVE).kycStatus(KycStatus.VERIFIED).build());
+            return accounts.save(Account.builder().customer(payee).accountNumber("99"+randomPhone()).accountType(AccountType.SAVINGS).balance(BigDecimal.ZERO).currency("INR").ifscCode("SBNK0000001").status(AccountStatus.ACTIVE).build());
+        });
+        Account source=regionalAccounts.getFirst();
+        var tx=com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->{
+            transfers.deposit(source.getId(),new BigDecimal("1000"),"Synthetic funding");
+            Beneficiary payee=beneficiaries.addBeneficiary(own.getId(),new BeneficiaryRequest("Synthetic recipient",recipientAccount.getAccountNumber(),"Sample Bank","SBNK0000001"));
+            var result=transfers.transfer(new TransferRequest(source.getId(),payee.getId(),new BigDecimal("100"),"urgent KYC update","regional-device"),customer);
+            return transfers.getByReference(result.transactionReference());
+        });
+        assertTrue(java.util.Set.of(TransactionStatus.PENDING,TransactionStatus.BLOCKED).contains(tx.getStatus()));
+        assertNotNull(tx.getPolicyVersion());
+        String approveTransfer="/api/officer/transactions/"+tx.getId()+"/approve";
+        String reason="{\"reason\":\"Synthetic verified support review\"}";
+        mvc.perform(put(approveTransfer).header("Authorization",maker).contentType(MediaType.APPLICATION_JSON).content(reason)).andExpect(status().isOk());
+        assertEquals(tx.getStatus(),com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->transfers.getTransaction(tx.getId()).getStatus()));
+        mvc.perform(put(approveTransfer).header("Authorization",maker).contentType(MediaType.APPLICATION_JSON).content(reason)).andExpect(status().isForbidden());
+        mvc.perform(put(approveTransfer).header("Authorization",checker).contentType(MediaType.APPLICATION_JSON).content(reason)).andExpect(status().isOk());
+        assertEquals(TransactionStatus.COMPLETED,com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->transfers.getTransaction(tx.getId()).getStatus()));
+        assertEquals(0,new BigDecimal("900").compareTo(com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->accounts.findById(source.getId()).orElseThrow().getBalance())));
+        assertEquals(0,new BigDecimal("100").compareTo(com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->accounts.findById(recipientAccount.getId()).orElseThrow().getBalance())));
+
     }
     @Test void fullRegistrationToOfficerApprovalAndTransfer() throws Exception {
         User user=register(UUID.randomUUID().toString().substring(0,8));

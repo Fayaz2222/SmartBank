@@ -41,6 +41,7 @@ public class FraudReportController {
     private final UserRepository userRepository;
     private final MailService mailService;
     private final AssistantService assistantService;
+    @org.springframework.beans.factory.annotation.Autowired(required=false) private com.fayaz.smartbank.repository.TransactionRepository transactions;
 
     @PostMapping
     public ResponseEntity<FraudReport> create(@RequestBody Map<String, String> body, Authentication authentication) {
@@ -139,7 +140,14 @@ public class FraudReportController {
     public ResponseEntity<Map<String, Object>> summary(@PathVariable Long id, Authentication authentication) {
         requireOfficer(authentication);
         FraudReport r = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
-        String text = "Review the reported incident and independently verify the transaction evidence. Contact the customer through an authenticated channel; never request their PIN or OTP. Record the findings and escalate suspected fraud. Human review required.";
+        String text = "Category: "+r.getCategory()+". Status: "+r.getStatus()+". ";
+        if(transactions!=null&&r.getTransactionReference()!=null){
+            var tx=transactions.findByTransactionReference(r.getTransactionReference()).orElse(null);
+            if(tx!=null&&tx.getSourceAccount().getCustomer().getUser().getId().equals(r.getReporterUserId()))
+                text+="Stored evidence: "+tx.getStatus()+", risk score "+tx.getRiskScore()+", reason codes "+(tx.getRiskCodes()==null?"none":tx.getRiskCodes())+". ";
+            else text+="No matching owned transfer was verified. ";
+        }
+        text += "Review the reported incident and independently verify the transaction evidence. Contact the customer through an authenticated channel; never request their PIN or OTP. Record the findings and escalate suspected fraud. Human review required.";
         return ResponseEntity.ok(Map.of("summary", text));
     }
 
@@ -204,6 +212,7 @@ public class FraudReportController {
     }
 
     private void notifyAsync(User reporter, FraudReport report) {
+        String tenant=com.fayaz.smartbank.enterprise.TenantContext.current();
         CompletableFuture.runAsync(() -> {
             try {
                 if (reporter.getEmail() != null && !reporter.getEmail().isBlank()) {
@@ -213,8 +222,8 @@ public class FraudReportController {
                                     + "If money is at risk right now, contact your bank immediately. "
                                     + "SmartBank will never ask for your password, PIN or OTP.\n\n- SmartBank");
                 }
-                for (User officer : userRepository.findByRole(Role.BANK_OFFICER)) {
-                    if (officer.getEmail() != null && !officer.getEmail().isBlank()) {
+                for (User officer : userRepository.findByRoleInTenant(Role.BANK_OFFICER,tenant)) {
+                    if (officer.getStatus()==com.fayaz.smartbank.entity.UserStatus.ACTIVE && officer.getEmail() != null && !officer.getEmail().isBlank()) {
                         mailService.send(officer.getEmail(), "New fraud report #" + report.getId() + " (" + report.getCategory() + ")",
                                 "A customer (" + reporter.getUsername() + ") submitted a fraud report. "
                                         + "Open the Fraud Cases page in SmartBank to review it.");

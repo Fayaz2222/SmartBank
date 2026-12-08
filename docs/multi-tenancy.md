@@ -1,6 +1,6 @@
 # Tenant boundaries
-Default SMARTBANK legacy records remain unchanged. COOP, REGIONAL and DIGITAL are synthetic institutions, seeded through additive V1. Tenant staff authenticate via global unique username and a persisted sb_membership row. EnterpriseAccess rejects platform administrators on tenant APIs; it resolves tenant server-side and checks active status. Every workspace query includes tenant or derives chunks through a tenant-owned document. JWT filter denies non-default employees all legacy APIs. Legacy officer mail lookup excludes demo employees.
-Limitations: legacy customer registration, accounts, KYC, transaction and fraud records are still in one default bank, not partitioned across organizations; new synthetic customers are imported operational records rather than authenticated customers. Institution branding is metadata only in this implementation.
+Existing SMARTBANK records are preserved under the default institution by V2. COOP, REGIONAL and DIGITAL are isolated institutions. Authenticated users resolve their institution from membership in the database; registration selects an active institution and binds the selection to its email OTP. Hibernate @TenantId scopes 15 banking entities, while enterprise JDBC queries explicitly include tenant. The request session opens after JWT membership validation; scheduled jobs select tenant before opening transactions, and asynchronous fraud mail receives an explicit tenant.
+Integration-tested boundaries: registration, KYC file access, primary-key customer/account lookup and officer review. The synthetic import records remain separate from authenticated customer data. Institution branding is still partial. Production migration has not run.
 ```mermaid
 flowchart TD
  A[Verified JWT] --> B[Load user and membership]
@@ -8,7 +8,7 @@ flowchart TD
  C -- yes --> D[Organization administration only]
  C -- no --> E[Check organization active]
  E --> F[Scoped enterprise queries]
- E --> G{Default legacy role?}
- G -- yes --> H[Existing APIs]
+ E --> G{Authorized banking role?}
+ G -- yes --> H[Tenant-scoped banking APIs]
  G -- no --> I[403]
 ```
