@@ -131,6 +131,17 @@ public class EnterpriseKnowledge {
             catch(RuntimeException ex){mode="PROVIDER_UNAVAILABLE";}
         }
         db.update("INSERT INTO sb_ai_event(tenant,actor,status,source_count,latency_ms) VALUES(?,?,?,?,?)",s.tenant(),s.actor(),mode,result.containsKey("evidence")?1:0,(System.nanoTime()-start)/1000000);
+        var missing=new ArrayList<String>();var steps=new ArrayList<String>();
+        if(row.get("transfer_id")==null&&row.get("fraud_report_id")==null)missing.add("No linked transfer or customer report; attach evidence before deciding.");
+        if(row.get("fraud_report_id")!=null&&!result.containsKey("bankingEvidence"))missing.add("Reported transaction could not be matched to stored risk evidence.");
+        if(result.containsKey("bankingEvidence")&&((java.util.Collection<?>)result.get("bankingEvidence")).isEmpty())missing.add("No stored risk score for the reported transaction.");
+        missing.add("Confirm the customer's identity through an approved channel before sharing outcomes.");
+        steps.add("Review the stored risk evidence and compare it with the customer's account of events.");
+        steps.add("Record findings as a case note, then update the status.");
+        if(Set.of("HIGH","CRITICAL").contains(String.valueOf(row.get("priority"))))steps.add("Escalate for a second reviewer before any release or reversal.");
+        var pol=EnterprisePolicy.from(core.activePolicy(s.tenant()));
+        result.put("policyReferences",List.of("Active policy: hold "+pol.holdMinutes()+" minutes; dual approval "+(pol.dualApproval()?"required":"not required")+"; AI assistance "+(pol.aiEnabled()?"enabled":"disabled")+"."));
+        result.put("missingInformation",missing);result.put("nextSteps",steps);
         core.audit(s,"COPILOT_REVIEW",caseId);result.put("guidance",summary);result.put("mode",mode);result.put("humanReview",true);return result;
     }
 }
