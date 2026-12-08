@@ -15,6 +15,7 @@ public class EnterpriseController {
     private final EnterpriseService core;
     private final EnterpriseOperations ops;
     private final EnterpriseKnowledge knowledge;
+    @org.springframework.beans.factory.annotation.Autowired private BankReviewService bankReviews;
     public EnterpriseController(EnterpriseAccess access,EnterpriseService core,EnterpriseOperations ops,EnterpriseKnowledge knowledge){
         this.access=access;this.core=core;this.ops=ops;this.knowledge=knowledge;
     }
@@ -31,6 +32,7 @@ public class EnterpriseController {
     @GetMapping("/policies") public List<Map<String,Object>> policies(Authentication a){return core.policies(scope(a));}
     @PostMapping("/policies") public Map<String,Object> draft(Authentication a,@RequestBody EnterprisePolicy p){return Map.of("version",core.draft(scope(a),p));}
     @PostMapping("/policies/{version}/submit") public Map<String,Object> submit(Authentication a,@PathVariable int version){return Map.of("id",core.requestPolicy(scope(a),version));}
+    @GetMapping("/bank-reviews") public Object bankReviews(Authentication a){return bankReviews.pending(scope(a));}
     @GetMapping("/approvals") public List<Map<String,Object>> approvals(Authentication a){return core.approvals(scope(a));}
     @PostMapping("/approvals/{id}/decision") public void decision(Authentication a,@PathVariable String id,@RequestBody EnterpriseService.Decision d){core.decide(scope(a),id,d);}
     @GetMapping("/transfers") public List<Map<String,Object>> transfers(Authentication a){return core.transfers(scope(a));}
@@ -47,8 +49,9 @@ public class EnterpriseController {
     @PostMapping("/integrations") public Map<String,Object> integration(Authentication a,@RequestBody EnterpriseOperations.IntegrationRequest r){return ops.simulate(scope(a),r);}
     @PostMapping("/integrations/payment/callback") public Map<String,Object> callback(Authentication a,@RequestBody EnterpriseOperations.Callback r,@RequestHeader("X-SmartBank-Signature") String signature){return ops.callback(scope(a),r,signature);}
     @GetMapping("/documents") public List<Map<String,Object>> documents(Authentication a){return knowledge.documents(scope(a));}
-    @PostMapping("/documents") public Map<String,Object> documents(Authentication a,@RequestParam String title,@RequestParam String audience,@RequestParam MultipartFile file) throws Exception{return Map.of("id",knowledge.upload(scope(a),title,audience,file));}
+    @PostMapping("/documents") public Map<String,Object> documents(Authentication a,@RequestParam String title,@RequestParam String audience,@RequestParam MultipartFile file,@RequestParam(defaultValue="false") boolean externalApproved) throws Exception{return Map.of("id",knowledge.upload(scope(a),title,audience,file,externalApproved));}
     @PatchMapping("/documents/{id}") public void documentState(Authentication a,@PathVariable String id,@RequestParam boolean active){knowledge.activate(scope(a),id,active);}
+    @DeleteMapping("/documents/{id}") public void deleteDocument(Authentication a,@PathVariable String id){knowledge.delete(scope(a),id);}
     @PostMapping("/knowledge/ask") public EnterpriseKnowledge.Answer ask(Authentication a,@RequestBody Map<String,String> r){return knowledge.ask(scope(a),r.get("question"));}
     @GetMapping("/audit") public List<Map<String,Object>> audit(Authentication a){return core.audit(scope(a));}
     @PostMapping("/feedback") public void submitFeedback(Authentication a,@RequestBody Map<String,String> r){ops.feedback(scope(a),r.get("category"),r.get("details"));}

@@ -29,6 +29,8 @@ public class Transaction {
     @com.fasterxml.jackson.annotation.JsonIgnore
     private String tenantCode;
 
+    @Column(name="policy_version") private Integer policyVersion;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

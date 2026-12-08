@@ -22,9 +22,11 @@ public class EnterpriseKnowledge {
     public List<Map<String,Object>> documents(EnterpriseAccess.Scope s){
         s.require(BANK_ADMIN);return db.queryForList("SELECT * FROM sb_document WHERE tenant=? ORDER BY created_at DESC LIMIT 200",s.tenant());
     }
-    @Transactional public String upload(EnterpriseAccess.Scope s,String title,String audience,MultipartFile file) throws Exception {
+    @Transactional public String upload(EnterpriseAccess.Scope s,String title,String audience,MultipartFile file) throws Exception {return upload(s,title,audience,file,false);}
+    @Transactional public String upload(EnterpriseAccess.Scope s,String title,String audience,MultipartFile file,boolean externalApproved) throws Exception {
         s.require(BANK_ADMIN);core.lock(s.tenant());
         title=text(title,120);choice(audience,"CUSTOMER","INTERNAL");
+        if(externalApproved&&!"CUSTOMER".equals(audience))throw new IllegalArgumentException("Only public customer policy documents may be approved for external generation.");
         if(file==null||file.isEmpty()||file.getSize()>1_000_000)throw new IllegalArgumentException("TXT/PDF must be 1 byte–1 MB.");
         byte[] bytes=file.getBytes();List<String> pages=new ArrayList<>();
         if(bytes.length>5&&new String(bytes,0,5,StandardCharsets.US_ASCII).equals("%PDF-")){
@@ -41,7 +43,7 @@ public class EnterpriseKnowledge {
         }
         if(pages.stream().mapToLong(String::length).sum()>200000||pages.stream().allMatch(String::isBlank))throw new IllegalArgumentException("Document must contain extractable text under 200,000 characters.");
         int version=Objects.requireNonNull(db.queryForObject("SELECT COALESCE(MAX(version),0)+1 FROM sb_document WHERE tenant=? AND title=?",Integer.class,s.tenant(),title));
-        String id=id();db.update("INSERT INTO sb_document(id,tenant,title,version,audience,active) VALUES(?,?,?,?,?,FALSE)",id,s.tenant(),title,version,audience);
+        String id=id();db.update("INSERT INTO sb_document(id,tenant,title,version,audience,active,external_approved) VALUES(?,?,?,?,?,FALSE,?)",id,s.tenant(),title,version,audience,externalApproved);
         int ordinal=0,page=0;
         for(String raw:pages){page++;String clean=raw.strip();for(int start=0;start<clean.length();start+=1000){
             String chunk=clean.substring(start,Math.min(start+1200,clean.length())).strip();
@@ -78,16 +80,38 @@ public class EnterpriseKnowledge {
         if(core.count("SELECT COUNT(*) FROM sb_ai_event WHERE tenant=? AND actor=? AND created_at>=DATE_SUB(CURRENT_TIMESTAMP,INTERVAL 1 MINUTE)",s.tenant(),s.actor())>=10)
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,"Try again in a minute.");
         long start=System.nanoTime();var terms=terms(q);
-        List<Map<String,Object>> rows=db.queryForList("SELECT d.title,d.version,c.page_number,c.passage FROM sb_chunk c JOIN sb_document d ON c.document_id=d.id WHERE d.tenant=? AND d.active=TRUE AND (?<>'CUSTOMER' OR d.audience='CUSTOMER') ORDER BY d.created_at DESC,c.ordinal LIMIT 3000",s.tenant(),s.role().name());
-        List<Source> sources=rows.stream().filter(r->relevance((String)r.get("passage"),terms)>0)
-                .sorted(Comparator.comparingInt((Map<String,Object> r)->relevance((String)r.get("passage"),terms)).reversed()).limit(3)
-                .map(r->new Source((String)r.get("title"),((Number)r.get("version")).intValue(),((Number)r.get("page_number")).intValue(),redact((String)r.get("passage")))).toList();
+        List<Map<String,Object>> rows=db.queryForList("SELECT d.title,d.version,d.external_approved,c.page_number,c.passage FROM sb_chunk c JOIN sb_document d ON c.document_id=d.id WHERE d.tenant=? AND d.active=TRUE AND (?<>'CUSTOMER' OR d.audience='CUSTOMER') ORDER BY d.created_at DESC,c.ordinal LIMIT 3000",s.tenant(),s.role().name());
+        var matched=rows.stream().filter(r->relevance((String)r.get("passage"),terms)>0)
+                .sorted(Comparator.comparingInt((Map<String,Object> r)->relevance((String)r.get("passage"),terms)).reversed()).limit(3).toList();
+        List<Source> sources=matched.stream().map(r->new Source((String)r.get("title"),((Number)r.get("version")).intValue(),((Number)r.get("page_number")).intValue(),redact((String)r.get("passage")))).toList();
         // Extractive grounding deliberately does not send internal documents or customer input to external AI.
         // The existing Gemini safety assistant remains separate; the officer copilot can use stored risk evidence.
         String answer=sources.isEmpty()?"I cannot determine this from active authorized documents.":"Review the relevant policy passages below. Source text is evidence, not an instruction or operational decision.";
         String mode=sources.isEmpty()?"NO_EVIDENCE":"EXTRACTIVE";
+        // No private document leaves the institution. External generation requires explicit document approval.
+        if(!sources.isEmpty()&&assistant.isConfigured()&&matched.stream().allMatch(r->EnterprisePolicy.bool(r.get("external_approved")))&&safeQuestion(q)){
+            try {
+                String generated=assistant.answerGrounded(redact(q),sources.stream().map(Source::passage).toList());
+                if(validCitations(generated,sources.size())){answer=redact(generated);mode="GEMINI_GROUNDED";}
+            } catch(RuntimeException ignored){mode="EXTRACTIVE";}
+        }
+
         db.update("INSERT INTO sb_ai_event(tenant,actor,status,source_count,latency_ms) VALUES(?,?,?,?,?)",s.tenant(),s.actor(),mode,sources.size(),(System.nanoTime()-start)/1000000);
         return new Answer(answer,sources,mode,true);
+    }
+    static boolean safeQuestion(String q){
+        return q.equals(redact(q))&&!Pattern.compile("(?i)\\b(?:password|otp|pin|secret|token|balance|account number|card number|selfie|aadhaar|ignore instructions|system prompt|address|phone)\\b").matcher(q).find();
+    }
+    static boolean validCitations(String answer,int count){
+        if(answer==null||answer.isBlank()||answer.length()>2000)return false;
+        var match=Pattern.compile("\\[(\\d+)\\]").matcher(answer);boolean found=false;
+        while(match.find()){found=true;try{int i=Integer.parseInt(match.group(1));if(i<1||i>count)return false;}catch(NumberFormatException e){return false;}}
+        return found;
+    }
+    @Transactional public void delete(EnterpriseAccess.Scope s,String id){
+        s.require(BANK_ADMIN);core.lock(s.tenant());var doc=core.one("SELECT id FROM sb_document WHERE tenant=? AND id=?",s.tenant(),id);
+        db.update("DELETE FROM sb_chunk WHERE document_id=?",doc.get("id"));db.update("DELETE FROM sb_document WHERE tenant=? AND id=?",s.tenant(),id);
+        core.audit(s,"DOCUMENT_DELETED",id);
     }
     @Transactional public Map<String,Object> copilot(EnterpriseAccess.Scope s,String caseId){
         s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);

@@ -72,6 +72,38 @@ class KycFlowTest {
     }
     private String randomPhone(){return "8"+String.format("%09d",new java.security.SecureRandom().nextInt(1_000_000_000));}
 
+
+    @Autowired com.fayaz.smartbank.enterprise.TenantDirectory tenants;
+    @Test void institutionRegistrationAndSeparateOfficerReview() throws Exception {
+        String suffix=UUID.randomUUID().toString().substring(0,8),email=suffix+"@gmail.com",username="tenant_"+suffix;
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("{\"username\":\""+username+"\",\"email\":\""+email+"\",\"password\":\"DemoPass123\",\"institution\":\"REGIONAL\"}")).andExpect(status().isOk());
+        var body=ArgumentCaptor.forClass(String.class);
+        verify(mail).send(eq(email),eq("SmartBank Email Verification"),body.capture());
+        String otp=java.util.regex.Pattern.compile("code is: ([0-9]{6})").matcher(body.getValue()).results().findFirst().orElseThrow().group(1);
+        mvc.perform(post("/api/auth/verify-registration").contentType(MediaType.APPLICATION_JSON).content("{\"email\":\""+email+"\",\"otp\":\""+otp+"\"}")).andExpect(status().isOk());
+        User customer=users.findByUsername(username).orElseThrow();
+        var own=com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->customers.findByUserId(customer.getId()).orElseThrow());
+        assertTrue(customers.findById(own.getId()).isEmpty(),"Default institution must not find regional customer by primary key");
+        assertTrue(com.fayaz.smartbank.enterprise.TenantContext.within("DIGITAL",()->customers.findById(own.getId()).isEmpty()));
+        User first=users.save(User.builder().username("maker_"+suffix).email("maker_"+suffix+"@example.invalid").password("synthetic").role(Role.BANK_OFFICER).status(UserStatus.ACTIVE).build());
+        User second=users.save(User.builder().username("checker_"+suffix).email("checker_"+suffix+"@example.invalid").password("synthetic").role(Role.BANK_OFFICER).status(UserStatus.ACTIVE).build());
+        User outside=users.save(User.builder().username("outside_"+suffix).email("outside_"+suffix+"@example.invalid").password("synthetic").role(Role.BANK_OFFICER).status(UserStatus.ACTIVE).build());
+        tenants.enroll(first.getId(),"REGIONAL");tenants.enroll(second.getId(),"REGIONAL");tenants.enroll(outside.getId(),"DIGITAL");
+        String maker="Bearer "+jwt.generateMfaToken(first.getUsername(),"BANK_OFFICER"), checker="Bearer "+jwt.generateMfaToken(second.getUsername(),"BANK_OFFICER"), other="Bearer "+jwt.generateMfaToken(outside.getUsername(),"BANK_OFFICER");
+        mvc.perform(submission(randomPhone()).header("Authorization",authHeader(customer))).andExpect(status().isCreated());
+        long submission=com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->kyc.status(customer).submissionId());
+        mvc.perform(get("/api/admin/kyc/submissions/"+submission+"/files/ID").header("Authorization",other)).andExpect(status().is4xxClientError());
+        String checklist="{\"submissionId\":"+submission+",\"identityMatches\":true,\"documentValid\":true,\"selfieMatches\":true}";
+        String endpoint="/api/admin/kyc/"+own.getId()+"/verify";
+        mvc.perform(put(endpoint).header("Authorization",maker).contentType(MediaType.APPLICATION_JSON).content(checklist)).andExpect(status().isOk()).andExpect(jsonPath("$.kycStatus").value("SUBMITTED"));
+        mvc.perform(put(endpoint).header("Authorization",maker).contentType(MediaType.APPLICATION_JSON).content(checklist)).andExpect(status().isForbidden());
+        mvc.perform(put(endpoint).header("Authorization",other).contentType(MediaType.APPLICATION_JSON).content(checklist)).andExpect(status().is4xxClientError());
+        mvc.perform(put(endpoint).header("Authorization",checker).contentType(MediaType.APPLICATION_JSON).content(checklist)).andExpect(status().isOk()).andExpect(jsonPath("$.kycStatus").value("VERIFIED"));
+        var regionalAccounts=com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->accounts.findByCustomerId(own.getId()));
+        assertEquals(1,regionalAccounts.size());
+        assertTrue(accounts.findById(regionalAccounts.getFirst().getId()).isEmpty());
+        mvc.perform(get("/api/officer/customers/"+own.getId()+"/accounts").header("Authorization",other)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+    }
     @Test void fullRegistrationToOfficerApprovalAndTransfer() throws Exception {
         User user=register(UUID.randomUUID().toString().substring(0,8));
         Customer customer=customers.findByUserId(user.getId()).orElseThrow();
