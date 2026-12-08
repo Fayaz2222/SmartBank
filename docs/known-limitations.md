@@ -12,3 +12,7 @@ This branch is an enterprise implementation candidate, not a production-ready ba
 - Flyway migrations are additive; legacy Hibernate updates and production database migration compatibility require rehearsal with a verified backup.
 - Live camera capture is not certified biometric liveness detection. No external UAT, regulatory approval or real-money integration has been performed.
 - Production release requires a verified database recovery point, latest green CI and controlled migration; the Railway database plan did not provide backup/restore access at last check.
+
+## Status after V6
+Closed in code: reconciliation report, maker-checker balance adjustments (synthetic customers only), legacy fraud report linking, structured officer copilot, README default credential removed.
+Still open or external: the hold cancel key and KYC storage key still fall back to the JWT secret (making them mandatory needs those variables set on Railway first); no production backup has been taken, so this branch must not be merged or deployed to the live database before one; no k6 results from a live environment; no real Gemini accuracy evaluation (the 50 prompts are synthetic retrieval checks); no real provider sandboxes; no real user acceptance testing. Reconciliation runs on demand, not on a schedule.
