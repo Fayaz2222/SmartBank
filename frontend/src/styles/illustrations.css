@@ -1,0 +1,109 @@
+/* Shared original art direction. Images are contained in their own grid area;
+   text never overlays them and important information is never image-only. */
+:root {
+  --art-deep: #103c40;
+  --art-mint: #c9f2dc;
+  --art-gold: #e6bb73;
+}
+.bank-art {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--art-deep);
+  align-self: center;
+}
+.bank-art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; }
+.page-heading.illustrated-heading, .kyc-intro.illustrated-heading, .legal-intro.illustrated-heading {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, clamp(120px, 22%, 246px));
+  grid-template-areas: "copy art" "action art";
+  align-items: center;
+  align-content: center;
+  column-gap: clamp(14px, 3vw, 36px);
+  row-gap: 12px;
+  padding: clamp(16px, 3vw, 30px);
+  background: linear-gradient(120deg, #0b292d, #164e50);
+  color: #f5fbf8;
+  border: 1px solid #30605e;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(10,43,44,.12);
+}
+.illustrated-heading > div:first-child { grid-area: copy; min-width: 0; overflow-wrap: anywhere; }
+.illustrated-heading > .bank-art { grid-area: art; }
+.illustrated-heading > :is(button,select,a) { grid-area: action; justify-self: start; margin: 0 !important; max-width: 100%; }
+.illustrated-heading:not(:has(> :is(button,select,a))) { grid-template-areas: "copy art"; }
+.illustrated-heading :is(h1,h2) { color: #fff; line-height: 1.18; margin: 8px 0; letter-spacing: -.025em; }
+.illustrated-heading p { color: #d7e9e4; margin: 0; line-height: 1.55; }
+.illustrated-heading .eyebrow { color: var(--art-gold); letter-spacing: .13em; font-size: 0.8125rem; }
+.illustrated-heading > button { color: #f4fbf8; background: #1d5758; border: 1px solid #72a9a2; border-radius: 10px; min-height: 44px; }
+.illustrated-heading > button:hover { background: #28696a; color: #fff; }
+.illustrated-heading > select { background: var(--ui-surface); color: var(--ui-text); min-height: 44px; }
+.kyc-intro { margin-bottom: 20px; }
+.kyc-intro h1 { font-size: clamp(22px, 3.4vw, 34px); }
+.kyc-intro p { font-size: .95rem; }
+.kyc-intro .bank-art { max-width: 200px; justify-self: end; }
+/* The login illustration and copy share the same panel on every screen. */
+.login-page {
+  background: radial-gradient(ellipse at 20% 18%, var(--ui-primary-soft), transparent 52%), var(--ui-bg);
+}
+.login-container { width: min(100%, 1120px); grid-template-columns: minmax(0,1.04fr) minmax(0,1fr); }
+.login-brand-panel {
+  display: flex; flex-direction: column; justify-content: center; gap: 20px;
+  padding: clamp(24px, 4vw, 48px);
+  background: linear-gradient(150deg, #092b2e, #154e50);
+}
+.login-brand-panel .brand-mark { width: 42px; height: 42px; border-radius: 12px; margin: 0 0 12px; font-size: 1.4375rem; color: #fff; }
+.login-brand-panel h1 { font-size: clamp(32px,5vw,48px); color: #fff; }
+.login-brand-panel .brand-tagline { max-width: 100%; margin: 8px 0 0; color: #d9ebe7; line-height: 1.45; }
+.login-hero-art { width: min(100%,460px); border-radius: 18px; }
+.login-brand-panel .login-features { gap: 10px; }
+.login-brand-panel .login-features span { flex: 0 0 24px; }
+.login-brand-panel .brand-cta { margin-top: 4px; color: #fff; }
+.login-form-panel { padding: clamp(24px,4.3vw,58px); }
+.login-heading h2 { font-size: clamp(27px,4vw,38px); letter-spacing: -.035em; }
+.login-heading .mobile-brand { display: none; }
+.login-form-panel :is(.switch-mode,button[style*="transparent"]) { color: var(--ui-primary-strong) !important; }
+.stat-card, .transaction-stat-card {
+  border-radius: 18px;
+  border-top: 3px solid var(--ui-primary-soft);
+}
+.stat-card.balance-card { border-top-color: var(--art-gold); }
+.public-card-art { max-width: 280px; margin-inline: auto; }
+.notfound-card .bank-art { margin-bottom: 18px; }
+@media (max-width: 800px) {
+  .login-container { grid-template-columns: minmax(0,1fr); min-height: 0; }
+  .login-brand-panel {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(90px, min(32%, 180px));
+    padding: clamp(16px,4vw,26px); gap: 14px; align-items: center;
+  }
+  .login-brand-panel h1 { font-size: clamp(24px,5vw,36px); letter-spacing: -.04em; }
+  .login-brand-panel .brand-tagline { font-size: clamp(12px,2.8vw,15px); }
+  .login-brand-panel .brand-mark { width: 34px; height: 34px; font-size: 1.125rem; margin-bottom: 6px; }
+  .login-brand-panel .login-features, .login-brand-panel .brand-cta { display: none; }
+  .login-form-panel { padding: clamp(18px,4vw,30px); }
+  .login-heading { margin-bottom: 22px; }
+}
+@media (max-width: 600px) {
+  .page-heading.illustrated-heading, .kyc-intro.illustrated-heading, .legal-intro.illustrated-heading {
+    grid-template-columns: minmax(0,1fr) minmax(80px, 29%);
+    grid-template-areas: "copy art" "action action";
+    gap: 12px; padding: 14px; border-radius: 15px;
+  }
+  .illustrated-heading:not(:has(> :is(button,select,a))) { grid-template-areas: "copy art"; }
+  .illustrated-heading h1 { font-size: clamp(20px,5vw,26px); }
+  .illustrated-heading p { font-size: 0.8125rem; }
+  .illustrated-heading .eyebrow { font-size: 0.8125rem; letter-spacing: .08em; }
+  .illustrated-heading > :is(button,select) { justify-self: stretch; width: 100%; }
+  .illustrated-heading .bank-art { border-radius: 10px; }
+}
+@media (max-width: 360px) {
+  .page-heading.illustrated-heading, .kyc-intro.illustrated-heading, .legal-intro.illustrated-heading { grid-template-columns: minmax(0,1fr) 76px; padding: 12px; gap: 10px; }
+  .illustrated-heading h1 { font-size: 1.25rem; }
+}
+
+.legal-intro { margin-bottom: 26px; }
+.legal-intro h1 { font-size: clamp(24px,4vw,36px); }

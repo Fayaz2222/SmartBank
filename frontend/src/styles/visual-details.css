@@ -1,0 +1,38 @@
+/* Visual components use intrinsic sizing, normal flow and scalable artwork. */
+.bank-icon { display: inline-block; width: 1.25em; height: 1.25em; flex: 0 0 auto; vertical-align: -.24em; color: inherit; }
+.nav-link .bank-icon, .bottom-nav .bank-icon { width: 22px; height: 22px; vertical-align: middle; }
+.stat-icon .bank-icon, .transaction-stat-icon .bank-icon, .transaction-account-icon .bank-icon { width: 23px; height: 23px; }
+.notification-button .bank-icon, .theme-toggle .bank-icon { width: 21px; height: 21px; }
+.visual-section-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.visual-section-title .bank-icon { color: var(--ui-primary-strong); width: 1.15em; height: 1.15em; }
+.visual-section-title span { min-width: 0; overflow-wrap: anywhere; }
+.visual-card-heading { display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 2vw, 16px); min-width: 0; }
+.visual-card-heading > h2 { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.card-art { width: clamp(72px, 10vw, 120px); flex: 0 0 clamp(72px, 10vw, 120px); border-radius: 10px; }
+.quick-actions button:has(.quick-action-art) { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center; padding: 12px; }
+.quick-action-art { width: min(100%, 160px); border-radius: 10px; margin-bottom: 4px; }
+.quick-actions button strong, .quick-actions button small { max-width: 100%; overflow-wrap: anywhere; }
+.empty-art { width: min(100%, 148px); margin: 0 auto 15px; border-radius: 12px; }
+.visual-note { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-block: 8px; min-width: 0; }
+.visual-note > p { flex: 1 1 120px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.compact-art { width: 82px; flex: 0 0 82px; border-radius: 9px; }
+.support-art { width: 44px; flex: 0 0 44px; border-radius: 8px; }
+.support-card > div { min-width: 0; }
+.smartbot-fab { overflow: hidden; background: #103c40; }
+.smartbot-fab .bot-avatar-art, .smartbot-avatar .bot-avatar-art { border-radius: 50%; width: 100%; height: 100%; overflow: hidden; }
+.smartbot-fab .bot-avatar-art img, .smartbot-avatar .bot-avatar-art img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 25%; }
+.smartbot-avatar { overflow: hidden; padding: 0; flex-shrink: 0; }
+.smartbot-welcome .welcome-art { width: min(100%, 168px); margin: 0 auto 12px; }
+.kyc-steps li .bank-icon { vertical-align: middle; width: 16px; height: 16px; }
+@media (max-width: 600px) {
+  .card-art { width: 72px; flex-basis: 72px; }
+  .quick-action-art { width: min(100%, 120px); }
+  .quick-actions button:has(.quick-action-art) { padding: 10px; }
+  .empty-art { width: min(100%, 120px); }
+  .compact-art { width: 68px; flex-basis: 68px; }
+}
+@media (max-width: 360px) {
+  .visual-card-heading { gap: 8px; }
+  .card-art { width: 64px; flex-basis: 64px; }
+}
+.smartbot-fab .bot-avatar-art img, .smartbot-avatar .bot-avatar-art img { transform: scale(1.72); transform-origin: center 20%; }
