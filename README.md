@@ -55,15 +55,7 @@ From the project root on Windows PowerShell:
 
 The first run creates/updates the JPA tables automatically.
 
-A bank officer is created automatically if one does not already exist:
-
-```text
-username: officer
-password: Officer@123
-role: BANK_OFFICER
-```
-
-Change this demonstration password if this is ever used outside a local demo.
+A bank officer is created automatically only when `SMARTBANK_OFFICER_PASSWORD` is set (username `officer`, role `BANK_OFFICER`). Choose your own strong password; no default credential ships with the project.
 
 ### 4. Frontend
 
@@ -87,7 +79,7 @@ The frontend calls the backend at `http://localhost:8081`.
 2. Verify the email OTP, complete KYC personal details, upload a synthetic ID PDF under 50 KB and capture a live camera selfie, and submit for review.
 3. Log in as an officer and approve the submission after checking both images and the review checklist. Refresh customer KYC status to open the dashboard.
 4. Add a beneficiary using a valid IFSC such as `SBIN0000001`.
-5. Log in as `officer / Officer@123` in another browser/profile when needed.
+5. Log in as `officer` (with the password you set in `SMARTBANK_OFFICER_PASSWORD`) in another browser/profile when needed.
 6. Use Officer > Accounts > Deposit to add demo funds to the customer's account.
 7. Return to the customer and perform a normal transfer.
 8. Create a medium/high-risk scenario with a new device/beneficiary and large amount to observe PENDING/BLOCKED behavior.
