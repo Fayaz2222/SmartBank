@@ -21,6 +21,7 @@ class EnterpriseWorkflowTest {
     @Autowired EnterpriseService core;
     @Autowired EnterpriseOperations ops;
     @Autowired EnterpriseKnowledge knowledge;
+    @org.springframework.test.context.bean.override.mockito.MockitoBean com.fayaz.smartbank.service.AssistantService assistant;
     @Autowired EnterpriseAccess access;
     @Autowired JdbcTemplate db;
     @Autowired UserRepository users;
@@ -76,6 +77,29 @@ class EnterpriseWorkflowTest {
         assertEquals(1,knowledge.ask(MAKER,"refund").sources().size());
         assertTrue(knowledge.ask(scope("REGIONAL",704,CUSTOMER),"refund").sources().isEmpty());
         assertTrue(knowledge.ask(OTHER,"refund").sources().isEmpty());
+    }
+    @Test void actualBankingAnalyticsIsTenantScoped(){
+        var dashboard=core.dashboard(MAKER);
+        assertTrue(dashboard.containsKey("bankCustomers"));
+        assertTrue(dashboard.containsKey("pendingBankReviews"));
+        assertTrue(dashboard.get("dailyActivity") instanceof List<?>);
+        assertEquals("REGIONAL",((Map<?,?>)dashboard.get("organization")).get("code"));
+    }
+    @Test void approvedPublicDocumentGenerationAndPrivacy() throws Exception {
+        var document=new MockMultipartFile("file","public.txt","text/plain","Cooling periods protect new beneficiaries.".getBytes());
+        assertThrows(IllegalArgumentException.class,()->knowledge.upload(MAKER,"Internal","INTERNAL",document,true));
+        String id=knowledge.upload(MAKER,"Public safety","CUSTOMER",document,true);
+        knowledge.activate(MAKER,id,true);
+        org.mockito.Mockito.when(assistant.isConfigured()).thenReturn(true);
+        org.mockito.Mockito.when(assistant.answerGrounded(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.anyList())).thenReturn("Cooling periods protect new beneficiaries [1].");
+        var answer=knowledge.ask(scope("REGIONAL",704,CUSTOMER),"What are cooling periods?");
+        assertEquals("GEMINI_GROUNDED",answer.mode());
+        assertEquals(1,answer.sources().size());
+        assertEquals("EXTRACTIVE",knowledge.ask(scope("REGIONAL",704,CUSTOMER),"Cooling period and account number 123456").mode());
+        org.mockito.Mockito.verify(assistant,org.mockito.Mockito.times(1)).answerGrounded(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.anyList());
+        assertThrows(IllegalArgumentException.class,()->knowledge.delete(OTHER,id));
+        knowledge.delete(MAKER,id);
+        assertTrue(knowledge.ask(scope("REGIONAL",704,CUSTOMER),"cooling periods").sources().isEmpty());
     }
     @Test void evaluateFiftySyntheticRetrievalPrompts() throws Exception {
         var policy=knowledge.upload(MAKER,"Regional synthetic policy","CUSTOMER",new MockMultipartFile("file","policy.txt","text/plain",("Daily transfer limit is synthetic. Amounts trigger higher risk. Minimum hold and new beneficiary rule. "+

@@ -91,7 +91,11 @@ public class EnterpriseKnowledge {
         // No private document leaves the institution. External generation requires explicit document approval.
         if(!sources.isEmpty()&&assistant.isConfigured()&&matched.stream().allMatch(r->EnterprisePolicy.bool(r.get("external_approved")))&&safeQuestion(q)){
             try {
-                String generated=assistant.answerGrounded(redact(q),sources.stream().map(Source::passage).toList());
+                // Send only query terms already present in approved public evidence, not free-form customer text.
+                Set<String> publicTerms=new TreeSet<>();
+                for(Source source:sources)publicTerms.addAll(terms(source.passage()));
+                publicTerms.retainAll(terms);
+                String generated=assistant.answerGrounded("Policy question keywords: "+String.join(" ",publicTerms),sources.stream().map(Source::passage).toList());
                 if(validCitations(generated,sources.size())){answer=redact(generated);mode="GEMINI_GROUNDED";}
             } catch(RuntimeException ignored){mode="EXTRACTIVE";}
         }

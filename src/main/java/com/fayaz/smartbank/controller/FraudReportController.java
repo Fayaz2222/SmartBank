@@ -139,7 +139,7 @@ public class FraudReportController {
     public ResponseEntity<Map<String, Object>> summary(@PathVariable Long id, Authentication authentication) {
         requireOfficer(authentication);
         FraudReport r = repository.findById(id).orElseThrow(() -> new IllegalArgumentException("Report not found."));
-        String text = assistantService.summarizeCase(r.getCategory(), r.getTransactionReference(), r.getDescription());
+        String text = "Review the reported incident and independently verify the transaction evidence. Contact the customer through an authenticated channel; never request their PIN or OTP. Record the findings and escalate suspected fraud. Human review required.";
         return ResponseEntity.ok(Map.of("summary", text));
     }
 

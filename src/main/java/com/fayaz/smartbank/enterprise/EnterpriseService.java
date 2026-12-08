@@ -181,7 +181,16 @@ public class EnterpriseService {
         m.put("pendingApprovals",count("SELECT COUNT(*) FROM sb_approval WHERE tenant=? AND status='PENDING'",t));
         m.put("integrationFailures",count("SELECT COUNT(*) FROM sb_integration_event WHERE tenant=? AND status='FAILED'",t));
         m.put("aiRequests",count("SELECT COUNT(*) FROM sb_ai_event WHERE tenant=?",t));
-        m.put("riskDistribution",db.queryForList("SELECT risk_level,COUNT(*) AS total FROM sb_demo_transfer WHERE tenant=? GROUP BY risk_level",t));
+        m.put("bankCustomers",count("SELECT COUNT(*) FROM customers WHERE tenant_code=?",t));
+        m.put("verifiedCustomers",count("SELECT COUNT(*) FROM customers WHERE tenant_code=? AND kyc_status='VERIFIED'",t));
+        m.put("activeAccounts",count("SELECT COUNT(*) FROM accounts WHERE tenant_code=? AND status='ACTIVE'",t));
+        m.put("pendingKyc",count("SELECT COUNT(*) FROM kyc_submissions WHERE tenant_code=? AND status='SUBMITTED'",t));
+        m.put("bankingTransfers",count("SELECT COUNT(*) FROM transactions WHERE tenant_code=? AND transaction_type='TRANSFER'",t));
+        m.put("bankingHeld",count("SELECT COUNT(*) FROM transactions WHERE tenant_code=? AND transaction_type='TRANSFER' AND status IN ('PENDING','BLOCKED')",t));
+        m.put("pendingBankReviews",count("SELECT COUNT(*) FROM sb_bank_review WHERE tenant=? AND status='PENDING'",t));
+        m.put("riskDistribution",db.queryForList("SELECT CASE WHEN x.risk_score>=COALESCE(p.high_score,70) THEN 'HIGH' WHEN x.risk_score>=COALESCE(p.medium_score,40) THEN 'MEDIUM' ELSE 'LOW' END AS risk_level,COUNT(*) AS total FROM transactions x LEFT JOIN sb_policy p ON p.tenant=x.tenant_code AND p.version=x.policy_version WHERE x.tenant_code=? AND x.transaction_type='TRANSFER' GROUP BY 1",t));
+        m.put("dailyActivity",db.queryForList("SELECT DATE(created_at) AS day, COUNT(*) AS total FROM transactions WHERE tenant_code=? AND transaction_type='TRANSFER' AND created_at>=DATE_SUB(CURRENT_TIMESTAMP,INTERVAL 30 DAY) GROUP BY DATE(created_at) ORDER BY day",t));
+        m.put("aiModes",db.queryForList("SELECT status,COUNT(*) AS total FROM sb_ai_event WHERE tenant=? GROUP BY status",t));
         return m;
     }
 }

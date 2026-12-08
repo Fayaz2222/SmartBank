@@ -36,7 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     if(user!=null && user.getStatus()==UserStatus.ACTIVE && user.getRole().name().equals(jwtService.extractRole(token)) && (!enterprise.requiresMfa(user)||jwtService.hasMfa(token))) {
                         String path=req.getRequestURI();
                         if(user.getRole()!=Role.PLATFORM_ADMIN) TenantContext.set(enterprise.tenant(new UsernamePasswordAuthenticationToken(user,null,List.of())).tenant());
-                        if (!path.startsWith("/api/enterprise/") && !path.startsWith("/api/auth/") && !enterprise.legacyAllowed(user)) {
+                        if (!path.startsWith("/api/enterprise/") && !path.startsWith("/api/auth/") && !enterprise.legacyAllowed(user) && !(user.getRole()==Role.RISK_ANALYST && path.startsWith("/api/risk/"))) {
                             TenantContext.clear();
                             res.sendError(403,"This account is restricted to the enterprise workspace.");
                             return;
