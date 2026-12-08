@@ -19,7 +19,7 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | 8 Integrations | Partial, tested slice | CORE/PAYMENT/IDENTITY/CRM simulations and callback signature; existing email preserved, not a complete adapter framework or provider sandbox. |
 | 9 Copilot | Partial | Existing customer assistant retained, officer guidance and stored evidence, no automated action. External provider not tested. |
 | 10 RAG | Partial, tested slice | Scoped lexical retrieval, TXT/PDF chunks, versions and audience; not generative RAG. |
-| 11 AI safety/evaluation | Partial | Retrieval redaction and source control tested; 50 synthetic prompt checks added; see latest CI. No Gemini accuracy/hallucination guarantee. |
+| 11 AI safety/evaluation | Partial | Retrieval redaction and source control tested; 50 synthetic prompt checks passed in run 20. No Gemini accuracy/hallucination guarantee. |
 | 12 Migration | Partial, tested slice | Synthetic customer CSV/JSON dry-run and atomic import; 1,000 unique IDs generated. No real account/ledger import or Excel. |
 | 13 Investigation | Partial, tested slice | Case assignment, note, priority/status, deadline, linked risk evidence; not full customer notification/report export integration. |
 | 14 Analytics | Partial | Basic risk, operations and AI counts. Full BI, historical trends and measured business results pending. |
@@ -30,7 +30,7 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | 19 UI | Partial, browser-verified slice | Responsive institution workspace, platform landing, MFA, floating policy SmartBot; 320/390/768/1440 CSS-pixel mocked browser checks pass. |
 | 20 Public website | Partial | Platform landing, robots and sitemap; no external marketing launch verification. |
 | 21 Observability | Partial | Health, events, metrics, incident runbook; full alerting/SLIs unverified. |
-| 22 Tests | Partial | CI backend 56 tests passed in the first two candidate runs; frontend lint/build and four mocked browser checks passed; performance and manual production end-to-end not run. |
+| 22 Tests | Partial | CI backend 57 tests passed in run 20; frontend lint/build and four mocked browser checks passed; performance and manual production end-to-end not run. |
 | 23 CI/CD | Implemented and verified for candidate | GitHub Actions backend and frontend check both succeeded; no deployment gate bypassed. |
 | 24 Railway/Vercel | Blocked for new release | Existing Railway frontend/backend successful. No backup configured, manual backup rejected; no Vercel migration performed. |
 | 25 Institution scenarios | Partial | Three synthetic organizations with distinct policies; full tenant customer lifecycle not available. |
@@ -44,7 +44,7 @@ Verified means the particular implemented slice has test or CI evidence; partial
 ## Schema and API
 V1 creates 16 additive tables under the sb_ prefix: organization, membership, policy, approval, audit, import, demo_customer, demo_transfer, integration_event, case, case_note, document, chunk, ai_event, feedback, login_challenge. Organization owns scoped rows; demo transfers reference composite tenant and customer/policy keys; document chunks and case notes reference their parent; membership is coupled to legacy user creation in the service transaction. See [database design](database-design.md). No destructive statements or existing production migration were run.
 
-The /api/enterprise prefix contains session, organizations, administrators, dashboard, employees, policies and submit, approvals and decision, transfers, customers, imports/customers, cases and case details/copilot, integrations and payment callback, documents and activation, knowledge/ask, audit, feedback and health. The login step-up endpoint is /api/auth/login/mfa/verify (see AuthController for exact contract). The new frontend routes are /platform and /enterprise; the login screen supports MFA. API contracts are in EnterpriseController and the API samples. Optional OpenAPI configuration is disabled in production by default, so no live new Swagger URL is claimed.
+The /api/enterprise prefix contains session, organizations, administrators, dashboard, employees, policies and submit, approvals and decision, transfers, customers, imports/customers, cases and case details/copilot, integrations and payment callback, documents and activation, knowledge/ask, audit, feedback and health. The login step-up endpoint is /api/auth/verify-mfa (see AuthController for exact contract). The new frontend routes are /platform and /enterprise; the login screen supports MFA. API contracts are in EnterpriseController and the API samples. Optional OpenAPI configuration is disabled in production by default, so no live new Swagger URL is claimed.
 
 ## Configuration
 See [environment variables](environment-variables.md). New optional environment values: platform admin username, private email, unique secure password; simulated webhook key; OpenAPI enablement. Required existing JWT and officer passwords have no weak fallback. No actual secrets were added to Git or changed on Railway. Admin bootstrap and private inbox delivery are unverified until authorized configuration is provided.
@@ -52,7 +52,7 @@ See [environment variables](environment-variables.md). New optional environment 
 ## Test and release evidence
 - [CI run 18](https://github.com/s70525261-lgtm/smartbank/actions/runs/48008456129): backend BUILD SUCCESS, 56 tests passed, zero failures/errors/skips; frontend lint/build success.
 - [CI run 19](https://github.com/s70525261-lgtm/smartbank/actions/runs/48008868372): backend and frontend both successful; browser logs: 320×640, 390×844, 768×1024, 1440×900 all PASS.
-- The 50-prompt fixture checks are retrieval safety checks only, not external Gemini evaluations; the latest PR CI is authoritative for their outcome.
+- [CI run 20](https://github.com/s70525261-lgtm/smartbank/actions/runs/48009356820): backend BUILD SUCCESS, 57 tests passed, zero failures/errors/skips; frontend checks passed. The evaluation log confirms all 50 synthetic retrieval prompts passed with no unauthorized internal or cross-tenant source disclosure and no transfer or case creation. This is not an external Gemini evaluation.
 - Local Maven was unable to resolve the parent due to network policy, so CI ran Maven against isolated MySQL 8; local Node lint/build succeeded.
 - No performance numbers claimed; a k6 script exists for an authorized isolated demo environment.
 - [Existing frontend](https://smartbank.up.railway.app/) and [existing backend](https://smartbank-backend.up.railway.app/) map to the Railway production services, both last deployments SUCCESS on the pre-existing main commit.
@@ -129,5 +129,4 @@ Secure recovery backup and schema verification are mandatory for production roll
     A	src/main/resources/db/migration/V1__enterprise_workspace.sql
     A	src/test/java/com/fayaz/smartbank/enterprise/EnterpriseRulesTest.java
     A	src/test/java/com/fayaz/smartbank/enterprise/EnterpriseWorkflowTest.java
-    M	src/test/java/com/fayaz/smartbank/enterprise/EnterpriseWorkflowTest.java (additional evaluation test)
     A	docs/implementation-report.md

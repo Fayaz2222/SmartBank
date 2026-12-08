@@ -3,3 +3,5 @@ Run ./mvnw -B -ntp verify (MySQL required; CI provisions one). Local Maven depen
 
 ## Verified CI evidence
 GitHub Actions run 48008456129 (first enterprise candidate, fdea615755189ec6676c67d4c6187c6e0afe5fbd): Maven verify BUILD SUCCESS; 56 tests, zero failures, errors or skips, including 12 new enterprise tests. Frontend npm ci, lint and build succeeded. The new browser smoke workflow exercises mock API data at 320, 390, 768 and 1440 CSS pixels; check the latest PR run for its result. Mock UI checks are not end-to-end real banking tests.
+
+GitHub Actions [run 19](https://github.com/s70525261-lgtm/smartbank/actions/runs/48008868372) validated frontend layout and floating policy assistant with mocked API data at 320×640, 390×844, 768×1024 and 1440×900. [Run 20](https://github.com/s70525261-lgtm/smartbank/actions/runs/48009356820) passed Maven verify with 57 tests, 0 failures, 0 errors, 0 skips and the frontend suite; its log confirms 50 synthetic retrieval safety prompts checked. No production end-to-end or performance test was run.
