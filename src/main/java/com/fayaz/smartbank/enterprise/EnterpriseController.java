@@ -54,6 +54,9 @@ public class EnterpriseController {
     @GetMapping("/integrations") public List<Map<String,Object>> integrations(Authentication a){return ops.integrations(scope(a));}
     @PostMapping("/integrations") public Map<String,Object> integration(Authentication a,@RequestBody EnterpriseOperations.IntegrationRequest r){return ops.simulate(scope(a),r);}
     @PostMapping("/integrations/payment/callback") public Map<String,Object> callback(Authentication a,@RequestBody EnterpriseOperations.Callback r,@RequestHeader("X-SmartBank-Signature") String signature){return ops.callback(scope(a),r,signature);}
+    @GetMapping("/reconciliation") public Map<String,Object> reconciliation(Authentication a){return ops.reconcile(scope(a));}
+    @GetMapping("/adjustments") public List<Map<String,Object>> adjustments(Authentication a){return core.adjustments(scope(a));}
+    @PostMapping("/adjustments") public Map<String,Object> adjustment(Authentication a,@RequestBody EnterpriseService.AdjustmentRequest r){return Map.of("id",core.requestAdjustment(scope(a),r));}
     @GetMapping("/documents") public List<Map<String,Object>> documents(Authentication a){return knowledge.documents(scope(a));}
     @PostMapping("/documents") public Map<String,Object> documents(Authentication a,@RequestParam String title,@RequestParam String audience,@RequestParam MultipartFile file,@RequestParam(defaultValue="false") boolean externalApproved) throws Exception{return Map.of("id",knowledge.upload(scope(a),title,audience,file,externalApproved));}
     @PatchMapping("/documents/{id}") public void documentState(Authentication a,@PathVariable String id,@RequestParam boolean active){knowledge.activate(scope(a),id,active);}

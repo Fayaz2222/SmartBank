@@ -62,7 +62,7 @@ public class EnterpriseOperations {
         s.require(BANK_ADMIN);return db.queryForList("SELECT * FROM sb_import WHERE tenant=? ORDER BY created_at DESC LIMIT 100",s.tenant());
     }
     public List<Map<String,Object>> customers(EnterpriseAccess.Scope s){
-        s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);return db.queryForList("SELECT external_id,name,status FROM sb_demo_customer WHERE tenant=? ORDER BY external_id LIMIT 200",s.tenant());
+        s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);return db.queryForList("SELECT external_id,name,status,balance FROM sb_demo_customer WHERE tenant=? ORDER BY external_id LIMIT 200",s.tenant());
     }
     public record CaseRequest(String category,String priority,String description,String transferId){}
     @Transactional public String createCase(EnterpriseAccess.Scope s,CaseRequest r){
@@ -177,6 +177,23 @@ public class EnterpriseOperations {
         if(db.update("UPDATE sb_demo_transfer SET status=? WHERE tenant=? AND id=? AND status='PENDING'",state,s.tenant(),c.id())!=1)throw new IllegalStateException("No pending simulated payment.");
         String event=id();db.update("INSERT INTO sb_integration_event(id,tenant,provider,request_key,operation,status,reference,detail,latency_ms) VALUES(?,?,'PAYMENT',?,'CALLBACK',?,?,'Signed simulator callback',0)",event,s.tenant(),key,state,c.id());
         core.audit(s,"PAYMENT_CALLBACK",event);return core.one("SELECT * FROM sb_integration_event WHERE tenant=? AND id=?",s.tenant(),event);
+    }
+    /** Read-only comparison of simulated transfers against provider events; every finding needs a human decision. */
+    @Transactional public Map<String,Object> reconcile(EnterpriseAccess.Scope s){
+        s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);core.demo(s);
+        var findings=new ArrayList<Map<String,Object>>();
+        for(var t:db.queryForList("SELECT t.id,t.status,t.amount,(SELECT e.status FROM sb_integration_event e WHERE e.tenant=t.tenant AND e.provider='PAYMENT' AND e.reference=t.id AND e.operation IN ('INITIATE','CALLBACK') ORDER BY e.created_at DESC,e.id DESC LIMIT 1) AS provider_status FROM sb_demo_transfer t WHERE t.tenant=? AND t.status IN ('PENDING','SUCCESS','FAILED') LIMIT 500",s.tenant())){
+            String local=(String)t.get("status"),remote=(String)t.get("provider_status");String issue=null;
+            if(remote==null)issue="No provider event recorded for this transfer.";
+            else if(local.equals("PENDING")&&remote.equals("PENDING"))issue="Still awaiting provider callback.";
+            else if(local.equals("SUCCESS")&&!remote.equals("SUCCESS"))issue="Local SUCCESS but provider reports "+remote+".";
+            else if(local.equals("FAILED")&&remote.equals("SUCCESS"))issue="Local FAILED but provider reports SUCCESS.";
+            if(issue!=null)findings.add(Map.of("transferId",t.get("id"),"local",local,"provider",remote==null?"NONE":remote,"amount",t.get("amount"),"issue",issue));
+        }
+        for(var e:db.queryForList("SELECT id,reference FROM sb_integration_event e WHERE e.tenant=? AND e.provider='PAYMENT' AND e.operation IN ('INITIATE','CALLBACK') AND NOT EXISTS(SELECT 1 FROM sb_demo_transfer t WHERE t.tenant=e.tenant AND t.id=e.reference) LIMIT 100",s.tenant()))
+            findings.add(Map.of("eventId",e.get("id"),"local","NONE","provider","EVENT","amount",0,"issue","Provider event references an unknown transfer."));
+        core.audit(s,"RECONCILIATION_RUN",findings.size()+" findings");
+        return Map.of("checked",core.count("SELECT COUNT(*) FROM sb_demo_transfer WHERE tenant=?",s.tenant()),"findings",findings,"note","Simulator data only; corrections require a reviewed case or approval.");
     }
     public List<Map<String,Object>> integrations(EnterpriseAccess.Scope s){
         s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);return db.queryForList("SELECT * FROM sb_integration_event WHERE tenant=? ORDER BY created_at DESC LIMIT 200",s.tenant());

@@ -175,4 +175,26 @@ class EnterpriseWorkflowTest {
         assertThrows(AccessDeniedException.class,()->ops.caseDetail(scope("REGIONAL",704,CUSTOMER),id));
         assertThrows(IllegalArgumentException.class,()->ops.caseDetail(OTHER,id));
     }
+    @Test void balanceAdjustmentNeedsIndependentCheckerAndCannotGoNegative(){
+        ops.importCustomers(MAKER,new EnterpriseOperations.ImportRequest(List.of(new EnterpriseOperations.CustomerRow("SYN-ADJ","Synthetic Adjust","ACTIVE")),true));
+        String id=core.requestAdjustment(MAKER,new EnterpriseService.AdjustmentRequest("SYN-ADJ",new BigDecimal("150.00"),"Synthetic goodwill credit"));
+        var approval=core.approvals(MAKER).stream().filter(a->"BALANCE_ADJUSTMENT".equals(a.get("kind"))&&id.equals(a.get("target"))).findFirst().orElseThrow();
+        assertThrows(AccessDeniedException.class,()->core.decide(MAKER,(String)approval.get("id"),new EnterpriseService.Decision(true,"self")));
+        assertEquals(0,new BigDecimal("0").compareTo(db.queryForObject("SELECT balance FROM sb_demo_customer WHERE tenant='REGIONAL' AND external_id='SYN-ADJ'",BigDecimal.class)));
+        core.decide(CHECKER,(String)approval.get("id"),new EnterpriseService.Decision(true,"Approved"));
+        assertEquals(0,new BigDecimal("150.00").compareTo(db.queryForObject("SELECT balance FROM sb_demo_customer WHERE tenant='REGIONAL' AND external_id='SYN-ADJ'",BigDecimal.class)));
+        String debit=core.requestAdjustment(MAKER,new EnterpriseService.AdjustmentRequest("SYN-ADJ",new BigDecimal("-500.00"),"Synthetic overdraw"));
+        var second=core.approvals(MAKER).stream().filter(a->debit.equals(a.get("target"))).findFirst().orElseThrow();
+        assertThrows(IllegalStateException.class,()->core.decide(CHECKER,(String)second.get("id"),new EnterpriseService.Decision(true,"Should fail")));
+        assertThrows(IllegalArgumentException.class,()->core.requestAdjustment(MAKER,new EnterpriseService.AdjustmentRequest("SYN-ADJ",BigDecimal.ZERO,"zero")));
+        assertThrows(IllegalArgumentException.class,()->core.requestAdjustment(OTHER,new EnterpriseService.AdjustmentRequest("SYN-ADJ",BigDecimal.ONE,"cross tenant")));
+    }
+    @Test void reconciliationFlagsTransfersWithoutProviderEvidence(){
+        ops.importCustomers(MAKER,new EnterpriseOperations.ImportRequest(List.of(new EnterpriseOperations.CustomerRow("SYN-REC","Synthetic Recon","ACTIVE")),true));
+        db.update("INSERT INTO sb_demo_transfer(id,tenant,customer_ref,request_key,amount,status,risk_score,risk_level,risk_reason,policy_version) SELECT 'rec-1','REGIONAL','SYN-REC','rec-key',10.00,'SUCCESS',0,'LOW','test',MIN(version) FROM sb_policy WHERE tenant='REGIONAL'");
+        var report=ops.reconcile(MAKER);
+        @SuppressWarnings("unchecked") var findings=(List<Map<String,Object>>)report.get("findings");
+        assertTrue(findings.stream().anyMatch(f->"rec-1".equals(f.get("transferId"))));
+        assertFalse(((List<?>)ops.reconcile(CHECKER).get("findings")).isEmpty());
+    }
 }

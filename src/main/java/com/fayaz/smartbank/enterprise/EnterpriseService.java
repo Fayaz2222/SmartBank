@@ -140,6 +140,20 @@ public class EnterpriseService {
         s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);
         return db.queryForList("SELECT * FROM sb_approval WHERE tenant=? ORDER BY created_at DESC LIMIT 200",s.tenant());
     }
+    public record AdjustmentRequest(String customerRef,BigDecimal amount,String reason){}
+    /** Balance changes are never applied by the maker; a different officer or administrator must approve. */
+    @Transactional public String requestAdjustment(EnterpriseAccess.Scope s,AdjustmentRequest r){
+        s.require(BANK_ADMIN,BANK_OFFICER);demo(s);lock(s.tenant());
+        if(r.amount()==null||r.amount().signum()==0||r.amount().abs().compareTo(new BigDecimal("1000000"))>0||r.amount().scale()>2)throw new IllegalArgumentException("Amount must be non-zero, up to 2 decimals and at most 1,000,000.");
+        String ref=text(r.customerRef(),60),reason=text(r.reason(),300);
+        one("SELECT external_id FROM sb_demo_customer WHERE tenant=? AND external_id=?",s.tenant(),ref);
+        String id=id();
+        db.update("INSERT INTO sb_adjustment(id,tenant,customer_ref,amount,reason,status,maker) VALUES(?,?,?,?,?,'PENDING',?)",id,s.tenant(),ref,r.amount(),reason,s.actor());
+        approval(s,"BALANCE_ADJUSTMENT",id);return id;
+    }
+    public List<Map<String,Object>> adjustments(EnterpriseAccess.Scope s){
+        s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);return db.queryForList("SELECT * FROM sb_adjustment WHERE tenant=? ORDER BY created_at DESC LIMIT 200",s.tenant());
+    }
     public record Decision(boolean approve,String reason){}
     @Transactional public void decide(EnterpriseAccess.Scope s,String id,Decision decision){
         s.require(BANK_ADMIN,BANK_OFFICER);lock(s.tenant());
@@ -165,6 +179,12 @@ public class EnterpriseService {
                 db.update("UPDATE users SET role=?,status=? WHERE id=?",role,status,userId);
                 audit(s,"EMPLOYEE_PRIVILEGES_CHANGED",Long.toString(userId));
             }
+        }else if("BALANCE_ADJUSTMENT".equals(a.get("kind"))){
+            demo(s);var adj=one("SELECT * FROM sb_adjustment WHERE tenant=? AND id=? FOR UPDATE",s.tenant(),target);
+            if(!"PENDING".equals(adj.get("status")))throw new IllegalStateException("Adjustment is no longer pending.");
+            if(decision.approve()&&db.update("UPDATE sb_demo_customer SET balance=balance+? WHERE tenant=? AND external_id=? AND balance+?>=0",adj.get("amount"),s.tenant(),adj.get("customer_ref"),adj.get("amount"))!=1)
+                throw new IllegalStateException("Adjustment would make the balance negative.");
+            db.update("UPDATE sb_adjustment SET status=? WHERE tenant=? AND id=?",decision.approve()?"APPLIED":"REJECTED",s.tenant(),target);
         }else if("TRANSFER".equals(a.get("kind"))){
             demo(s);int updated=db.update("UPDATE sb_demo_transfer SET status=? WHERE tenant=? AND id=? AND status='HELD'",decision.approve()?"READY":"REJECTED",s.tenant(),target);
             if(updated!=1)throw new IllegalStateException("Transfer is no longer held.");
