@@ -1,0 +1,105 @@
+import { useCallback, useEffect, useState } from "react";
+import BankArt from "../components/BankArt";
+import BankIcon from "../components/BankIcon";
+import ThemeToggle from "../components/ThemeToggle";
+import "../styles/enterprise.css";
+
+const API = (import.meta.env.VITE_API_URL || "http://localhost:8081") + "/api/enterprise";
+const options = {
+  role: ["BANK_ADMIN", "BANK_OFFICER", "RISK_ANALYST"],
+  priority: ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+  status: ["OPEN", "ASSIGNED", "INVESTIGATING", "AWAITING_CUSTOMER", "AWAITING_APPROVAL", "ESCALATED", "RESOLVED", "CLOSED", "REOPENED"],
+  provider: ["CORE", "PAYMENT", "IDENTITY", "CRM"],
+  operation: ["LOOKUP", "INITIATE", "VERIFY", "SYNC", "RECONCILE"],
+  audience: ["CUSTOMER", "INTERNAL"],
+};
+const label = (s) => s.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, x=>x.toUpperCase());
+const show = (x) => x == null ? "—" : typeof x === "object" ? JSON.stringify(x) : String(x);
+const tabs = [
+  ["dashboard","Overview","home"],["policies","Policies","shield"],["approvals","Approvals","check"],["customers","Synthetic customers","users"],
+  ["transfers","Simulated transfers","transfer"],["cases","Investigations","flag"],["integrations","Integrations","settings"],
+  ["documents","Knowledge base","file"],["knowledge","Policy assistant","bot"],["imports","Data migration","upload"],["employees","Employees","users"],
+  ["audit","Audit trail","activity"],["feedback","Feedback","mail"],["health","System health","info"],
+];
+const adminTabs = new Set(["documents","imports","employees","feedback","health"]);
+function DataTable({ rows, columns, actions }) {
+  const [query,setQuery]=useState("");
+  const [page,setPage]=useState(0);
+  if(!Array.isArray(rows)||!rows.length) return <div className="enterprise-empty"><BankArt kind="empty"/><p>No records yet.</p></div>;
+  const filtered=rows.filter(r=>Object.values(r).some(v=>show(v).toLowerCase().includes(query.toLowerCase())));
+  const max=Math.max(0,Math.ceil(filtered.length/15)-1),current=Math.min(page,max);
+  const exportCsv=()=>{
+    const escape=v=>'"'+show(v).replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')+'"';
+    const data=[columns.join(","),...filtered.map(r=>columns.map(c=>escape(r[c])).join(","))].join("\n");
+    const url=URL.createObjectURL(new Blob([data],{type:"text/csv"}));const a=document.createElement("a");a.href=url;a.download="smartbank-export.csv";a.click();URL.revokeObjectURL(url);
+  };
+  return <><div className="enterprise-toolbar"><label>Search records<input value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Search…"/></label><button onClick={exportCsv}><BankIcon name="download"/> Export CSV</button></div>
+    <div className="enterprise-table-scroll" tabIndex="0" aria-label="Scrollable records"><table><thead><tr>{columns.map(c=><th key={c}>{label(c)}</th>)}{actions&&<th>Actions</th>}</tr></thead><tbody>{filtered.slice(current*15,current*15+15).map((r,i)=><tr key={r.id||r.code||r.external_id||r.version||i}>{columns.map(c=><td key={c}>{show(r[c])}</td>)}{actions&&<td>{actions(r)}</td>}</tr>)}</tbody></table></div>
+    <div className="enterprise-toolbar"><small>{filtered.length} records • Page {current+1} of {max+1}</small><button disabled={current===0} onClick={()=>setPage(current-1)}>Previous</button><button disabled={current===max} onClick={()=>setPage(current+1)}>Next</button></div></>;
+}
+function Fields({ specs, submit, button="Save", busy }) {
+  const [values,setValues]=useState(()=>Object.fromEntries(specs.map(([key,type,initial])=>[key,initial??(type==="checkbox"?false:type==="select"?(options[key]?.[0]||""):"")])));
+  return <form className="enterprise-form" onSubmit={e=>{e.preventDefault();submit(values);}}>
+    {specs.map(([key,type,,required=true])=><label key={key} className={type==="checkbox"?"enterprise-check":""}>{label(key)}{type==="checkbox"?<input type="checkbox" checked={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.checked}))}/>:type==="select"?<select required={required} value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))}>{options[key].map(o=><option key={o}>{o}</option>)}</select>:type==="textarea"?<textarea required={required} rows={3} maxLength={2000} value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))}/>:<input required={required} type={type} min={type==="number"?1:undefined} step={type==="number"?"any":undefined} maxLength={type==="password"?64:undefined} autoComplete={type==="password"?"new-password":"off"} value={values[key]} onChange={e=>setValues(v=>({...v,[key]:type==="number"?Number(e.target.value):e.target.value}))}/>}</label>)}
+    <button className="primary-action-button" disabled={busy} type="submit">{busy?"Working…":button}</button></form>;
+}
+const policyFields=[["minAmount","number",1],["maxAmount","number",50000],["dailyLimit","number",100000],["highAmount","number",25000],["mediumScore","number",40],["highScore","number",70],["holdMinutes","number",120],["dualApproval","checkbox",true],["aiEnabled","checkbox",true]];
+const employeeFields=[["username","text"],["email","email"],["password","password"],["role","select"]];
+export default function EnterprisePortal({token,session,onLogout,onLegacy}) {
+  const platform=session.role==="PLATFORM_ADMIN",admin=session.role==="BANK_ADMIN",operator=admin||session.role==="BANK_OFFICER";
+  const visible=platform?[["organizations","Institutions","home"],["health","System health","info"]]:tabs.filter(([key])=>admin||!adminTabs.has(key));
+  const [tab,setTab]=useState(visible[0][0]),[data,setData]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[result,setResult]=useState(null),[selected,setSelected]=useState(null);
+  const request=useCallback(async(path,method="GET",body,signal)=>{
+    const res=await fetch(API+path,{method,signal,headers:{Authorization:"Bearer "+token,...(body&&!(body instanceof FormData)?{"Content-Type":"application/json"}:{})},body:body==null?undefined:body instanceof FormData?body:JSON.stringify(body)});
+    if(!res.ok){const d=await res.json().catch(()=>({}));throw new Error(d.message||"Request failed ("+res.status+")");}
+    return res.headers.get("content-type")?.includes("json")?res.json():null;
+  },[token]);
+  const load=useCallback(async(signal)=>{
+    if(tab==="knowledge"){setData([]);return;}
+    setData(null);setError("");
+    try{const value=await request("/"+tab,"GET",undefined,signal);if(!signal?.aborted)setData(value);}
+    catch(e){if(e.name!=="AbortError"){setError(e.message);setData([]);}}
+  },[request,tab,setData,setError]);
+  useEffect(()=>{const c=new AbortController();queueMicrotask(()=>{if(!c.signal.aborted)load(c.signal);});return()=>c.abort();},[load]);
+  const change=(next)=>{setTab(next);setSelected(null);setResult(null);setNotice("");setError("");};
+  async function action(path,method,body,{refresh=true,display=true}={}){
+    setBusy(true);setError("");setNotice("");try{const value=await request(path,method,body);if(display)setResult(value);setNotice("Operation completed.");if(refresh)await load();return value;}catch(e){setError(e.message);return null;}finally{setBusy(false);}
+  }
+  const demo=session.tenant!=="SMARTBANK";
+  const selectCase=async(r)=>{setSelected(r);setResult(await action("/cases/"+r.id,"GET",undefined,{refresh:false}));};
+  const [importText,setImportText]=useState(""),[preview,setPreview]=useState(null);
+  function importRows(){
+    if(importText.trim().startsWith("["))return JSON.parse(importText);
+    const lines=importText.trim().split(/\r?\n/);
+    if(lines.shift()?.trim()!=="externalId,name,status")throw new Error("Use CSV header externalId,name,status or JSON array.");
+    return lines.filter(Boolean).map(l=>{const [externalId,name,status,...extra]=l.split(",").map(v=>v.trim());if(extra.length)throw new Error("Use simple unquoted CSV or JSON for complex values.");return {externalId,name,status};});
+  }
+  async function sendImport(commit){try{const r=await action("/imports/customers","POST",{rows:importRows(),commit},{refresh:commit,display:false});setPreview(r);}catch(e){setError(e.message);}}
+  return <main className="enterprise-shell">
+    <aside className="enterprise-nav"><div className="enterprise-brand"><div className="enterprise-logo">₹</div><div><strong>SmartBank</strong><small>Enterprise operations</small></div></div><p className="enterprise-tenant">{session.tenant} · {label(session.role)}</p>
+      <nav aria-label="Enterprise navigation">{visible.map(([key,title,icon])=><button key={key} aria-current={tab===key?"page":undefined} onClick={()=>change(key)}><BankIcon name={icon}/>{title}</button>)}</nav>
+      <div className="enterprise-nav-footer">{onLegacy&&<button onClick={onLegacy}>Legacy banking portal</button>}<button onClick={onLogout}>Sign out</button></div></aside>
+    <section className="enterprise-content"><header className="enterprise-top"><span>Enterprise workspace / {visible.find(t=>t[0]===tab)?.[1]}</span><ThemeToggle/></header>
+      <div className="page-heading illustrated-heading enterprise-hero"><div><span className="eyebrow">{platform?"PLATFORM CONTROL":demo?"SYNTHETIC DEMONSTRATION":"DEFAULT INSTITUTION"}</span><h1>{visible.find(t=>t[0]===tab)?.[1]}</h1><p>{platform?"Manage institutions without accessing private customer data.":"Tenant-scoped operations, policy evidence and human review. No simulated transfer settles real funds."}</p></div><BankArt kind={tab==="knowledge"?"assistant":tab==="transfers"?"transfer":tab==="cases"?"safety":"activity"}/></div>
+      {error&&<p className="enterprise-error" role="alert">{error}</p>}{notice&&<p className="enterprise-notice" role="status">{notice}</p>}
+      {data===null?<div className="enterprise-panel" role="status">Loading workspace…</div>:<>
+        {tab==="dashboard"&&<div className="enterprise-metrics">{Object.entries(data).filter(([,v])=>typeof v==="number").map(([k,v])=><article key={k}><small>{label(k)}</small><strong>{v}</strong></article>)}<article><small>Risk distribution</small>{data.riskDistribution?.map(r=><p key={r.risk_level}>{r.risk_level}: {r.total}</p>)}{!data.riskDistribution?.length&&<p>No simulated transactions.</p>}</article></div>}
+        {tab==="organizations"&&<><section className="enterprise-panel"><h2>Create institution</h2><Fields specs={[["code","text"],["name","text"],["color","color","#146d66"],["email","email"],["address","text"]]} busy={busy} submit={v=>action("/organizations","POST",v)}/></section><section className="enterprise-panel"><h2>Institutions</h2><DataTable rows={data} columns={["code","name","active","demo","email"]} actions={r=><div className="enterprise-actions"><button onClick={()=>setSelected(r)}>Create administrator</button>{r.demo&&<button disabled={busy} onClick={()=>{if(window.confirm("Change institution availability?"))action("/organizations/"+r.code+"?active="+!r.active,"PATCH");}}>{r.active?"Suspend":"Activate"}</button>}</div>}/>{selected&&<><h3>Administrator for {selected.code}</h3><Fields key={selected.code} specs={employeeFields.slice(0,3)} busy={busy} submit={v=>action("/organizations/"+selected.code+"/administrators","POST",{...v,role:"BANK_ADMIN"})}/></>}</section></>}
+        {tab==="policies"&&<>{admin&&<section className="enterprise-panel"><h2>Draft policy</h2><p>Security thresholds cannot be weakened below the platform minimum. Policy changes require a different administrator to approve.</p><Fields specs={policyFields} button="Create draft" submit={v=>action("/policies","POST",v)} busy={busy}/></section>}<section className="enterprise-panel"><h2>Versions</h2><DataTable rows={data} columns={["version","status","min_amount","max_amount","daily_limit","high_amount","medium_score","high_score","hold_minutes","dual_approval","ai_enabled"]} actions={admin?r=>r.status==="DRAFT"&&<button disabled={busy} onClick={()=>action("/policies/"+r.version+"/submit","POST")}>Submit to checker</button>:null}/></section></>}
+        {tab==="approvals"&&<section className="enterprise-panel"><h2>Approval queue</h2><DataTable rows={data} columns={["kind","target","maker","checker","status","reason","created_at"]} actions={operator?r=>r.status==="PENDING"&&<button onClick={()=>setSelected(r)}>Review</button>:null}/>{selected&&<><h3>Decision: {selected.kind} {selected.target}</h3><Fields key={selected.id} specs={[["approve","checkbox",false],["reason","textarea"]]} button="Submit decision (unchecked = reject)" busy={busy} submit={v=>action("/approvals/"+selected.id+"/decision","POST",v)}/></>}</section>}
+        {tab==="customers"&&<section className="enterprise-panel"><h2>Synthetic customer register</h2><DataTable rows={data} columns={["external_id","name","status"]}/></section>}
+        {tab==="transfers"&&<>{operator&&demo&&<section className="enterprise-panel"><h2>Start simulated risk assessment</h2><Fields specs={[["customerRef","text"],["requestKey","text",crypto.randomUUID()],["amount","number",1000],["newDevice","checkbox",false],["newPayee","checkbox",false],["frequent","checkbox",false],["scam","checkbox",false]]} busy={busy} submit={v=>action("/transfers","POST",v)} button="Assess simulated transfer"/></section>}<section className="enterprise-panel"><h2>Simulation records</h2><DataTable rows={data} columns={["id","customer_ref","amount","status","risk_level","risk_score","risk_reason","policy_version"]}/></section></>}
+        {tab==="cases"&&<>{demo&&<section className="enterprise-panel"><h2>Create synthetic investigation</h2><Fields specs={[["category","text"],["priority","select","MEDIUM"],["description","textarea"],["transferId","text","",false]]} submit={v=>action("/cases","POST",v)} busy={busy} button="Open case"/></section>}<section className="enterprise-panel"><h2>Investigation queue</h2><DataTable rows={data} columns={["id","category","priority","status","assignee","deadline"]} actions={r=><button onClick={()=>selectCase(r)}>Review case</button>}/>{selected&&<><h3>Case {selected.id}</h3><Fields key={selected.id} specs={[["status","select",selected.status],["priority","select",selected.priority],["assignMe","checkbox",false],["note","textarea","",false],["resolution","textarea","",false]]} submit={v=>action("/cases/"+selected.id,"PATCH",v)} busy={busy} button="Save investigation"/><button disabled={busy} onClick={()=>action("/cases/"+selected.id+"/copilot","POST",undefined,{refresh:false})}><BankIcon name="bot"/> Get copilot guidance</button></>}</section></>}
+        {tab==="integrations"&&<>{demo&&operator&&<section className="enterprise-panel"><h2>Test simulated adapter</h2><p>Use a synthetic customer ID for CORE/IDENTITY, a case ID for CRM, or a ready transfer ID for PAYMENT. Payment settlement requires a signed callback.</p><Fields specs={[["provider","select"],["operation","select"],["reference","text"],["requestKey","text",crypto.randomUUID()],["simulateFailure","checkbox",false]]} button="Run simulator" busy={busy} submit={v=>action("/integrations","POST",v)}/></section>}<section className="enterprise-panel"><h2>Integration events</h2><DataTable rows={data} columns={["provider","operation","status","reference","detail","latency_ms","created_at"]}/></section></>}
+        {tab==="documents"&&<section className="enterprise-panel"><h2>Upload policy document</h2><form className="enterprise-form" onSubmit={e=>{e.preventDefault();action("/documents","POST",new FormData(e.currentTarget));}}><label>Title<input name="title" required maxLength={120}/></label><label>Audience<select name="audience"><option>INTERNAL</option><option>CUSTOMER</option></select></label><label>PDF or UTF-8 text (max 1 MB)<input name="file" type="file" accept=".txt,.pdf" required/></label><button className="primary-action-button" disabled={busy}>Upload inactive version</button></form><DataTable rows={data} columns={["title","version","audience","active","created_at"]} actions={r=><button disabled={busy} onClick={()=>action("/documents/"+r.id+"?active="+!r.active,"PATCH")}>{r.active?"Deactivate":"Activate"}</button>}/></section>}
+        {tab==="knowledge"&&<section className="enterprise-panel"><h2>Search authorized policy passages</h2><p>Answers include stored source references. Content is advisory; no AI action executes banking operations.</p><Fields specs={[["question","textarea"]]} busy={busy} button="Retrieve policy evidence" submit={v=>action("/knowledge/ask","POST",v,{refresh:false})}/></section>}
+        {tab==="imports"&&<section className="enterprise-panel"><h2>Data migration: synthetic customers</h2><p>Use JSON or simple CSV. Names must begin with Synthetic and IDs must begin SYN-. A dry run does not persist anything. No balance or ledger imports.</p><div className="enterprise-actions"><label>CSV/JSON file<input type="file" accept=".csv,.json" onChange={async e=>{const f=e.target.files[0];if(f?.size>2000000){setError("File exceeds 2 MB");return;}if(f){setImportText(await f.text());setPreview(null);}}}/></label><button onClick={()=>{setImportText("externalId,name,status\n"+Array.from({length:1000},(_,i)=>"SYN-"+String(i+1).padStart(4,"0")+",Synthetic Customer "+(i+1)+","+(i%3===0?"ACTIVE":"PENDING_KYC")).join("\n"));setPreview(null);}}>Generate 1,000 records</button></div><textarea aria-label="Import data" rows={8} value={importText} onChange={e=>{setImportText(e.target.value);setPreview(null);}}/><div className="enterprise-actions"><button disabled={busy||!importText} onClick={()=>sendImport(false)}>Validate dry run</button><button className="primary-action-button" disabled={busy||!preview||preview.errors.length>0||preview.committed} onClick={()=>{if(window.confirm("Commit validated synthetic records?"))sendImport(true);}}>Commit import</button></div>{preview&&<><p role="status">{preview.valid} valid / {preview.total} records · {preview.committed?"Committed":"Preview"}</p><ul>{preview.errors.slice(0,20).map((x,i)=><li key={i}>{x}</li>)}</ul></>}<DataTable rows={data} columns={["id","status","total","valid_count","created_at","errors"]}/></section>}
+        {tab==="employees"&&<section className="enterprise-panel"><h2>Create institution employee</h2><p>Use a unique username and a private password of at least 16 characters; never share credentials publicly.</p><Fields specs={employeeFields} busy={busy} submit={v=>action("/employees","POST",v)}/><DataTable rows={data} columns={["id","username","role","status"]}/></section>}
+        {tab==="audit"&&<section className="enterprise-panel"><h2>Append-only enterprise audit</h2><DataTable rows={data} columns={["id","actor","actor_role","event","target","occurred_at","correlation","event_hash"]}/></section>}
+        {tab==="feedback"&&<section className="enterprise-panel"><h2>Feedback and issue resolution</h2><Fields specs={[["category","text"],["details","textarea"]]} busy={busy} submit={v=>action("/feedback","POST",v)}/><DataTable rows={data} columns={["category","details","status","created_at"]} actions={r=>r.status==="OPEN"&&<button disabled={busy} onClick={()=>action("/feedback/"+r.id,"PATCH")}>Resolve</button>}/></section>}
+        {tab==="health"&&<section className="enterprise-panel"><h2>Service health</h2><dl>{Object.entries(data).map(([k,v])=><div key={k}><dt>{label(k)}</dt><dd>{show(v)}</dd></div>)}</dl><button onClick={()=>load()}>Refresh health</button></section>}
+      </>}
+      {result&&<section className="enterprise-panel" aria-live="polite"><h2>Operation result</h2>{result.answer?<><p>{result.answer}</p>{result.sources?.map((s,i)=><article className="enterprise-source" key={i}><strong>{s.title} · v{s.version} · page {s.page}</strong><p>{s.passage}</p></article>)}</>:<pre>{JSON.stringify(result,null,2)}</pre>}</section>}
+    </section>
+  </main>;
+}

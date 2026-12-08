@@ -1,0 +1,90 @@
+package com.fayaz.smartbank.enterprise;
+
+import com.fayaz.smartbank.entity.*;
+import com.fayaz.smartbank.repository.UserRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static com.fayaz.smartbank.entity.Role.*;
+
+@SpringBootTest
+@Transactional
+class EnterpriseWorkflowTest {
+    @Autowired EnterpriseService core;
+    @Autowired EnterpriseOperations ops;
+    @Autowired EnterpriseKnowledge knowledge;
+    @Autowired EnterpriseAccess access;
+    @Autowired JdbcTemplate db;
+    @Autowired UserRepository users;
+    static EnterpriseAccess.Scope scope(String tenant,long id,Role role){return new EnterpriseAccess.Scope(tenant,id,role);}
+    static final EnterpriseAccess.Scope MAKER=scope("REGIONAL",701,BANK_ADMIN), CHECKER=scope("REGIONAL",702,BANK_ADMIN), OTHER=scope("DIGITAL",703,BANK_ADMIN);
+    static EnterprisePolicy policy(){return new EnterprisePolicy(new BigDecimal("1"),new BigDecimal("40000"),new BigDecimal("60000"),new BigDecimal("20000"),35,65,180,true,true);}
+
+    @Test void tenantScopeFromDatabaseAndPlatformCannotAccess(){
+        User u=users.saveAndFlush(User.builder().username("enterprise-scope-test").email("scope@example.invalid").password("not-a-real-hash").role(BANK_OFFICER).status(UserStatus.ACTIVE).build());
+        db.update("INSERT INTO sb_membership(user_id,tenant) VALUES(?,?)",u.getId(),"REGIONAL");
+        var a=new UsernamePasswordAuthenticationToken(u,null,List.of());
+        assertEquals("REGIONAL",access.tenant(a).tenant());
+        assertFalse(access.legacyAllowed(u));assertTrue(access.requiresMfa(u));
+        u.setRole(PLATFORM_ADMIN);
+        assertThrows(AccessDeniedException.class,()->access.tenant(a));
+    }
+    @Test void draftVersionAndSeparateChecker(){
+        int v=core.draft(MAKER,policy());String id=core.requestPolicy(MAKER,v);
+        assertThrows(AccessDeniedException.class,()->core.decide(MAKER,id,new EnterpriseService.Decision(true,"self")));
+        core.decide(CHECKER,id,new EnterpriseService.Decision(true,"Validated"));
+        assertEquals(v,((Number)core.activePolicy("REGIONAL").get("version")).intValue());
+        assertEquals(1,core.count("SELECT COUNT(*) FROM sb_policy WHERE tenant='REGIONAL' AND status='ACTIVE'"));
+    }
+    @Test void crossTenantApprovalDenied(){
+        int v=core.draft(MAKER,policy());String id=core.requestPolicy(MAKER,v);
+        assertThrows(IllegalArgumentException.class,()->core.decide(OTHER,id,new EnterpriseService.Decision(true,"Unauthorized")));
+    }
+    @Test void importDryRunAndDuplicateValidation(){
+        var row=new EnterpriseOperations.CustomerRow("SYN-A","Synthetic A","ACTIVE");
+        var dry=ops.importCustomers(MAKER,new EnterpriseOperations.ImportRequest(List.of(row),false));
+        assertEquals(1,dry.valid());assertFalse(dry.committed());assertTrue(ops.customers(MAKER).isEmpty());
+        var invalid=ops.importCustomers(MAKER,new EnterpriseOperations.ImportRequest(List.of(row,row),true));
+        assertFalse(invalid.committed());assertEquals(1,invalid.errors().size());
+        assertTrue(ops.customers(MAKER).isEmpty());
+    }
+    @Test void transferApprovalIntegrationAndCrossTenantRecords(){
+        ops.importCustomers(MAKER,new EnterpriseOperations.ImportRequest(List.of(new EnterpriseOperations.CustomerRow("SYN-X","Synthetic X","ACTIVE")),true));
+        var request=new EnterpriseService.Transfer("SYN-X","once",new BigDecimal("30000"),true,true,true,true);
+        var tx=core.transfer(MAKER,request);assertEquals("HELD",tx.get("status"));assertEquals(tx.get("id"),core.transfer(MAKER,request).get("id"));
+        assertTrue(core.transfers(OTHER).isEmpty());assertTrue(ops.customers(OTHER).isEmpty());
+        var approval=core.approvals(MAKER).stream().filter(a->tx.get("id").equals(a.get("target"))).findFirst().orElseThrow();
+        core.decide(CHECKER,(String)approval.get("id"),new EnterpriseService.Decision(true,"Reviewed risk"));
+        var event=ops.simulate(MAKER,new EnterpriseOperations.IntegrationRequest("PAYMENT","INITIATE","payment-1",(String)tx.get("id"),false));
+        assertEquals("PENDING",event.get("status"));
+        assertEquals(event.get("id"),ops.simulate(MAKER,new EnterpriseOperations.IntegrationRequest("PAYMENT","INITIATE","payment-1",(String)tx.get("id"),false)).get("id"));
+        var reconciliation=ops.simulate(MAKER,new EnterpriseOperations.IntegrationRequest("PAYMENT","RECONCILE","check-1",(String)tx.get("id"),false));
+        assertEquals("SUCCESS",reconciliation.get("status"));
+        assertTrue(core.audit(MAKER).size()>=4);
+    }
+    @Test void documentAudienceAndTenantIsolation() throws Exception {
+        String id=knowledge.upload(MAKER,"Regional confidential policy","INTERNAL",new MockMultipartFile("file","policy.txt","text/plain","Escalate suspicious refund activity promptly.".getBytes()));
+        knowledge.activate(MAKER,id,true);
+        assertEquals(1,knowledge.ask(MAKER,"refund").sources().size());
+        assertTrue(knowledge.ask(scope("REGIONAL",704,CUSTOMER),"refund").sources().isEmpty());
+        assertTrue(knowledge.ask(OTHER,"refund").sources().isEmpty());
+    }
+    @Test void simulationCannotAffectLegacy(){
+        assertThrows(AccessDeniedException.class,()->ops.importCustomers(scope("SMARTBANK",701,BANK_ADMIN),new EnterpriseOperations.ImportRequest(List.of(new EnterpriseOperations.CustomerRow("SYN-Y","Synthetic Y","ACTIVE")),true)));
+    }
+    @Test void caseAssignmentAndInternalNotes(){
+        String id=ops.createCase(MAKER,new EnterpriseOperations.CaseRequest("Refund scam","HIGH","Synthetic complaint",null));
+        ops.updateCase(MAKER,id,new EnterpriseOperations.CaseUpdate("INVESTIGATING","HIGH",true,"Test note",null));
+        assertEquals("INVESTIGATING",ops.caseDetail(MAKER,id).get("status"));
+        assertThrows(AccessDeniedException.class,()->ops.caseDetail(scope("REGIONAL",704,CUSTOMER),id));
+        assertThrows(IllegalArgumentException.class,()->ops.caseDetail(OTHER,id));
+    }
+}

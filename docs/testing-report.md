@@ -1,0 +1,2 @@
+# Testing report
+Run ./mvnw -B -ntp verify (MySQL required; CI provisions one). Local Maven dependency resolution was blocked by network; CI is necessary. Frontend lint/build passed during implementation; browser smoke script frontend/tests/enterprise_smoke.py requires Playwright Chromium and Vite. k6 scripts/enterprise-smoke.js is test-only and requires an authorized demo JWT. No test count, latency or throughput is claimed until CI or tool output establishes it. See pull request checks for actual results.

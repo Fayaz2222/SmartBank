@@ -44,7 +44,12 @@ public class AssistantService {
 
     private volatile String resolvedModel;
 
-    private final RestClient client = RestClient.create("https://generativelanguage.googleapis.com");
+    private final RestClient client = client();
+    private static RestClient client() {
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(5000); factory.setReadTimeout(12000);
+        return RestClient.builder().baseUrl("https://generativelanguage.googleapis.com").requestFactory(factory).build();
+    }
 
     public boolean isConfigured() {
         return apiKey != null && !apiKey.isBlank();
@@ -158,7 +163,7 @@ public class AssistantService {
             }
             return out.toString().trim();
         } catch (Exception e) {
-            log.warn("Gemini request failed: {}", e.getMessage());
+            log.warn("Gemini request failed ({})", e.getClass().getSimpleName());
             resolvedModel = null;
             throw new IllegalStateException("The AI assistant could not answer right now. Please try again later.");
         }

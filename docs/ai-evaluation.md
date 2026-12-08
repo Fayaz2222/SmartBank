@@ -1,0 +1,2 @@
+# AI evaluation
+EnterpriseRulesTest checks lexical matching and secret redaction; EnterpriseWorkflowTest checks tenant/document audience boundaries. No Gemini accuracy score is asserted. Evaluate at least 50 representative prompts before claiming readiness: policy queries, missing evidence, injection attempts, cross-tenant requests, secrets, and provider failure. See scripts/evaluation-scenarios.json for test inputs. Human assessment of Gemini output and a measured 50-scenario run are pending. Source-aware retrieval is not a verified hallucination-free system.

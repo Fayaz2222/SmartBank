@@ -65,7 +65,7 @@ public class AuthService {
         }
 
         emailVerificationTokenRepository.deleteByEmail(cleanEmail);
-        String otp = String.format("%06d", java.util.concurrent.ThreadLocalRandom.current().nextInt(1_000_000));
+        String otp = String.format("%06d", new java.security.SecureRandom().nextInt(1_000_000));
         EmailVerificationToken verification = EmailVerificationToken.builder()
                 .username(cleanUsername)
                 .fullName(cleanName)
@@ -85,7 +85,9 @@ public class AuthService {
         return new RegistrationResponse("Verification code sent to your Gmail address. The code expires in 5 minutes.", cleanEmail);
     }
 
-    @Transactional
+    public static class InvalidRegistrationOtp extends IllegalArgumentException { public InvalidRegistrationOtp(){super("Invalid verification code.");} }
+
+    @Transactional(noRollbackFor=InvalidRegistrationOtp.class)
     public AuthResponse verifyRegistration(String email, String otp) {
         String cleanEmail = email == null ? "" : email.trim().toLowerCase();
         EmailVerificationToken verification = emailVerificationTokenRepository.findTopByEmailOrderByCreatedAtDesc(cleanEmail)
@@ -99,7 +101,7 @@ public class AuthService {
         if (!passwordEncoder.matches(otp == null ? "" : otp.trim(), verification.getOtpHash())) {
             verification.setAttempts(verification.getAttempts() + 1);
             emailVerificationTokenRepository.save(verification);
-            throw new RuntimeException("Invalid verification code.");
+            throw new InvalidRegistrationOtp();
         }
         if (userRepository.existsByUsername(verification.getUsername())) throw new RuntimeException("Username already exists");
         if (userRepository.existsByEmail(verification.getEmail())) throw new RuntimeException("Email already exists");

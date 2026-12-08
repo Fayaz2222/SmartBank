@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final com.fayaz.smartbank.enterprise.EnterpriseMfa enterpriseMfa;
 
     // =========================================================
     // REGISTER
@@ -54,7 +55,7 @@ public class AuthController {
     // =========================================================
 
     @PostMapping("/login")
-    public ResponseEntity<AuthService.AuthResponse> login(
+    public ResponseEntity<Object> login(
             @Valid @RequestBody LoginRequest request
     ) {
 
@@ -64,8 +65,11 @@ public class AuthController {
                         request.password()
                 );
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(enterpriseMfa.afterPassword(response));
     }
+
+    @PostMapping("/verify-mfa")
+    public ResponseEntity<AuthService.AuthResponse> verifyMfa(@RequestBody com.fayaz.smartbank.enterprise.EnterpriseMfa.Verify request){return ResponseEntity.ok(enterpriseMfa.verify(request));}
 
     @PostMapping("/forgot-password")
     public ResponseEntity<PasswordResetResponse> forgotPassword(
