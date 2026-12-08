@@ -21,7 +21,7 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | 10 RAG | Partial, tested slice | Scoped lexical retrieval, TXT/PDF chunks, version and audience; opt-in public-source Gemini grounding with local fallback. |
 | 11 AI safety/evaluation | Partial | Retrieval redaction and source control tested; 50 synthetic prompt checks passed in run 20. No Gemini accuracy/hallucination guarantee. |
 | 12 Migration | Partial, tested slice | Synthetic customer CSV/JSON/XLSX dry-run and atomic import, bounded generator and safe unused batch rollback; no real account/ledger import. |
-| 13 Investigation | Partial, tested slice | Case assignment, note, priority/status, deadline, linked risk evidence; not full customer notification/report export integration. |
+| 13 Investigation | Partial, tested slice | Actual customer reports open operational cases, with assignment, notes, priority/status, deadline, owned transaction evidence, notification on status changes and CSV case register. Historical unlinked case migration remains pending. |
 | 14 Analytics | Partial | Banking metrics, risk distribution, 30-day counts and CSV exports; measured business results pending. |
 | 15 Existing banking | Preserved, test-verified subset | Existing KYC/transaction/security tests pass; manual real-email/KYC/transfer end-to-end not verified. |
 | 16 Security | Partial, tested slice | JWT, MFA checks, scope, input rules, redaction and callback signature. No penetration test or formal security claim. |

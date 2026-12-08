@@ -7,3 +7,6 @@ flowchart TD
  R --> N[Record notes and decision]
  N --> X[Resolve or escalate]
 ```
+
+
+V5 adds a link from actual customer fraud reports to the tenant investigation queue. New customer complaints open an assigned operational case with priority and deadline, authorized stored transaction evidence, internal notes and audit events. Operational status changes update the customer report and enqueue a notification. Previous legacy reports without a link remain in the previous officer view.

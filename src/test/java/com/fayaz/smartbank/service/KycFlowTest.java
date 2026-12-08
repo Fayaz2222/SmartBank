@@ -74,6 +74,7 @@ class KycFlowTest {
 
 
     @Autowired com.fayaz.smartbank.enterprise.TenantDirectory tenants;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
     @Test void institutionRegistrationAndSeparateOfficerReview() throws Exception {
         String suffix=UUID.randomUUID().toString().substring(0,8),email=suffix+"@gmail.com",username="tenant_"+suffix;
         mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("{\"username\":\""+username+"\",\"email\":\""+email+"\",\"password\":\"DemoPass123\",\"institution\":\"REGIONAL\"}")).andExpect(status().isOk());
@@ -128,6 +129,16 @@ class KycFlowTest {
         assertEquals(TransactionStatus.COMPLETED,com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->transfers.getTransaction(tx.getId()).getStatus()));
         assertEquals(0,new BigDecimal("900").compareTo(com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->accounts.findById(source.getId()).orElseThrow().getBalance())));
         assertEquals(0,new BigDecimal("100").compareTo(com.fayaz.smartbank.enterprise.TenantContext.within("REGIONAL",()->accounts.findById(recipientAccount.getId()).orElseThrow().getBalance())));
+        String reportJson="{\"category\":\"SCAM\",\"description\":\"Synthetic customer reported a suspicious transaction\",\"transactionReference\":\""+tx.getTransactionReference()+"\"}";
+        mvc.perform(post("/api/fraud-reports").header("Authorization",authHeader(customer)).contentType(MediaType.APPLICATION_JSON).content(reportJson)).andExpect(status().isOk());
+        String caseId=db.queryForObject("SELECT c.id FROM sb_case c JOIN fraud_reports f ON f.id=c.fraud_report_id AND f.tenant_code=c.tenant WHERE c.tenant='REGIONAL' AND f.reporter_user_id=?",String.class,customer.getId());
+        String casePath="/api/enterprise/cases/"+caseId;
+        mvc.perform(get(casePath).header("Authorization",other)).andExpect(status().is4xxClientError());
+        mvc.perform(get(casePath).header("Authorization",maker)).andExpect(status().isOk()).andExpect(jsonPath("$.bankingEvidence[0].status").value("COMPLETED"));
+        mvc.perform(patch(casePath).header("Authorization",maker).contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"INVESTIGATING\",\"priority\":\"HIGH\",\"assignMe\":true,\"note\":\"Synthetic investigation evidence\"}")).andExpect(status().isOk());
+        mvc.perform(get("/api/fraud-reports/mine").header("Authorization",authHeader(customer))).andExpect(status().isOk()).andExpect(jsonPath("$[0].status").value("INVESTIGATING")).andExpect(jsonPath("$[0].officerNotes").doesNotExist());
+        assertEquals(1,db.queryForObject("SELECT COUNT(*) FROM customer_notifications WHERE tenant_code='REGIONAL' AND customer_id=? AND title='Fraud report updated'",Integer.class,own.getId()));
+
 
     }
     @Test void fullRegistrationToOfficerApprovalAndTransfer() throws Exception {

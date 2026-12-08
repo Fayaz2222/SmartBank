@@ -74,6 +74,35 @@ public class EnterpriseOperations {
         db.update("INSERT INTO sb_case(id,tenant,transfer_id,category,priority,status,description,deadline) VALUES(?,?,?,?,?,'OPEN',?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL ? HOUR))",id,s.tenant(),transfer,text(r.category(),50),priority,text(r.description(),2000),priority.equals("CRITICAL")?4:48);
         core.audit(s,"CASE_CREATED",id);return id;
     }
+    /** Customer-created reports become real, scoped investigation cases; no synthetic balance is touched. */
+    @Transactional public String registerReport(EnterpriseAccess.Scope s,com.fayaz.smartbank.entity.FraudReport report){
+        s.require(CUSTOMER);core.lock(s.tenant());
+        String priority=Set.of("UNAUTHORIZED_TRANSACTION","ACCOUNT_TAKEOVER","LOST_DEVICE").contains(report.getCategory())?"HIGH":"MEDIUM";
+        String ref=id();
+        db.update("INSERT INTO sb_case(id,tenant,fraud_report_id,category,priority,status,description,deadline) VALUES(?,?,?,?,?,'OPEN',?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL ? HOUR))",ref,s.tenant(),report.getId(),report.getCategory(),priority,report.getDescription(),priority.equals("HIGH")?24:48);
+        core.audit(s,"CUSTOMER_REPORT_CREATED",ref);
+        return ref;
+    }
+    @Transactional public void syncLegacyReport(EnterpriseAccess.Scope s,com.fayaz.smartbank.entity.FraudReport report,boolean changed){
+        s.require(BANK_OFFICER,RISK_ANALYST);core.lock(s.tenant());
+        var matches=db.queryForList("SELECT id,assignee FROM sb_case WHERE tenant=? AND fraud_report_id=? FOR UPDATE",s.tenant(),report.getId());
+        if(matches.isEmpty())return; // Existing legacy reports predate the link.
+        var row=matches.getFirst();
+        if(row.get("assignee")!=null&&((Number)row.get("assignee")).longValue()!=s.actor())throw new org.springframework.security.access.AccessDeniedException("This case is assigned to another investigator.");
+        if(changed){
+            String status=switch(report.getStatus()){case "RESOLVED","REJECTED"->"RESOLVED";case "INVESTIGATING"->"INVESTIGATING";default->"OPEN";};
+            db.update("UPDATE sb_case SET status=?,assignee=?,updated_at=CURRENT_TIMESTAMP WHERE tenant=? AND id=?",status,s.actor(),s.tenant(),row.get("id"));
+            notifyReport(s,report.getId(),report.getStatus());
+        }
+        core.audit(s,"CUSTOMER_REPORT_REVIEWED",String.valueOf(row.get("id")));
+    }
+    void notifyReport(EnterpriseAccess.Scope s,long reportId,String status){
+        db.update("INSERT INTO customer_notifications(customer_id,email,reference,title,message,created_at,next_attempt_at,email_attempts,tenant_code) SELECT c.id,u.email,?,'Fraud report updated',?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,0,? FROM fraud_reports f JOIN customers c ON c.user_id=f.reporter_user_id AND c.tenant_code=f.tenant_code JOIN users u ON u.id=c.user_id WHERE f.tenant_code=? AND f.id=?", "CASE-"+reportId,"The status of your fraud report is now "+status+". Open Safety Center for details.",s.tenant(),s.tenant(),reportId);
+    }
+    public List<Map<String,Object>> realEvidence(EnterpriseAccess.Scope s,long reportId){
+        s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);
+        return db.queryForList("SELECT t.risk_score,t.risk_codes,t.status,t.policy_version FROM fraud_reports f JOIN transactions t ON t.transaction_reference=f.transaction_reference AND t.tenant_code=f.tenant_code JOIN accounts a ON a.id=t.source_account_id AND a.tenant_code=f.tenant_code JOIN customers c ON c.id=a.customer_id AND c.tenant_code=f.tenant_code AND c.user_id=f.reporter_user_id WHERE f.tenant_code=? AND f.id=?",s.tenant(),reportId);
+    }
     public List<Map<String,Object>> cases(EnterpriseAccess.Scope s){
         s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);return db.queryForList("SELECT * FROM sb_case WHERE tenant=? ORDER BY created_at DESC LIMIT 200",s.tenant());
     }
@@ -81,19 +110,27 @@ public class EnterpriseOperations {
         s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);
         var row=new LinkedHashMap<>(core.one("SELECT * FROM sb_case WHERE tenant=? AND id=?",s.tenant(),id));
         row.put("notes",db.queryForList("SELECT actor,note,created_at FROM sb_case_note WHERE tenant=? AND case_id=? ORDER BY id",s.tenant(),id));
+        if(row.get("fraud_report_id")!=null)row.put("bankingEvidence",realEvidence(s,((Number)row.get("fraud_report_id")).longValue()));
         if(row.get("transfer_id")!=null)row.put("evidence",core.one("SELECT id,risk_score,risk_level,risk_reason,policy_version,status FROM sb_demo_transfer WHERE tenant=? AND id=?",s.tenant(),row.get("transfer_id")));
         return row;
     }
     public record CaseUpdate(String status,String priority,boolean assignMe,String note,String resolution){}
     @Transactional public void updateCase(EnterpriseAccess.Scope s,String id,CaseUpdate r){
-        s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);core.demo(s);core.lock(s.tenant());
+        s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);core.lock(s.tenant());
         var old=core.one("SELECT * FROM sb_case WHERE tenant=? AND id=? FOR UPDATE",s.tenant(),id);
+        if(old.get("fraud_report_id")==null)core.demo(s);
         String next=choice(r.status(),"OPEN","ASSIGNED","INVESTIGATING","AWAITING_CUSTOMER","AWAITING_APPROVAL","ESCALATED","RESOLVED","CLOSED","REOPENED");
         if(Set.of("CLOSED","RESOLVED").contains(old.get("status"))&&!Set.of("CLOSED","REOPENED").contains(next))throw new IllegalArgumentException("Reopen the case first.");
         if(old.get("assignee")!=null && ((Number)old.get("assignee")).longValue()!=s.actor()&&s.role()!=BANK_ADMIN)throw new org.springframework.security.access.AccessDeniedException("Case belongs to another investigator.");
         String resolution=Set.of("RESOLVED","CLOSED").contains(next)?text(r.resolution(),500):null;
         db.update("UPDATE sb_case SET status=?,priority=?,assignee=?,resolution=?,updated_at=CURRENT_TIMESTAMP WHERE tenant=? AND id=?",next,choice(r.priority(),"LOW","MEDIUM","HIGH","CRITICAL"),r.assignMe()?s.actor():old.get("assignee"),resolution,s.tenant(),id);
         if(r.note()!=null&&!r.note().isBlank())db.update("INSERT INTO sb_case_note(tenant,case_id,actor,note) VALUES(?,?,?,?)",s.tenant(),id,s.actor(),text(r.note(),2000));
+        if(old.get("fraud_report_id")!=null){
+            long reportId=((Number)old.get("fraud_report_id")).longValue();
+            String visible=switch(next){case "RESOLVED","CLOSED"->"RESOLVED";case "OPEN","ASSIGNED","REOPENED"->"OPEN";default->"INVESTIGATING";};
+            db.update("UPDATE fraud_reports SET status=?,updated_at=CURRENT_TIMESTAMP WHERE tenant_code=? AND id=?",visible,s.tenant(),reportId);
+            if(!next.equals(old.get("status")))notifyReport(s,reportId,visible);
+        }
         core.audit(s,"CASE_UPDATED",id);
     }
     public record IntegrationRequest(String provider,String operation,String requestKey,String reference,boolean simulateFailure){}

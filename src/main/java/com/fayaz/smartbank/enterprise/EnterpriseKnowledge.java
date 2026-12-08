@@ -18,6 +18,7 @@ public class EnterpriseKnowledge {
     private final EnterpriseService core;
     private final JdbcTemplate db;
     private final AssistantService assistant;
+    @org.springframework.beans.factory.annotation.Autowired private EnterpriseOperations operations;
     public EnterpriseKnowledge(EnterpriseService core,JdbcTemplate db,AssistantService assistant){this.core=core;this.db=db;this.assistant=assistant;}
     public List<Map<String,Object>> documents(EnterpriseAccess.Scope s){
         s.require(BANK_ADMIN);return db.queryForList("SELECT * FROM sb_document WHERE tenant=? ORDER BY created_at DESC LIMIT 200",s.tenant());
@@ -119,9 +120,10 @@ public class EnterpriseKnowledge {
     }
     @Transactional public Map<String,Object> copilot(EnterpriseAccess.Scope s,String caseId){
         s.require(BANK_ADMIN,BANK_OFFICER,RISK_ANALYST);
-        var row=core.one("SELECT category,priority,status,transfer_id FROM sb_case WHERE tenant=? AND id=?",s.tenant(),caseId);
+        var row=core.one("SELECT category,priority,status,transfer_id,fraud_report_id FROM sb_case WHERE tenant=? AND id=?",s.tenant(),caseId);
         Map<String,Object> result=new LinkedHashMap<>(); result.put("case",row);
         if(row.get("transfer_id")!=null)result.put("evidence",core.one("SELECT risk_score,risk_level,risk_reason,policy_version,status FROM sb_demo_transfer WHERE tenant=? AND id=?",s.tenant(),row.get("transfer_id")));
+        if(row.get("fraud_report_id")!=null)result.put("bankingEvidence",operations.realEvidence(s,((Number)row.get("fraud_report_id")).longValue()));
         long start=System.nanoTime();String summary="Review the stored risk evidence, validate the customer's report and record the investigation outcome. Human review required.",mode="RULE_BASED";
         // Only allowlisted category/priority/status labels and system-calculated risk facts; never send descriptions or notes.
         if(EnterprisePolicy.from(core.activePolicy(s.tenant())).aiEnabled()&&assistant.isConfigured()){
