@@ -17,6 +17,9 @@ function Login({ onLogin, onNavigate = () => {} }) {
   const [challengeId,setChallengeId]=useState("");
   const [verificationOtp, setVerificationOtp] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [institution,setInstitution]=useState("SMARTBANK");
+  const [institutions,setInstitutions]=useState([{code:"SMARTBANK",name:"SmartBank"}]);
+  useEffect(()=>{const c=new AbortController();fetch(API_URL+"/api/auth/institutions",{signal:c.signal}).then(r=>r.ok?r.json():[]).then(rows=>{if(Array.isArray(rows)&&rows.length)setInstitutions(rows);}).catch(()=>{});return()=>c.abort();},[]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState(initialResetToken ? "A secure password reset link was opened. Choose a new password." : "");
@@ -123,7 +126,7 @@ function Login({ onLogin, onNavigate = () => {} }) {
       const response = await fetch(`${API_URL}/api/auth/${mode === "login" ? "login" : "register"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mode === "login" ? { username: cleanUsername, password } : { username: cleanUsername, email: cleanEmail, password }),
+        body: JSON.stringify(mode === "login" ? { username: cleanUsername, password } : { username: cleanUsername, email: cleanEmail, password, institution }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || data.error || "Unable to complete the request.");
@@ -183,6 +186,7 @@ function Login({ onLogin, onNavigate = () => {} }) {
                 <div className="input-wrapper"><span className="input-icon"><BankIcon name="profile"/></span><input id="username" value={username} onChange={e => { setUsername(e.target.value); resetMessages(); }} placeholder={mode === "forgot" ? "Enter username or email" : "Enter your username"} autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={60} disabled={loading} /></div>
               </div>
             )}
+            {mode === "register" && <div className="form-group"><label htmlFor="institution">Banking institution</label><select id="institution" value={institution} onChange={e=>setInstitution(e.target.value)} disabled={loading}>{institutions.map(bank=><option key={bank.code} value={bank.code}>{bank.name}</option>)}</select></div>}
             {mode === "register" && <div className="form-group"><label htmlFor="email">Email</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="mail"/></span><input id="email" type="email" value={email} onChange={e => { setEmail(e.target.value); resetMessages(); }} placeholder="name@gmail.com" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={120} disabled={loading} /></div></div>}
             {(mode === "verify" || mode === "mfa") && <div className="form-group"><label htmlFor="verificationOtp">Email Verification Code</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="key"/></span><input id="verificationOtp" inputMode="numeric" maxLength={6} value={verificationOtp} onChange={e => { setVerificationOtp(e.target.value.replace(/\D/g, "")); resetMessages(); }} placeholder="Enter 6-digit code" autoComplete="one-time-code" disabled={loading} /></div></div>}
             {mode === "reset" && <div className="form-group"><label htmlFor="resetToken">Reset Token</label><div className="input-wrapper"><span className="input-icon"><BankIcon name="key"/></span><input id="resetToken" value={resetToken} onChange={e => setResetToken(e.target.value)} placeholder="Secure token from your email link" disabled={loading} readOnly={Boolean(new URLSearchParams(window.location.search).get("resetToken"))} /></div></div>}

@@ -14,11 +14,13 @@ public class OfficerService {
     private final TransactionService transactionService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.fayaz.smartbank.enterprise.TenantDirectory tenants;
 
-    public OfficerService(TransactionService transactionService, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public OfficerService(TransactionService transactionService, UserRepository userRepository, PasswordEncoder passwordEncoder, com.fayaz.smartbank.enterprise.TenantDirectory tenants) {
         this.transactionService = transactionService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tenants=tenants;
     }
 
     @Transactional
@@ -38,7 +40,9 @@ public class OfficerService {
                 .role(Role.BANK_OFFICER)
                 .status(UserStatus.ACTIVE)
                 .build();
-        return userRepository.save(officer);
+        User saved=userRepository.save(officer);
+        tenants.enroll(saved.getId(),com.fayaz.smartbank.enterprise.TenantContext.current());
+        return saved;
     }
     public Transaction approveTransaction(Long transactionId, String reason) {
         return transactionService.approvePendingTransaction(transactionId,reason);

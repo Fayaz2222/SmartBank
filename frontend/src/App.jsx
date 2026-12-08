@@ -171,8 +171,8 @@ function App() {
     if(enterpriseSession?.token!==token)return withChrome(<Loading/>);
     if(enterpriseSession.error)return withChrome(<main className="kyc-shell"><section className="kyc-card"><h1>Workspace unavailable</h1><p role="alert">{enterpriseSession.error}</p><button onClick={handleLogout}>Sign out</button></section></main>);
     const session=enterpriseSession.data;
-    if(path==="/enterprise"||role!=="BANK_OFFICER"||session.tenant!=="SMARTBANK")
-      return <EnterprisePortal token={token} session={session} onLogout={handleLogout} onLegacy={role==="BANK_OFFICER"&&session.tenant==="SMARTBANK"?()=>navigate("/"):undefined}/>;
+    if(path==="/enterprise"||role!=="BANK_OFFICER")
+      return <EnterprisePortal token={token} session={session} onLogout={handleLogout} onLegacy={role==="BANK_OFFICER"?()=>navigate("/"):undefined}/>;
   }
   if (role !== "BANK_OFFICER" && !verified) {
     if (kycGate?.token !== token) return withChrome(<Loading />);

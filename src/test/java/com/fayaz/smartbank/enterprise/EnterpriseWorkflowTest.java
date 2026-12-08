@@ -33,7 +33,7 @@ class EnterpriseWorkflowTest {
         db.update("INSERT INTO sb_membership(user_id,tenant) VALUES(?,?)",u.getId(),"REGIONAL");
         var a=new UsernamePasswordAuthenticationToken(u,null,List.of());
         assertEquals("REGIONAL",access.tenant(a).tenant());
-        assertFalse(access.legacyAllowed(u));assertTrue(access.requiresMfa(u));
+        assertTrue(access.legacyAllowed(u));assertTrue(access.requiresMfa(u));
         u.setRole(PLATFORM_ADMIN);
         assertThrows(AccessDeniedException.class,()->access.tenant(a));
     }

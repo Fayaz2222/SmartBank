@@ -60,7 +60,7 @@ public class SecurityConfig {
                         // =====================================
 
                         .requestMatchers(
-                                "/api/auth/register", "/api/auth/verify-registration", "/api/auth/login", "/api/auth/verify-mfa", "/api/auth/forgot-password", "/api/auth/reset-password",
+                                "/api/auth/institutions", "/api/auth/register", "/api/auth/verify-registration", "/api/auth/login", "/api/auth/verify-mfa", "/api/auth/forgot-password", "/api/auth/reset-password",
                                 "/actuator/health", "/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/api/public/cancel-hold"
                         ).permitAll()
 

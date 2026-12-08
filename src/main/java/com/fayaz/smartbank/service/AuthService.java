@@ -33,6 +33,7 @@ public class AuthService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final MailService mailService;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+    private final com.fayaz.smartbank.enterprise.TenantDirectory tenants;
 
     @Value("${smartbank.frontend-url:http://localhost:5173}")
     private String frontendUrl;
@@ -80,6 +81,7 @@ public class AuthService {
                 .createdAt(LocalDateTime.now())
                 .build();
         emailVerificationTokenRepository.save(verification);
+        tenants.registration(cleanEmail,com.fayaz.smartbank.enterprise.TenantContext.current());
 
         sendVerificationEmail(cleanUsername, cleanEmail, otp);
         return new RegistrationResponse("Verification code sent to your Gmail address. The code expires in 5 minutes.", cleanEmail);
@@ -92,6 +94,7 @@ public class AuthService {
         String cleanEmail = email == null ? "" : email.trim().toLowerCase();
         EmailVerificationToken verification = emailVerificationTokenRepository.findTopByEmailOrderByCreatedAtDesc(cleanEmail)
                 .orElseThrow(() -> new RuntimeException("No active verification request was found."));
+        if (!tenants.registrationTenant(cleanEmail).equals(com.fayaz.smartbank.enterprise.TenantContext.current())) throw new IllegalStateException("Registration institution changed. Please retry.");
         if (verification.isUsed() || verification.getExpiresAt().isBefore(LocalDateTime.now())) {
             throw new RuntimeException("Verification code has expired. Please register again.");
         }
@@ -114,6 +117,7 @@ public class AuthService {
                 .status(UserStatus.ACTIVE)
                 .build();
         userRepository.save(user);
+        tenants.enroll(user.getId(),com.fayaz.smartbank.enterprise.TenantContext.current());
 
         Customer customer = Customer.builder().user(user).customerNumber(generateCustomerNumber())
                 .fullName(verification.getFullName())
@@ -124,6 +128,7 @@ public class AuthService {
                 .status(CustomerStatus.PENDING_KYC).build();
         customerRepository.save(customer);
 
+        tenants.finishRegistration(cleanEmail);
         verification.setUsed(true);
         emailVerificationTokenRepository.save(verification);
 

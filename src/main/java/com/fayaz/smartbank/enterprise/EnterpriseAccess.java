@@ -36,10 +36,10 @@ public class EnterpriseAccess {
         List<String> codes = db.queryForList("SELECT tenant FROM sb_membership WHERE user_id=?", String.class, id);
         return codes.isEmpty() ? DEFAULT : codes.getFirst();
     }
-    public boolean requiresMfa(User user){return user.getRole()==Role.PLATFORM_ADMIN||user.getRole()==Role.BANK_ADMIN||!DEFAULT.equals(membership(user.getId()));}
-    // New institution users must never enter the existing unscoped banking APIs.
+    public boolean requiresMfa(User user){return user.getRole()==Role.PLATFORM_ADMIN||user.getRole()==Role.BANK_ADMIN||(user.getRole()!=Role.CUSTOMER&&!DEFAULT.equals(membership(user.getId())));}
+    // Banking APIs now use the Hibernate tenant discriminator; platform/admin accounts stay out.
     public boolean legacyAllowed(User user) {
         if (user.getRole() == Role.PLATFORM_ADMIN || user.getRole() == Role.BANK_ADMIN) return false;
-        return DEFAULT.equals(membership(user.getId()));
+        return user.getRole()==Role.BANK_OFFICER||user.getRole()==Role.CUSTOMER;
     }
 }

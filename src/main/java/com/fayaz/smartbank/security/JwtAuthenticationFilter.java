@@ -3,6 +3,7 @@ package com.fayaz.smartbank.security;
 import com.fayaz.smartbank.entity.*;
 import com.fayaz.smartbank.repository.UserRepository;
 import com.fayaz.smartbank.enterprise.EnterpriseAccess;
+import com.fayaz.smartbank.enterprise.TenantContext;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,7 +35,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     User user=userRepository.findByUsername(jwtService.extractUsername(token)).orElse(null);
                     if(user!=null && user.getStatus()==UserStatus.ACTIVE && user.getRole().name().equals(jwtService.extractRole(token)) && (!enterprise.requiresMfa(user)||jwtService.hasMfa(token))) {
                         String path=req.getRequestURI();
+                        if(user.getRole()!=Role.PLATFORM_ADMIN) TenantContext.set(enterprise.tenant(new UsernamePasswordAuthenticationToken(user,null,List.of())).tenant());
                         if (!path.startsWith("/api/enterprise/") && !path.startsWith("/api/auth/") && !enterprise.legacyAllowed(user)) {
+                            TenantContext.clear();
                             res.sendError(403,"This account is restricted to the enterprise workspace.");
                             return;
                         }
@@ -45,8 +48,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             } catch (Exception ex) {
                 // Fail closed. No usernames, tokens, stack traces or provider errors in logs.
                 SecurityContextHolder.clearContext();
+                TenantContext.clear();
             }
         }
-        chain.doFilter(req,res);
+        try { chain.doFilter(req,res); } finally { TenantContext.clear(); }
     }
 }
