@@ -20,7 +20,7 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | 9 Copilot | Partial | Existing customer assistant retained, officer guidance and stored evidence, no automated action. External provider not tested. |
 | 10 RAG | Partial, tested slice | Scoped lexical retrieval, TXT/PDF chunks, version and audience; opt-in public-source Gemini grounding with local fallback. |
 | 11 AI safety/evaluation | Partial | Retrieval redaction and source control tested; 50 synthetic prompt checks passed in run 20. No Gemini accuracy/hallucination guarantee. |
-| 12 Migration | Partial, tested slice | Synthetic customer CSV/JSON dry-run and atomic import; 1,000 unique IDs generated. No real account/ledger import or Excel. |
+| 12 Migration | Partial, tested slice | Synthetic customer CSV/JSON/XLSX dry-run and atomic import, bounded generator and safe unused batch rollback; no real account/ledger import. |
 | 13 Investigation | Partial, tested slice | Case assignment, note, priority/status, deadline, linked risk evidence; not full customer notification/report export integration. |
 | 14 Analytics | Partial | Banking metrics, risk distribution, 30-day counts and CSV exports; measured business results pending. |
 | 15 Existing banking | Preserved, test-verified subset | Existing KYC/transaction/security tests pass; manual real-email/KYC/transfer end-to-end not verified. |
@@ -30,10 +30,10 @@ Verified means the particular implemented slice has test or CI evidence; partial
 | 19 UI | Partial, browser-verified slice | Responsive institution workspace, platform landing, MFA, floating policy SmartBot; 320/390/768/1440 CSS-pixel mocked browser checks pass. |
 | 20 Public website | Partial | Platform landing, robots and sitemap; no external marketing launch verification. |
 | 21 Observability | Partial | Health, events, metrics, incident runbook; full alerting/SLIs unverified. |
-| 22 Tests | Partial | CI backend 57 tests passed in run 20; frontend lint/build and four mocked browser checks passed; performance and manual production end-to-end not run. |
+| 22 Tests | Partial | CI backend 61 tests passed in run 25; frontend lint/build and four mocked browser checks passed; performance and manual production end-to-end not run. |
 | 23 CI/CD | Implemented and verified for candidate | GitHub Actions backend and frontend check both succeeded; no deployment gate bypassed. |
 | 24 Railway/Vercel | Blocked for new release | Existing Railway frontend/backend successful. No backup configured, manual backup rejected; no Vercel migration performed. |
-| 25 Institution scenarios | Partial | Three synthetic organizations with distinct policies; regional registration, KYC and account creation covered by CI. |
+| 25 Institution scenarios | Partial | Three synthetic organizations with distinct policies; regional registration, KYC, account creation, held transfer and distinct officer settlement covered by CI. |
 | 26 FDE lifecycle | Partial | Discovery, requirements, architecture, UAT scripts and feedback records; no actual customer/stakeholder UAT or measured impact. |
 | 27 Documentation | Implemented | See docs index in README, API samples and design files. |
 | 28 Portfolio demonstration | Partial | Case study and synthetic workflow scripts, not a complete recorded real customer demo. |

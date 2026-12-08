@@ -39,6 +39,8 @@ public class EnterpriseController {
     @PostMapping("/transfers") public Map<String,Object> transfer(Authentication a,@RequestBody EnterpriseService.Transfer t){return core.transfer(scope(a),t);}
     @GetMapping("/customers") public List<Map<String,Object>> customers(Authentication a){return ops.customers(scope(a));}
     @GetMapping("/imports") public List<Map<String,Object>> imports(Authentication a){return ops.imports(scope(a));}
+    @PostMapping("/imports/excel") public Object excel(Authentication a,@RequestParam MultipartFile file)throws java.io.IOException{return ops.readExcel(scope(a),file);}
+    @PostMapping("/imports/{id}/rollback") public void rollbackImport(Authentication a,@PathVariable String id){ops.rollbackImport(scope(a),id);}
     @PostMapping("/imports/customers") public EnterpriseOperations.ImportResult importCustomers(Authentication a,@RequestBody EnterpriseOperations.ImportRequest r){return ops.importCustomers(scope(a),r);}
     @GetMapping("/cases") public List<Map<String,Object>> cases(Authentication a){return ops.cases(scope(a));}
     @PostMapping("/cases") public Map<String,Object> createCase(Authentication a,@RequestBody EnterpriseOperations.CaseRequest r){return Map.of("id",ops.createCase(scope(a),r));}

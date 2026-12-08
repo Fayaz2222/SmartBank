@@ -57,11 +57,20 @@ class EnterpriseWorkflowTest {
         assertFalse(invalid.committed());assertEquals(1,invalid.errors().size());
         assertTrue(ops.customers(MAKER).isEmpty());
     }
+    @Test void rollbackUnusedSyntheticImportOnly(){
+        var result=ops.importCustomers(MAKER,new EnterpriseOperations.ImportRequest(List.of(new EnterpriseOperations.CustomerRow("SYN-ROLLBACK","Synthetic Rollback","ACTIVE")),true));
+        assertTrue(result.committed());
+        assertThrows(IllegalArgumentException.class,()->ops.rollbackImport(OTHER,result.jobId()));
+        ops.rollbackImport(MAKER,result.jobId());
+        assertTrue(ops.customers(MAKER).isEmpty());
+        assertEquals("ROLLED_BACK",ops.imports(MAKER).getFirst().get("status"));
+    }
     @Test void transferApprovalIntegrationAndCrossTenantRecords(){
         ops.importCustomers(MAKER,new EnterpriseOperations.ImportRequest(List.of(new EnterpriseOperations.CustomerRow("SYN-X","Synthetic X","ACTIVE")),true));
         var request=new EnterpriseService.Transfer("SYN-X","once",new BigDecimal("30000"),true,true,true,true);
         var tx=core.transfer(MAKER,request);assertEquals("HELD",tx.get("status"));assertEquals(tx.get("id"),core.transfer(MAKER,request).get("id"));
         assertTrue(core.transfers(OTHER).isEmpty());assertTrue(ops.customers(OTHER).isEmpty());
+        assertThrows(IllegalStateException.class,()->ops.rollbackImport(MAKER,(String)ops.imports(MAKER).getFirst().get("id")));
         var approval=core.approvals(MAKER).stream().filter(a->tx.get("id").equals(a.get("target"))).findFirst().orElseThrow();
         core.decide(CHECKER,(String)approval.get("id"),new EnterpriseService.Decision(true,"Reviewed risk"));
         var event=ops.simulate(MAKER,new EnterpriseOperations.IntegrationRequest("PAYMENT","INITIATE","payment-1",(String)tx.get("id"),false));

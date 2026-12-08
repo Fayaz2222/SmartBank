@@ -42,6 +42,22 @@ public class EnterpriseOperations {
         core.audit(s,done?"IMPORT_COMPLETED":"IMPORT_REJECTED",job);
         return new ImportResult(job,row,valid.size(),errors,done);
     }
+    public List<CustomerRow> readExcel(EnterpriseAccess.Scope s,org.springframework.web.multipart.MultipartFile file)throws java.io.IOException{
+        s.require(BANK_ADMIN);core.demo(s);
+        if(file==null||file.isEmpty()||file.getSize()>2_000_000)throw new IllegalArgumentException("Use XLSX under 2 MB.");
+        return SyntheticWorkbook.read(file.getBytes());
+    }
+    /** Undo only an unused synthetic import. Financial records are never silently deleted. */
+    @Transactional public void rollbackImport(EnterpriseAccess.Scope s,String job){
+        s.require(BANK_ADMIN);core.demo(s);core.lock(s.tenant());
+        var row=core.one("SELECT status FROM sb_import WHERE tenant=? AND id=? FOR UPDATE",s.tenant(),job);
+        if(!"COMPLETED".equals(row.get("status")))throw new IllegalArgumentException("Only completed imports can be rolled back.");
+        if(core.count("SELECT COUNT(*) FROM sb_demo_transfer t JOIN sb_demo_customer c ON c.tenant=t.tenant AND c.external_id=t.customer_ref WHERE c.tenant=? AND c.import_id=?",s.tenant(),job)>0)
+            throw new IllegalStateException("Import has linked transfer history; rollback is unsafe.");
+        db.update("DELETE FROM sb_demo_customer WHERE tenant=? AND import_id=?",s.tenant(),job);
+        db.update("UPDATE sb_import SET status='ROLLED_BACK' WHERE tenant=? AND id=?",s.tenant(),job);
+        core.audit(s,"IMPORT_ROLLED_BACK",job);
+    }
     public List<Map<String,Object>> imports(EnterpriseAccess.Scope s){
         s.require(BANK_ADMIN);return db.queryForList("SELECT * FROM sb_import WHERE tenant=? ORDER BY created_at DESC LIMIT 100",s.tenant());
     }

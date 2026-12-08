@@ -7,7 +7,7 @@ This branch is an enterprise implementation candidate, not a production-ready ba
 - Institution branding and staff lifecycle are partial. Role definitions are fixed, not fully dynamic.
 - Payment, core banking, identity and CRM adapters are simulations, not verified external-provider sandbox integrations. Non-default institutions cannot send to an unverified external beneficiary.
 - Knowledge retrieval is lexical with document/page citations. Gemini generation is limited to explicitly approved public sources and public vocabulary; internal documents stay local. Actual provider accuracy, availability, and model performance have not been independently evaluated.
-- Migration supports synthetic customer CSV/JSON input; Excel, historical account/ledger data ingestion, full mapping and recovery remain incomplete. No migration may change balances outside authorized accounting.
+- Migration supports synthetic customer CSV/JSON/XLSX input; historical account/ledger data ingestion, full mapping and recovery beyond unused synthetic imports remain incomplete. No migration may change balances outside authorized accounting.
 - Actual banking analytics and CSV exports are available alongside separate simulation counts. Comprehensive reconciliation worker, immutable external audit anchoring and load-test measurements remain outstanding.
 - Flyway migrations are additive; legacy Hibernate updates and production database migration compatibility require rehearsal with a verified backup.
 - Live camera capture is not certified biometric liveness detection. No external UAT, regulatory approval or real-money integration has been performed.
